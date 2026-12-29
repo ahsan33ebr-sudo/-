@@ -13,7 +13,7 @@ jobs:
     name: Engine tests (pure Dart)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: stable
@@ -28,10 +28,10 @@ jobs:
     name: Android APK (release)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -41,6 +41,13 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - name: Create local.properties (needed by settings.gradle.kts)
+        working-directory: app/android
+        run: |
+          FLUTTER_ROOT="$(cd "$(dirname "$(command -v flutter)")/.." && pwd)"
+          printf 'flutter.sdk=%s\nflutter.buildMode=release\n' "$FLUTTER_ROOT" > local.properties
+          cat local.properties
 
       - name: Regenerate Gradle wrapper (binary jar is not in git)
         working-directory: app/android
@@ -61,7 +68,7 @@ jobs:
         run: flutter build apk --release
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: microblock-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
@@ -71,7 +78,7 @@ jobs:
     name: Web build (release)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Flutter (stable)
         uses: subosito/flutter-action@v2
@@ -91,7 +98,7 @@ jobs:
         run: flutter build web --release
 
       - name: Upload web artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: microblock-web
           path: app/build/web
