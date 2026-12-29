@@ -1,0 +1,93 @@
+{
+  "id": "if",
+  "name_fa": "اگر (If)",
+  "name_en": "If",
+  "category": "logic",
+  "desc_fa": "اگر شرط درست باشد خروجی ورودی «درست» و در غیر این صورت ورودی «نادرست» را منتقل می‌کند.",
+  "desc_en": "Passes input 'then' when the condition is true, otherwise passes input 'else'.",
+  "inputs": [
+    {
+      "name": "cond",
+      "label_fa": "شرط",
+      "label_en": "Condition",
+      "type": "bool",
+      "required": true
+    },
+    {
+      "name": "then",
+      "label_fa": "اگر درست",
+      "label_en": "Then",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "else",
+      "label_fa": "اگر نادرست",
+      "label_en": "Else",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Out",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "then_default",
+      "kind": "number",
+      "label_fa": "مقدار پیش‌فرض (درست)",
+      "label_en": "Default (then)",
+      "default": 1
+    },
+    {
+      "name": "else_default",
+      "kind": "number",
+      "label_fa": "مقدار پیش‌فرض (نادرست)",
+      "label_en": "Default (else)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = ({{in_cond}}) ? ({{in_then}}) : ({{in_else}});"
+    },
+    "python": {
+      "loop": "{{out}} = ({{in_then}}) if ({{in_cond}}) else ({{in_else}})"
+    }
+  },
+  "sim": {
+    "type": "logic",
+    "params": {
+      "kind": "if"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "انتخاب بین دو مقدار بر اساس یک شرط (مشابه علامت if در برنامه‌نویسی).",
+      "inputs": "cond: شرط درست/نادرست. then: مقداری که وقتی شرط درست است. else: وقتی شرط نادرست است.",
+      "outputs": "out: مقدار انتخاب‌شده.",
+      "params": "then_default و else_default: مقادیر وقتی ورودی وصل نیست.",
+      "formula": "out = cond ? then : else.",
+      "wiring": "خروجی Comparison را به cond وصل کنید.",
+      "example": "دما > ۳۰ ؟ ۱ : ۰ → خروجی دیجیتال فن.",
+      "errors": "ورودی cond وصل نشده → هشدار و استفاده از else_default."
+    },
+    "en": {
+      "purpose": "Choose between two values based on a condition (like if/else in code).",
+      "inputs": "cond: true/false condition. then: value when true. else: value when false.",
+      "outputs": "out: the selected value.",
+      "params": "then_default and else_default: used when the input is unconnected.",
+      "formula": "out = cond ? then : else.",
+      "wiring": "Connect a Comparison output to cond.",
+      "example": "temp > 30 ? 1 : 0 → digital output for a fan.",
+      "errors": "cond unconnected → warning; else_default is used."
+    }
+  }
+}

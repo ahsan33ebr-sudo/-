@@ -1,0 +1,75 @@
+{
+  "id": "random_num",
+  "name_fa": "عدد تصادفی",
+  "name_en": "Random number",
+  "category": "math",
+  "desc_fa": "هر ۰٫۱ ثانیه یک عدد تصادفی یکنواخت بین کران پایین و بالا تولید می‌کند.",
+  "desc_en": "Produces a uniform random number between the lower and upper bounds every 0.1 seconds.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "عدد تصادفی",
+      "label_en": "Random value",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "lo",
+      "kind": "number",
+      "label_fa": "کران پایین",
+      "label_en": "Lower bound",
+      "default": 0
+    },
+    {
+      "name": "hi",
+      "kind": "number",
+      "label_fa": "کران بالا",
+      "label_en": "Upper bound",
+      "default": 1
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.1,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = {{lo}} + ({{hi}} - {{lo}}) * ((float)random(0, 1001) / 1000.0);"
+    },
+    "python": {
+      "includes": [
+        "import random"
+      ],
+      "loop": "{{out}} = {{lo}} + ({{hi}} - {{lo}}) * (random.randint(0, 1000) / 1000.0)"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "random_num"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "عدد تصادفی بین دو کران تولید می‌کند؛ برای شبیه‌سازی نویز، تست رفتار یا تأخیر تصادفی.",
+      "inputs": "بدون ورودی.",
+      "outputs": "out: عدد تصادفی یکنواخت بین کران پایین و بالا.",
+      "params": "کران پایین و کران بالا.",
+      "formula": "out = lo + (hi − lo) × r، که r عددی تصادفی بین ۰ و ۱ با دقت ۰٫۰۰۱ است.",
+      "wiring": "عدد تصادفی → مقایسه یا نمایش؛ برای تست یک آستانه بدون سنسور.",
+      "example": "کران‌های ۰ و ۱۰۰: هر بار یک عدد بین ۰ و ۱۰۰ می‌دهد.",
+      "errors": "این بلاک برای امنیت یا شبیه‌سازی آماری دقیق مناسب نیست؛ دنبالهٔ عدد روی برد با random() ساخته می‌شود و در شبیه‌ساز با دنبالهٔ ثابت."
+    },
+    "en": {
+      "purpose": "Gives a random number between two bounds; for simulating noise, testing behaviour or random delays.",
+      "inputs": "No input.",
+      "outputs": "out: a uniform random number between the lower and upper bounds.",
+      "params": "Lower and upper bounds.",
+      "formula": "out = lo + (hi − lo) × r, where r is a random number between 0 and 1 with a resolution of 0.001.",
+      "wiring": "Random number → comparison or display; for testing a threshold without a sensor.",
+      "example": "Bounds 0 and 100: each time gives a number between 0 and 100.",
+      "errors": "Not suitable for security or precise statistical simulation; the board uses random() and the simulator uses a fixed sequence."
+    }
+  }
+}

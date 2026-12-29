@@ -1,0 +1,117 @@
+{
+  "id": "relay",
+  "name_fa": "رله",
+  "name_en": "Relay",
+  "category": "actuators",
+  "desc_fa": "یک رله را با پایهٔ دیجیتال روشن یا خاموش می‌کند. منطق فعال‌روشن یا فعال‌خاموش.",
+  "desc_en": "Switches a relay on or off from a digital pin. Active-high or active-low logic.",
+  "inputs": [
+    {
+      "name": "on",
+      "label_fa": "روشن",
+      "label_en": "On",
+      "type": "bool",
+      "required": true
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه",
+      "label_en": "Pin",
+      "default": 7
+    },
+    {
+      "name": "active",
+      "kind": "enum",
+      "label_fa": "منطق فعال",
+      "label_en": "Active level",
+      "default": "high",
+      "options": [
+        {
+          "value": "high",
+          "label_fa": "فعال با HIGH",
+          "label_en": "Active HIGH",
+          "code": {
+            "cpp": "HIGH",
+            "python": "GPIO.HIGH"
+          }
+        },
+        {
+          "value": "low",
+          "label_fa": "فعال با LOW",
+          "label_en": "Active LOW",
+          "code": {
+            "cpp": "LOW",
+            "python": "GPIO.LOW"
+          }
+        }
+      ]
+    },
+    {
+      "name": "on_default",
+      "kind": "bool",
+      "label_fa": "روشن (وقتی وصل نیست)",
+      "label_en": "On (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{pin}}, OUTPUT);",
+      "loop": "digitalWrite({{pin}}, ({{in_on}}) ? {{active}} : ({{active}} == HIGH ? LOW : HIGH));"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "setup": "GPIO.setup({{pin}}, GPIO.OUT)",
+      "loop": "GPIO.output({{pin}}, {{active}} if ({{in_on}}) else (GPIO.LOW if {{active}} == GPIO.HIGH else GPIO.HIGH))"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "relay",
+      "pin": "pin",
+      "active": "active"
+    }
+  },
+  "safety": [
+    {
+      "fa": "رله: برق شهر (۲۳۰ ولت) مرگبار است؛ فقط با تجهیزات ایزوله و توسط فرد آشنا سیم‌کشی کنید.",
+      "en": "Relay: mains (230 V) can be lethal. Wire it only with isolated parts, by a qualified person."
+    },
+    {
+      "fa": "سیم‌پیچ رله جریان زیادی می‌کشد؛ از ترانزیستور درایور و دیود فلای‌بک استفاده کنید.",
+      "en": "The relay coil draws high current: use a driver transistor and a flyback diode."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "یک بار (مثلاً لامپ یا پمپ) را با سیگنال دیجیتال روشن و خاموش می‌کند.",
+      "inputs": "روشن: true برای روشن شدن رله.",
+      "outputs": "ندارد.",
+      "params": "پایه، منطق فعال (HIGH یا LOW) و مقدار پیش‌فرض.",
+      "formula": "خروجی پایه = روشن XOR فعال‌پایین.",
+      "wiring": "کویل رله از ۵ ولت و GND از طریق ترانزیستور با دیود فلای‌بک.",
+      "example": "relay(روشن=true) → رله با پایهٔ HIGH فعال می‌شود.",
+      "errors": "بار را مستقیم به پایه وصل نکنید؛ هشدار ایمنی برای برق شهر و جریان بالا نمایش داده می‌شود."
+    },
+    "en": {
+      "purpose": "Switches a load (for example a lamp or pump) with a digital signal.",
+      "inputs": "On: true energises the relay.",
+      "outputs": "None.",
+      "params": "Pin, active level (HIGH or LOW) and the default value.",
+      "formula": "Pin output = on XOR active-low.",
+      "wiring": "Relay coil from 5 V and GND through a transistor with a flyback diode.",
+      "example": "relay(on=true) → the relay energises on an active-HIGH pin.",
+      "errors": "Never drive a load directly from the pin; safety warnings are shown for mains and high current."
+    }
+  }
+}

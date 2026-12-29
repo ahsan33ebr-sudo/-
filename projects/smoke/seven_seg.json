@@ -1,0 +1,20 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "seven_seg",
+      "params": {
+        "seg_a": 2,
+        "seg_b": 4,
+        "seg_c": 7,
+        "seg_d": 8,
+        "seg_e": 12,
+        "seg_f": 13,
+        "seg_g": 3
+      }
+    }
+  ],
+  "wires": []
+}

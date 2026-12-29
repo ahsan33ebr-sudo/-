@@ -1,0 +1,181 @@
+{
+  "id": "arduino_uno",
+  "name_fa": "آردوینو اونو (ATmega328P)",
+  "name_en": "Arduino Uno (ATmega328P)",
+  "family": "avr",
+  "mcu": "ATmega328P",
+  "voltage": 5.0,
+  "flash_bytes": 32256,
+  "ram_bytes": 2048,
+  "led_pin": 13,
+  "pins": [
+    {
+      "name": "D0",
+      "code": 0,
+      "kinds": [
+        "digital",
+        "uart"
+      ]
+    },
+    {
+      "name": "D1",
+      "code": 1,
+      "kinds": [
+        "digital",
+        "uart"
+      ]
+    },
+    {
+      "name": "D2",
+      "code": 2,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D3",
+      "code": 3,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D4",
+      "code": 4,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D5",
+      "code": 5,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D6",
+      "code": 6,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D7",
+      "code": 7,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D8",
+      "code": 8,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D9",
+      "code": 9,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D10",
+      "code": 10,
+      "kinds": [
+        "digital",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "D11",
+      "code": 11,
+      "kinds": [
+        "digital",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "D12",
+      "code": 12,
+      "kinds": [
+        "digital",
+        "spi"
+      ]
+    },
+    {
+      "name": "D13",
+      "code": 13,
+      "kinds": [
+        "digital",
+        "spi"
+      ]
+    },
+    {
+      "name": "A0",
+      "code": 0,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A1",
+      "code": 1,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A2",
+      "code": 2,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A3",
+      "code": 3,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A4",
+      "code": 4,
+      "kinds": [
+        "analogIn",
+        "i2c"
+      ]
+    },
+    {
+      "name": "A5",
+      "code": 5,
+      "kinds": [
+        "analogIn",
+        "i2c"
+      ]
+    }
+  ],
+  "upload": {
+    "method": "stk500v1",
+    "tool": "avrdude",
+    "programmer": "arduino",
+    "baud": 115200,
+    "phone_uploadable": false,
+    "phone_note_fa": "آپلود مستقیم از گوشی هنوز پیاده‌سازی نشده است. فایل .hex را دانلود کرده و با Arduino IDE یا avrdude روی کامپیوتر آپلود کنید.",
+    "phone_note_en": "Direct phone upload is not implemented yet. Download the .hex file and upload it with Arduino IDE or avrdude on a computer."
+  },
+  "compiler": {
+    "fqbn": "arduino:avr:uno"
+  }
+}

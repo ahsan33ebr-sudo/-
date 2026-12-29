@@ -1,0 +1,136 @@
+{
+  "id": "lm35",
+  "name_fa": "سنسور دما LM35",
+  "name_en": "LM35 Temperature",
+  "category": "sensors",
+  "desc_fa": "دمای سانتی‌گراد را از سنسور LM35 (۱۰ میلی‌ولت بر درجه) می‌خواند.",
+  "desc_en": "Reads Celsius from an LM35 sensor (10 mV per °C).",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "celsius",
+      "label_fa": "دما (°C)",
+      "label_en": "Temp (°C)",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pin_type": "analogIn",
+      "label_fa": "پایه آنالوگ",
+      "label_en": "Analog Pin",
+      "default": 0
+    },
+    {
+      "name": "reference",
+      "kind": "enum",
+      "label_fa": "مرجع ولتاژ",
+      "label_en": "Reference",
+      "default": "5V",
+      "options": [
+        {
+          "value": "5V",
+          "label_fa": "۵ ولت",
+          "label_en": "5V",
+          "code": {
+            "cpp": "DEFAULT",
+            "volts": "5.0",
+            "python": "3.3"
+          }
+        },
+        {
+          "value": "1.1V",
+          "label_fa": "۱.۱ ولت داخلی",
+          "label_en": "1.1V internal",
+          "code": {
+            "cpp": "INTERNAL",
+            "volts": "1.1",
+            "python": "3.3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "average",
+      "kind": "int",
+      "label_fa": "میانگین‌گیری (نمونه)",
+      "label_en": "Averaging (samples)",
+      "default": 8,
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "زمان نمونه‌برداری (ث)",
+      "label_en": "Sample time (s)",
+      "default": 0.5,
+      "min": 0.01,
+      "max": 60,
+      "unit": "s"
+    }
+  ],
+  "boards": [
+    "arduino_uno",
+    "arduino_nano",
+    "arduino_mega",
+    "nucleo_f401re",
+    "rpi4_mcp3008",
+    "rpi5_mcp3008",
+    "esp32_devkit_v1",
+    "esp32s2_devkit",
+    "esp32s3_devkit",
+    "esp32c3_devkit",
+    "esp32c6_devkit",
+    "esp32h2_devkit"
+  ],
+  "sample_time": 0.5,
+  "code": {
+    "cpp": {
+      "setup": "#if defined(ARDUINO_ARCH_ESP32)\nanalogReadResolution(12);\n#else\nanalogReference({{reference}});\n#endif",
+      "loop": "{ long s_ = 0; for (int i = 0; i < {{average}}; i++) { s_ += analogRead({{pin}}); }\n#if defined(ARDUINO_ARCH_ESP32)\n float v_ = ((float)s_ / {{average}}) * 3.3 / 4095.0;\n#else\n float v_ = ((float)s_ / {{average}}) * {{reference.volts}} / 1023.0;\n#endif\n{{out_celsius}} = v_ * 100.0; }"
+    },
+    "python": {
+      "includes": [
+        "import spidev"
+      ],
+      "state": [
+        "{{prefix}}_spi = None",
+        "def {{prefix}}_read(ch):\n    r_ = {{prefix}}_spi.xfer2([1, (8 + ch) << 4, 0])\n    return ((r_[1] & 3) << 8) | r_[2]"
+      ],
+      "setup": "{{prefix}}_spi = spidev.SpiDev()\n{{prefix}}_spi.open(0, 0)\n{{prefix}}_spi.max_speed_hz = 1000000",
+      "loop": "s_ = 0\nfor i_ in range({{average}}):\n    s_ += {{prefix}}_read({{pin}})\nv_ = (s_ / {{average}}) * {{reference}} / 1023.0\n{{out_celsius}} = v_ * 100.0"
+    }
+  },
+  "sim": {
+    "type": "sensor",
+    "params": {
+      "kind": "lm35",
+      "celsius": 25.0
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "اندازه‌گیری دمای محیط با سنسور LM35.",
+      "inputs": "ندارد.",
+      "outputs": "celsius: دما بر حسب درجه سانتی‌گراد (شناور).",
+      "params": "pin: پایه آنالوگ. reference: ۵ ولت یا ۱.۱ ولت داخلی (برای دقت بیشتر در دماهای پایین‌تر ۱.۱ ولت بهتر است). average: میانگین نمونه‌ها.",
+      "formula": "V = ADC × Vref / 1023 ، T(°C) = V / 0.01.",
+      "wiring": "پایه‌های LM35: پایه ۱ به ۵V، پایه ۲ به A0، پایه ۳ به GND.",
+      "example": "خروجی را به Comparison با مقدار ۳۰ وصل کنید تا فن در دمای بالا روشن شود.",
+      "errors": "ولتاژ مرجع نادرست → خطای مقیاس دما؛ سنسور به ۵V-on-3.3V حساس است (هشدار)."
+    },
+    "en": {
+      "purpose": "Measure ambient temperature with an LM35 sensor.",
+      "inputs": "None.",
+      "outputs": "celsius: temperature in °C (float).",
+      "params": "pin: analog pin. reference: 5V or 1.1V internal (1.1V gives finer resolution at low temperatures). average: samples averaged.",
+      "formula": "V = ADC × Vref / 1023, T(°C) = V / 0.01.",
+      "wiring": "LM35 pin 1 to 5V, pin 2 to A0, pin 3 to GND.",
+      "example": "Wire into a Comparison with 30 to switch a fan on when hot.",
+      "errors": "Wrong reference voltage → scale error; warns if board supply is 3.3V."
+    }
+  }
+}

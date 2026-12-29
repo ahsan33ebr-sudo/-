@@ -1,0 +1,88 @@
+{
+  "id": "deadband",
+  "name_fa": "ناحیهٔ مرده",
+  "name_en": "Deadband",
+  "category": "math",
+  "desc_fa": "مقادیر نزدیک به نقطهٔ مرکزی را به آن نقطه می‌برد تا نویزهای کوچک اثر نگذارند.",
+  "desc_en": "Snaps values near the centre point to that centre, so small noise has no effect.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "center",
+      "kind": "number",
+      "label_fa": "نقطهٔ مرکزی",
+      "label_en": "Centre",
+      "default": 0
+    },
+    {
+      "name": "band",
+      "kind": "number",
+      "label_fa": "نیم‌پهنا",
+      "label_en": "Half-width",
+      "default": 1,
+      "min": 0
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = (fabs({{in_in}} - {{center}}) <= {{band}}) ? {{center}} : {{in_in}};"
+    },
+    "python": {
+      "loop": "{{out}} = {{center}} if abs(({{in_in}}) - ({{center}})) <= ({{band}}) else ({{in_in}})"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "deadband"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "نویز کوچک حول یک نقطه (مثلاً صفر) را حذف می‌کند تا سروو یا موتور بی‌دلیل نلرزد.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: اگر ورودی در نیم‌پهنا حول مرکز باشد، مرکز؛ وگرنه خود ورودی.",
+      "params": "نقطهٔ مرکزی و نیم‌پهنا.",
+      "formula": "out = مرکز اگر |ورودی − مرکز| ≤ نیم‌پهنا، در غیر این صورت ورودی.",
+      "wiring": "ژیروسکوپ/سنسور → ناحیهٔ مرده → موتور یا سروو.",
+      "example": "مرکز ۰ و نیم‌پهنا ۱: ورودی ۰٫۵ خروجی ۰ می‌دهد و ورودی ۵ خروجی ۵.",
+      "errors": "نیم‌پهنای بزرگ باعث می‌شود بخش زیادی از سیگنال نادیده گرفته شود؛ مقدار کوچک انتخاب کنید."
+    },
+    "en": {
+      "purpose": "Removes small noise around a centre point (for example zero) so a servo or motor does not jitter.",
+      "inputs": "Input: a number.",
+      "outputs": "out: the centre if the input is within the half-width of it; otherwise the input.",
+      "params": "Centre and half-width.",
+      "formula": "out = centre if |input − centre| ≤ half-width, otherwise input.",
+      "wiring": "Gyro or sensor → deadband → motor or servo.",
+      "example": "Centre 0 and half-width 1: input 0.5 gives 0; input 5 gives 5.",
+      "errors": "A large half-width ignores much of the signal; choose a small value."
+    }
+  }
+}

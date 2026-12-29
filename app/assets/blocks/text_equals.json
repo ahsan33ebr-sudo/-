@@ -1,0 +1,71 @@
+{
+  "id": "text_equals",
+  "name_fa": "مقایسهٔ متن",
+  "name_en": "Text equals",
+  "category": "logic",
+  "desc_fa": "خروجی درست می‌دهد اگر متن ورودی با مقدار داده‌شده برابر باشد.",
+  "desc_en": "Outputs true when the text input equals the given value.",
+  "inputs": [
+    {
+      "name": "a",
+      "label_fa": "متن ورودی",
+      "label_en": "Text in",
+      "type": "string"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "نتیجه",
+      "label_en": "Result",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "value",
+      "kind": "string",
+      "label_fa": "مقدار مقایسه",
+      "label_en": "Compare with",
+      "default": "RUN"
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = (String({{in_a}}) == String({{value}}));"
+    },
+    "python": {
+      "loop": "{{out}} = (str({{in_a}}) == str({{value}}))"
+    }
+  },
+  "sim": {
+    "type": "text_equals",
+    "params": {
+      "value": "value"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "بررسی می‌کند متن ورودی با مقدار مشخص برابر است یا نه، مثلاً فرمان «RUN».",
+      "inputs": "a: متن (مثلاً از link_cmd_rx).",
+      "outputs": "out: درست اگر برابر باشد.",
+      "params": "value/text: مقدار متنی.",
+      "formula": "مقایسهٔ دقیق متن (حساس به بزرگی و کوچکی حروف).",
+      "wiring": "خروجی را به ورودی بلوک بعدی وصل کنید.",
+      "example": "خروجی را به پایه دیجیتال یا if وصل کنید.",
+      "errors": "ورودی متنی باید به خروجی متنی وصل شود."
+    },
+    "en": {
+      "purpose": "Checks whether the text input equals a given value, for example the command \"RUN\".",
+      "inputs": "a: text (for example from link_cmd_rx).",
+      "outputs": "out: true when equal.",
+      "params": "value/text: string value.",
+      "formula": "Exact string comparison (case sensitive).",
+      "wiring": "Connect the output to the next block input.",
+      "example": "Connect the output to a digital pin or an If block.",
+      "errors": "The text input must be connected to a text output."
+    }
+  }
+}

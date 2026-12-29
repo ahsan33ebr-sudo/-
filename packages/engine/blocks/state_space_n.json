@@ -1,0 +1,113 @@
+{
+  "id": "state_space_n",
+  "name_fa": "فضای حالت گسسته (N حالت)",
+  "name_en": "Discrete state space (N states)",
+  "category": "control",
+  "desc_fa": "یک سیستم خطی با تا ۸ حالت را با ماتریس A (به‌صورت سطر به سطر)، بردارهای B و C و مقدار D شبیه‌سازی می‌کند.",
+  "desc_en": "Simulates a linear system with up to 8 states using matrix A (row by row), vectors B and C, and scalar D.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی u",
+      "label_en": "Input u",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی y",
+      "label_en": "Output y",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "a",
+      "kind": "list",
+      "label_fa": "ماتریس A (N×N، سطر به سطر، با کاما)",
+      "label_en": "Matrix A (N×N, row by row, comma-separated)",
+      "default": "0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5"
+    },
+    {
+      "name": "b",
+      "kind": "list",
+      "label_fa": "بردار B (N عدد)",
+      "label_en": "Vector B (N numbers)",
+      "default": "1, 0, 0"
+    },
+    {
+      "name": "c",
+      "kind": "list",
+      "label_fa": "بردار C (N عدد)",
+      "label_en": "Vector C (N numbers)",
+      "default": "1, 0, 0"
+    },
+    {
+      "name": "d",
+      "kind": "number",
+      "label_fa": "D (مستقیم)",
+      "label_en": "D (direct feed-through)",
+      "default": 0
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_x[{{b_n}}] = {0};",
+        "const float {{prefix}}_A[] = {{a}};",
+        "const float {{prefix}}_B[] = {{b}};",
+        "const float {{prefix}}_C[] = {{c}};"
+      ],
+      "loop": "{ const int N_ = (int)(sizeof({{prefix}}_B) / sizeof({{prefix}}_B[0])); float u_ = {{in_in}}; float y_ = {{d}} * u_; float nx_[8]; for (int i_ = 0; i_ < N_; i_++) { y_ += {{prefix}}_C[i_] * {{prefix}}_x[i_]; float s_ = {{prefix}}_B[i_] * u_; for (int j_ = 0; j_ < N_; j_++) { s_ += {{prefix}}_A[i_ * N_ + j_] * {{prefix}}_x[j_]; } nx_[i_] = s_; } for (int i_ = 0; i_ < N_; i_++) { {{prefix}}_x[i_] = nx_[i_]; } {{out}} = y_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_x = [0.0] * {{b_n}}",
+        "{{prefix}}_A = {{a}}",
+        "{{prefix}}_B = {{b}}",
+        "{{prefix}}_C = {{c}}"
+      ],
+      "loop": "N_ = len({{prefix}}_B)\nu_ = {{in_in}}\ny_ = {{d}} * u_\nfor i_ in range(N_):\n    y_ += {{prefix}}_C[i_] * {{prefix}}_x[i_]\nnx_ = [0.0] * N_\nfor i_ in range(N_):\n    s_ = {{prefix}}_B[i_] * u_\n    for j_ in range(N_):\n        s_ += {{prefix}}_A[i_ * N_ + j_] * {{prefix}}_x[j_]\n    nx_[i_] = s_\nfor i_ in range(N_):\n    {{prefix}}_x[i_] = nx_[i_]\n{{out}} = y_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "state_space_n"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "یک مدل خطی گسسته با تا ۸ حالت را اجرا می‌کند؛ برای سیستم‌هایی که با دو حالت کافی نیستند.",
+      "inputs": "u: ورودی عدد.",
+      "outputs": "y: خروجی.",
+      "params": "a: ماتریس A به‌صورت N×N سطر به سطر (N² عدد). b: بردار B (N عدد)، تعداد حالت‌ها N از طول b گرفته می‌شود. c: بردار C (N عدد). d: عدد D.",
+      "formula": "x(k+1) = A·x(k) + B·u(k)؛ y(k) = C·x(k) + D·u(k). (حالت‌ها در هر نمونه، با دورهٔ نمونه‌برداری بلوک، به‌روز می‌شوند.)",
+      "wiring": "ورودی → state_space_n → خروجی. ماتریس‌ها را از مدل سیستم (مثلاً از MATLAB یا Python) وارد کنید.",
+      "example": "N=3، A = قطری با 0.5، B = 1,1,1، C = 1,1,1 و D = 0: با ورودی ثابت ۱، خروجی به ۶ میل می‌کند.",
+      "errors": "اگر طول a برابر N² نباشد، طول c برابر N نباشد، یا N بین ۱ و ۸ نباشد، اعتبارسنجی خطا می‌دهد."
+    },
+    "en": {
+      "purpose": "Runs a discrete linear model with up to 8 states; for systems that need more than two states.",
+      "inputs": "u: a number input.",
+      "outputs": "y: the output.",
+      "params": "a: matrix A as N×N row by row (N² numbers). b: vector B (N numbers); the number of states N is taken from the length of b. c: vector C (N numbers). d: the number D.",
+      "formula": "x(k+1) = A·x(k) + B·u(k); y(k) = C·x(k) + D·u(k). (States update at the block's sample period.)",
+      "wiring": "input → state_space_n → output. Enter the matrices from your model (for example from MATLAB or Python).",
+      "example": "N=3, A = diagonal 0.5, B = 1,1,1, C = 1,1,1 and D = 0: with constant input 1 the output approaches 6.",
+      "errors": "Validation reports an error if a does not have N² numbers, c does not have N numbers, or N is not between 1 and 8."
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "rate_limit",
+  "name_fa": "محدودکنندهٔ نرخ تغییر",
+  "name_en": "Rate limiter",
+  "category": "math",
+  "desc_fa": "خروجی را طوری دنبال ورودی می‌کند که در هر ثانیه بیشتر از یک مقدار مشخص تغییر نکند؛ برای نرم کردن حرکت موتور یا سروو.",
+  "desc_en": "Follows the input so that the output never changes faster than a set rate per second; for smoothing motor or servo motion.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی محدودشده",
+      "label_en": "Limited output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "max_rate",
+      "kind": "number",
+      "label_fa": "حداکثر نرخ (واحد در ثانیه)",
+      "label_en": "Max rate (units per second)",
+      "default": 10,
+      "min": 0
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_init = false;",
+        "float {{prefix}}_y = 0.0;"
+      ],
+      "loop": "{ float x_ = {{in_in}}; if (!{{prefix}}_init) { {{prefix}}_init = true; {{prefix}}_y = x_; } else { float m_ = {{max_rate}} * {{sample_ms}} / 1000.0; float d_ = x_ - {{prefix}}_y; if (d_ > m_) { d_ = m_; } if (d_ < -m_) { d_ = -m_; } {{prefix}}_y += d_; } {{out}} = {{prefix}}_y; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_init = False",
+        "{{prefix}}_y = 0.0"
+      ],
+      "loop": "x_ = {{in_in}}\nif not {{prefix}}_init:\n    {{prefix}}_init = True\n    {{prefix}}_y = x_\nelse:\n    m_ = {{max_rate}} * {{sample_ms}} / 1000.0\n    d_ = x_ - {{prefix}}_y\n    if d_ > m_:\n        d_ = m_\n    if d_ < -m_:\n        d_ = -m_\n    {{prefix}}_y += d_\n{{out}} = {{prefix}}_y"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "rate_limit"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "خروجی را آرام‌تر از ورودی تغییر می‌دهد؛ مثلاً برای اینکه یک سروو با پرش ناگهانی فرمان نلرزد یا موتور شتاب ناگهانی نگیرد.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: مقدار دنبال‌شده با سرعت محدود.",
+      "params": "حداکثر نرخ تغییر در ثانیه (هرچه کمتر، حرکت نرم‌تر).",
+      "formula": "در هر نمونه: تغییر = بین −نرخ×dt و +نرخ×dt، که dt دورهٔ نمونه است؛ نمونهٔ اول مستقیم گرفته می‌شود.",
+      "wiring": "ورودی تابع پله → rate limit → سروو.",
+      "example": "نرخ ۱۰ واحد بر ثانیه و نمونه‌برداری ۱۰ میلی‌ثانیه: هر نمونه حداکثر ۰٫۱ تغییر می‌کند.",
+      "errors": "نرخ صفر یعنی خروجی هیچ‌وقت تغییر نمی‌کند (بعد از نمونهٔ اول)."
+    },
+    "en": {
+      "purpose": "Changes the output more gently than the input; for example, so a servo does not jitter on a sudden command or a motor does not get a sudden acceleration.",
+      "inputs": "Input: a number.",
+      "outputs": "out: the followed value, with limited speed.",
+      "params": "Maximum rate of change per second (smaller means smoother motion).",
+      "formula": "Each sample: change = between −rate×dt and +rate×dt, where dt is the sample period; the first sample is taken directly.",
+      "wiring": "Step input → rate limit → servo.",
+      "example": "Rate 10 units per second with a 10 ms sample: each sample changes by at most 0.1.",
+      "errors": "A rate of zero means the output never changes after the first sample."
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "id": "linreg",
+  "name_fa": "رگرسیون خطی (پنجره‌ای)",
+  "name_en": "Linear regression (window)",
+  "category": "math",
+  "desc_fa": "یک خط کمترین مجذورات را روی n نمونهٔ آخر برازش می‌کند و شیب، عرض از مبدأ یا مقدار پیش‌بینی بعدی را می‌دهد.",
+  "desc_en": "Fits a least-squares line to the last n samples and gives the slope, intercept or next predicted value.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "نتیجه",
+      "label_en": "Result",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "mode",
+      "kind": "enum",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "default": "slope",
+      "options": [
+        {
+          "value": "slope",
+          "label_fa": "شیب",
+          "label_en": "Slope",
+          "code": {
+            "cpp": "0",
+            "python": "0"
+          }
+        },
+        {
+          "value": "intercept",
+          "label_fa": "عرض از مبدأ",
+          "label_en": "Intercept",
+          "code": {
+            "cpp": "1",
+            "python": "1"
+          }
+        },
+        {
+          "value": "predict",
+          "label_fa": "پیش‌بینی نمونهٔ بعدی",
+          "label_en": "Next predicted value",
+          "code": {
+            "cpp": "2",
+            "python": "2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "window",
+      "kind": "int",
+      "label_fa": "تعداد نمونه (پنجره)",
+      "label_en": "Window (samples)",
+      "default": 8,
+      "min": 2,
+      "max": 64
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_buf[{{window}}] = {0};",
+        "int {{prefix}}_idx = 0;"
+      ],
+      "loop": "{ {{prefix}}_buf[{{prefix}}_idx] = {{in_in}}; {{prefix}}_idx = ({{prefix}}_idx + 1) % {{window}}; float sx_ = 0.0, sy_ = 0.0, sxy_ = 0.0, sxx_ = 0.0; for (int i_ = 0; i_ < {{window}}; i_++) { float y_ = {{prefix}}_buf[({{prefix}}_idx + i_) % {{window}}]; float x_ = (float)i_; sx_ += x_; sy_ += y_; sxy_ += x_ * y_; sxx_ += x_ * x_; } float n_ = {{window}}.0; float m_ = (n_ * sxy_ - sx_ * sy_) / (n_ * sxx_ - sx_ * sx_); float b_ = (sy_ - m_ * sx_) / n_; {{out}} = ({{mode}} == 0) ? m_ : (({{mode}} == 1) ? b_ : b_ + m_ * n_); }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_buf = [0.0] * {{window}}",
+        "{{prefix}}_idx = 0"
+      ],
+      "loop": "{{prefix}}_buf[{{prefix}}_idx] = {{in_in}}\n{{prefix}}_idx = ({{prefix}}_idx + 1) % {{window}}\nsx_ = 0.0\nsy_ = 0.0\nsxy_ = 0.0\nsxx_ = 0.0\nfor i_ in range({{window}}):\n    y_ = {{prefix}}_buf[({{prefix}}_idx + i_) % {{window}}]\n    x_ = float(i_)\n    sx_ += x_\n    sy_ += y_\n    sxy_ += x_ * y_\n    sxx_ += x_ * x_\nn_ = float({{window}})\nm_ = (n_ * sxy_ - sx_ * sy_) / (n_ * sxx_ - sx_ * sx_)\nb_ = (sy_ - m_ * sx_) / n_\n{{out}} = m_ if {{mode}} == 0 else (b_ if {{mode}} == 1 else b_ + m_ * n_)"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "linreg"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "خط راست بهترین برازش را روی چند نمونهٔ آخر پیدا می‌کند؛ شیب آن نشان می‌دهد که سیگنال دارد بالا می‌رود یا پایین.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: شیب، عرض از مبدأ یا پیش‌بینی نمونهٔ بعدی، بسته به انتخاب خروجی.",
+      "params": "تعداد نمونه (پنجره) از ۲ تا ۶۴؛ کمینه ۲ لازم است.",
+      "formula": "x = ۰…n−۱ (شمارهٔ نمونه)؛ شیب = (n·Σxy − Σx·Σy) ÷ (n·Σx² − (Σx)²)؛ عرض از مبدأ = (Σy − شیب·Σx) ÷ n.",
+      "wiring": "سنسور دما → رگرسیون (شیب) → هشدار اگر شیب از حد گذشت.",
+      "example": "ورودی‌های ۱، ۲، ۳، ۴، ۵ با پنجرهٔ ۵: شیب ۱، عرض از مبدأ ۰ و پیش‌بینی ۶.",
+      "errors": "تا پر شدن پنجره، نمونه‌های صفر اولیه در برازش هستند و شیب کاذب می‌دهد؛ شیب در واحد «در هر نمونه» است، نه در ثانیه."
+    },
+    "en": {
+      "purpose": "Finds the best straight line through the last few samples; the slope shows whether the signal is rising or falling.",
+      "inputs": "Input: a number.",
+      "outputs": "out: slope, intercept or the next predicted sample, depending on the choice.",
+      "params": "Window (samples) from 2 to 64; at least 2 is needed.",
+      "formula": "x = 0…n−1 (sample index); slope = (n·Σxy − Σx·Σy) ÷ (n·Σx² − (Σx)²); intercept = (Σy − slope·Σx) ÷ n.",
+      "wiring": "Temperature sensor → regression (slope) → alarm when the slope exceeds a limit.",
+      "example": "Inputs 1, 2, 3, 4, 5 with window 5: slope 1, intercept 0 and prediction 6.",
+      "errors": "Until the window fills, the initial zeros are part of the fit and give a false slope; the slope is per sample, not per second."
+    }
+  }
+}

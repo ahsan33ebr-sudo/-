@@ -1,0 +1,32 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "servo",
+      "params": {
+        "pin": 2
+      }
+    },
+    {
+      "id": "src_angle",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": [
+        "src_angle",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "angle"
+      ]
+    }
+  ]
+}

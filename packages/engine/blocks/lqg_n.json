@@ -1,0 +1,157 @@
+{
+  "id": "lqg_n",
+  "name_fa": "کنترل بازخورد حالت با تخمین‌گر (LQG، N حالت)",
+  "name_en": "State feedback with observer (LQG, N states)",
+  "category": "control",
+  "desc_fa": "از روی خروجی اندازه‌گیری‌شده y، حالت‌ها را تخمین می‌زند و فرمان u = r − K·x̂ را با محدودیت می‌دهد. مدل (A، B، C)، بهره‌های L و K و محدودهٔ فرمان را دریافت می‌کند.",
+  "desc_en": "Estimates the states from the measured output y and gives the command u = r − K·x̂, limited to a range. Takes the model (A, B, C), gains L and K, and the command limits.",
+  "inputs": [
+    {
+      "name": "y",
+      "label_fa": "خروجی اندازه‌گیری‌شده y",
+      "label_en": "Measured output y",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "r",
+      "label_fa": "مرجع r",
+      "label_en": "Reference r",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "فرمان u",
+      "label_en": "Command u",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "a",
+      "kind": "list",
+      "label_fa": "ماتریس A (N×N، سطر به سطر)",
+      "label_en": "Matrix A (N×N, row by row)",
+      "default": "0.9"
+    },
+    {
+      "name": "b",
+      "kind": "list",
+      "label_fa": "بردار B (N عدد؛ تعداد حالت‌ها)",
+      "label_en": "Vector B (N numbers; sets the state count)",
+      "default": "1"
+    },
+    {
+      "name": "c",
+      "kind": "list",
+      "label_fa": "بردار C (N عدد)",
+      "label_en": "Vector C (N numbers)",
+      "default": "1"
+    },
+    {
+      "name": "l",
+      "kind": "list",
+      "label_fa": "بهره تخمین‌گر L (N عدد)",
+      "label_en": "Estimator gain L (N numbers)",
+      "default": "0.5"
+    },
+    {
+      "name": "k",
+      "kind": "list",
+      "label_fa": "بهره بازخورد K (N عدد)",
+      "label_en": "Feedback gain K (N numbers)",
+      "default": "0.5"
+    },
+    {
+      "name": "umin",
+      "kind": "number",
+      "label_fa": "حداقل فرمان",
+      "label_en": "Minimum command",
+      "default": -255
+    },
+    {
+      "name": "umax",
+      "kind": "number",
+      "label_fa": "حداکثر فرمان",
+      "label_en": "Maximum command",
+      "default": 255
+    },
+    {
+      "name": "r_default",
+      "kind": "number",
+      "label_fa": "مرجع (وقتی وصل نیست)",
+      "label_en": "Reference (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "y_default",
+      "kind": "number",
+      "label_fa": "y (وقتی وصل نیست)",
+      "label_en": "y (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_x[{{b_n}}] = {0};",
+        "const float {{prefix}}_A[] = {{a}};",
+        "const float {{prefix}}_B[] = {{b}};",
+        "const float {{prefix}}_C[] = {{c}};",
+        "const float {{prefix}}_L[] = {{l}};",
+        "const float {{prefix}}_K[] = {{k}};"
+      ],
+      "loop": "{ const int N_ = (int)(sizeof({{prefix}}_B) / sizeof({{prefix}}_B[0])); float y_ = {{in_y}}; float r_ = {{in_r}}; float yh_ = 0.0; for (int i_ = 0; i_ < N_; i_++) { yh_ += {{prefix}}_C[i_] * {{prefix}}_x[i_]; } float e_ = y_ - yh_; float xc_[8]; for (int i_ = 0; i_ < N_; i_++) { xc_[i_] = {{prefix}}_x[i_] + {{prefix}}_L[i_] * e_; } float u_ = r_; for (int i_ = 0; i_ < N_; i_++) { u_ -= {{prefix}}_K[i_] * xc_[i_]; } if (u_ < {{umin}}) { u_ = {{umin}}; } if (u_ > {{umax}}) { u_ = {{umax}}; } float nx_[8]; for (int i_ = 0; i_ < N_; i_++) { float s_ = {{prefix}}_B[i_] * u_; for (int j_ = 0; j_ < N_; j_++) { s_ += {{prefix}}_A[i_ * N_ + j_] * xc_[j_]; } nx_[i_] = s_; } for (int i_ = 0; i_ < N_; i_++) { {{prefix}}_x[i_] = nx_[i_]; } {{out}} = u_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_x = [0.0] * {{b_n}}",
+        "{{prefix}}_A = {{a}}",
+        "{{prefix}}_B = {{b}}",
+        "{{prefix}}_C = {{c}}",
+        "{{prefix}}_L = {{l}}",
+        "{{prefix}}_K = {{k}}"
+      ],
+      "loop": "N_ = len({{prefix}}_B)\ny_ = {{in_y}}\nr_ = {{in_r}}\nyh_ = 0.0\nfor i_ in range(N_):\n    yh_ += {{prefix}}_C[i_] * {{prefix}}_x[i_]\ne_ = y_ - yh_\nxc_ = [{{prefix}}_x[i_] + {{prefix}}_L[i_] * e_ for i_ in range(N_)]\nu_ = r_\nfor i_ in range(N_):\n    u_ -= {{prefix}}_K[i_] * xc_[i_]\nif u_ < {{umin}}:\n    u_ = {{umin}}\nif u_ > {{umax}}:\n    u_ = {{umax}}\nnx_ = [0.0] * N_\nfor i_ in range(N_):\n    s_ = {{prefix}}_B[i_] * u_\n    for j_ in range(N_):\n        s_ += {{prefix}}_A[i_ * N_ + j_] * xc_[j_]\n    nx_[i_] = s_\nfor i_ in range(N_):\n    {{prefix}}_x[i_] = nx_[i_]\n{{out}} = u_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "lqg_n"
+    }
+  },
+  "safety": [
+    {
+      "fa": "فرمان را به محدودهٔ عملگر خود (مثلاً PWM 0 تا 255 یا ±۲۵۵) محدود کنید. اگر تخمین یا بهره‌ها نادرست باشد، سیستم می‌تواند ناپایدار شود؛ ابتدا با مدل شبیه‌سازی کنید.",
+      "en": "Set the command limits to the range of your actuator (for example PWM 0 to 255). Wrong estimates or gains can make the system unstable; test with a model first."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "یک کنترلر بازخورد حالت چندحالته که حالت‌ها را از روی خروجی تخمین می‌زند؛ برای سیستم‌هایی که حالت‌های آن مستقیم اندازه‌گیری نمی‌شوند (مثلاً جرم و سرعت).",
+      "inputs": "y: خروجی اندازه‌گیری‌شده. r: مرجع (اختیاری؛ وقتی وصل نیست r_default).",
+      "outputs": "out: فرمان u برای عملگر.",
+      "params": "a، b، c: مدل سیستم (N حالت؛ N از طول b). l: بهرهٔ تخمین‌گر. k: بهرهٔ بازخورد (از LQR یا جایابی قطب). umin و umax: محدودهٔ فرمان.",
+      "formula": "e = y − C·x̂؛ x̂c = x̂ + L·e؛ u = clamp(r − K·x̂c)؛ x̂ ← A·x̂c + B·u.",
+      "wiring": "سنسور → y → lqg_n → out → عملگر. مرجع را به r وصل کنید. چون حلقهٔ واقعی از طریق سیستم فیزیکی بسته می‌شود، در شبیه‌ساز این بلوک با ورودی‌های دستی تست می‌شود.",
+      "example": "مدل A = 0.9، B = 1، C = 1، L = 0.5، K = 0.5: قطب بسته‌حلقه ۰٫۴ است؛ اختلال اولیه در چند نمونه از بین می‌رود.",
+      "errors": "اگر طول بردارها با N نخواند یا N بین ۱ تا ۸ نباشد، اعتبارسنجی خطا می‌دهد. بدون انتگرال، خطای ماندگار در حضور مرجع یا بار باقی می‌ماند."
+    },
+    "en": {
+      "purpose": "A multi-state feedback controller that estimates the states from the measured output; for systems whose states are not measured directly (for example position and velocity).",
+      "inputs": "y: measured output. r: reference (optional; r_default is used when unconnected).",
+      "outputs": "out: command u for the actuator.",
+      "params": "a, b, c: the system model (N states; N is the length of b). l: estimator gain. k: feedback gain (from LQR or pole placement). umin and umax: command limits.",
+      "formula": "e = y − C·x̂; x̂c = x̂ + L·e; u = clamp(r − K·x̂c); x̂ ← A·x̂c + B·u.",
+      "wiring": "sensor → y → lqg_n → out → actuator. Connect the setpoint to r. Because the real loop closes through the physical system, this block is tested in the simulator with manually driven inputs.",
+      "example": "Model A = 0.9, B = 1, C = 1, L = 0.5, K = 0.5: the closed-loop pole is 0.4, so a starting disturbance dies out in a few samples.",
+      "errors": "Validation reports an error if vector lengths do not match N or N is not between 1 and 8. Without an integrator a steady error remains in the presence of a reference or load."
+    }
+  }
+}

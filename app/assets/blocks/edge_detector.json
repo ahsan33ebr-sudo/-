@@ -1,0 +1,106 @@
+{
+  "id": "edge_detector",
+  "name_fa": "آشکارساز لبه",
+  "name_en": "Edge detector",
+  "category": "logic",
+  "desc_fa": "وقتی ورودی دیجیتال از خاموش به روشن (یا برعکس) تغییر کند، یک پالس تولید می‌کند.",
+  "desc_en": "Produces a pulse when a digital input changes from off to on (or the reverse).",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "bool",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "پالس",
+      "label_en": "Pulse",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "mode",
+      "kind": "enum",
+      "label_fa": "نوع لبه",
+      "label_en": "Edge",
+      "default": "rising",
+      "options": [
+        {
+          "value": "rising",
+          "label_fa": "بالارونده (خاموش به روشن)",
+          "label_en": "Rising (off to on)",
+          "code": {
+            "cpp": "1",
+            "python": "1"
+          }
+        },
+        {
+          "value": "falling",
+          "label_fa": "پایین‌رونده (روشن به خاموش)",
+          "label_en": "Falling (on to off)",
+          "code": {
+            "cpp": "0",
+            "python": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "in_default",
+      "kind": "bool",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_prev = false;"
+      ],
+      "loop": "{ bool cur_ = ({{in_in}}); {{out}} = ({{mode}} == 1) ? (cur_ && !{{prefix}}_prev) : (!cur_ && {{prefix}}_prev); {{prefix}}_prev = cur_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_prev = False"
+      ],
+      "loop": "cur_ = bool({{in_in}})\n{{out}} = (cur_ and not {{prefix}}_prev) if ({{mode}} == 1) else (not cur_ and {{prefix}}_prev)\n{{prefix}}_prev = cur_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "edge"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "یک پالس کوتاه می‌دهد وقتی ورودی لبهٔ مشخصی را رد می‌کند؛ مثلاً برای شمارش فشردن یک دکمه.",
+      "inputs": "ورودی: بولی (مثلاً وضعیت یک دکمه).",
+      "outputs": "out: پالس (true) برای یک دورهٔ نمونه‌برداری.",
+      "params": "نوع لبه: بالارونده یا پایین‌رونده.",
+      "formula": "بالارونده: out = ورودی فعلی و قبلی نبوده؛ حالت قبلی برای نمونهٔ بعد ذخیره می‌شود.",
+      "wiring": "دکمه → آشکارساز لبه (بالارونده) → بلاک شمارش یا منطق.",
+      "example": "با نمونه‌برداری ۱۰ میلی‌ثانیه، فشردن یک دکمه یک پالس ۱۰ میلی‌ثانیه‌ای می‌دهد.",
+      "errors": "پالس کوتاه‌تر از دورهٔ نمونه‌برداری ممکن است دیده نشود؛ دورهٔ نمونه‌برداری را کوتاه نگه دارید."
+    },
+    "en": {
+      "purpose": "Gives a short pulse when the input crosses the chosen edge; for example to count button presses.",
+      "inputs": "Input: a boolean (for example the state of a button).",
+      "outputs": "out: pulse (true) for one sample period.",
+      "params": "Edge type: rising or falling.",
+      "formula": "Rising: out = current input and it was not true in the previous sample; the previous state is stored for the next sample.",
+      "wiring": "Button → edge detector (rising) → counting or logic block.",
+      "example": "With a 10 ms sample period, a button press gives a 10 ms pulse.",
+      "errors": "A pulse shorter than the sample period can be missed; keep the sample period short."
+    }
+  }
+}

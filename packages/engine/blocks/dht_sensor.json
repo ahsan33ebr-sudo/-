@@ -1,0 +1,119 @@
+{
+  "id": "dht_sensor",
+  "name_fa": "سنسور دما و رطوبت DHT (با کتابخانهٔ DHT sensor library)",
+  "name_en": "DHT temperature and humidity sensor (DHT sensor library)",
+  "category": "sensors",
+  "desc_fa": "دمای (°C) و رطوبت نسبی (%) یک DHT11 یا DHT22 را با کتابخانهٔ DHT sensor library می‌خواند. بین دو خواندن حداقل ۲ ثانیه فاصله لازم است.",
+  "desc_en": "Reads temperature (°C) and relative humidity (%) from a DHT11 or DHT22 with the DHT sensor library. At least 2 seconds are needed between reads.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "temp",
+      "label_fa": "دما (°C)",
+      "label_en": "Temperature (°C)",
+      "type": "float"
+    },
+    {
+      "name": "hum",
+      "label_fa": "رطوبت (%)",
+      "label_en": "Humidity (%)",
+      "type": "float"
+    },
+    {
+      "name": "ok",
+      "label_fa": "خواندن موفق",
+      "label_en": "Read OK",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ داده",
+      "label_en": "Data pin",
+      "default": 4
+    },
+    {
+      "name": "type",
+      "kind": "int",
+      "label_fa": "نوع سنسور (11 یا 22)",
+      "label_en": "Sensor type (11 or 22)",
+      "default": 22
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "دورهٔ خواندن (ثانیه، حداقل ۲)",
+      "label_en": "Read period (s, at least 2)",
+      "default": 2,
+      "min": 2
+    }
+  ],
+  "boards": [],
+  "sample_time": 2.0,
+  "code": {
+    "cpp": {
+      "includes": [
+        "#include <DHT.h>"
+      ],
+      "state": [
+        "DHT {{prefix}}_dht({{pin}}, {{type}});",
+        "float {{prefix}}_tc = 0.0;",
+        "float {{prefix}}_hm = 0.0;",
+        "bool {{prefix}}_okf = false;"
+      ],
+      "setup": "{{prefix}}_dht.begin();",
+      "loop": "{ float t_ = {{prefix}}_dht.readTemperature(); float h_ = {{prefix}}_dht.readHumidity(); if (!isnan(t_) && !isnan(h_)) { {{prefix}}_tc = t_; {{prefix}}_hm = h_; {{prefix}}_okf = true; } else { {{prefix}}_okf = false; } {{out_temp}} = {{prefix}}_tc; {{out_hum}} = {{prefix}}_hm; {{out_ok}} = {{prefix}}_okf; }"
+    },
+    "python": {
+      "includes": [
+        "import adafruit_dht",
+        "import board"
+      ],
+      "state": [
+        "{{prefix}}_dht = None",
+        "{{prefix}}_tc = 0.0",
+        "{{prefix}}_hm = 0.0",
+        "{{prefix}}_okf = False"
+      ],
+      "setup": "{{prefix}}_dht = (adafruit_dht.DHT11 if {{type}} == 11 else adafruit_dht.DHT22)(getattr(board, 'D%d' % {{pin}}), use_pulseio=False)",
+      "loop": "try:\n    {{prefix}}_tc = float({{prefix}}_dht.temperature)\n    {{prefix}}_hm = float({{prefix}}_dht.humidity)\n    {{prefix}}_okf = True\nexcept RuntimeError:\n    {{prefix}}_okf = False\n{{out_temp}} = {{prefix}}_tc\n{{out_hum}} = {{prefix}}_hm\n{{out_ok}} = {{prefix}}_okf"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "dht_sensor"
+    }
+  },
+  "safety": [
+    {
+      "fa": "سنسور فقط اندازه‌گیری می‌دهد؛ در خطا (ok = false) سیستم را در حالت امن نگه دارید.",
+      "en": "The sensor only measures; hold the system in a safe state when ok is false."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "دما و رطوبت را با DHT11 یا DHT22 می‌خواند.",
+      "inputs": "ندارد.",
+      "outputs": "temp: دما (°C). hum: رطوبت (%). ok: true اگر خواندن موفق بود.",
+      "params": "pin: پایهٔ داده. type: ۱۱ یا ۲۲. sample_time: حداقل ۲ ثانیه.",
+      "formula": "DHT11 با گام ۱ و DHT22 با گام ۰٫۱ کار می‌کند؛ هنگام خطا مقدار قبلی نگه داشته می‌شود.",
+      "wiring": "داده، +5 ولت، زمین؛ یک مقاومت ۴٫۷ تا ۱۰ کیلواهم بین داده و +5 ولت (در بیشتر ماژول‌ها لازم است).",
+      "example": "type = 22، pin = 4، sample_time = 2.",
+      "errors": "خطای اعتبارسنجی برای نوع نادرست یا دورهٔ کمتر از ۲ ثانیه. تست با سنسور واقعی انجام نشده است."
+    },
+    "en": {
+      "purpose": "Reads temperature and humidity with a DHT11 or DHT22.",
+      "inputs": "None.",
+      "outputs": "temp: temperature (°C). hum: humidity (%). ok: true when the read succeeded.",
+      "params": "pin: data pin. type: 11 or 22. sample_time: at least 2 s.",
+      "formula": "DHT11 reads in 1 steps and DHT22 in 0.1 steps; the last value is held on error.",
+      "wiring": "Data, +5 V, GND; a 4.7 to 10 kΩ pull-up between data and +5 V (needed on most modules).",
+      "example": "type = 22, pin = 4, sample_time = 2.",
+      "errors": "Validation error for a wrong type or a period below 2 s. Not tested with a real sensor."
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "id": "rgb_led",
+  "name_fa": "LED رنگی RGB",
+  "name_en": "RGB LED",
+  "category": "actuators",
+  "desc_fa": "یک LED رنگی را با سه کانال PWM (قرمز، سبز، آبی) روشن می‌کند؛ هر کانال ۰ تا ۲۵۵.",
+  "desc_en": "Drives an RGB LED with three PWM channels (red, green, blue); each channel is 0 to 255.",
+  "inputs": [
+    {
+      "name": "r",
+      "label_fa": "قرمز",
+      "label_en": "Red",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "g",
+      "label_fa": "سبز",
+      "label_en": "Green",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "b",
+      "label_fa": "آبی",
+      "label_en": "Blue",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "r_pin",
+      "kind": "pin",
+      "label_fa": "پایهٔ قرمز (PWM)",
+      "label_en": "Red pin (PWM)",
+      "default": 3
+    },
+    {
+      "name": "g_pin",
+      "kind": "pin",
+      "label_fa": "پایهٔ سبز (PWM)",
+      "label_en": "Green pin (PWM)",
+      "default": 5
+    },
+    {
+      "name": "b_pin",
+      "kind": "pin",
+      "label_fa": "پایهٔ آبی (PWM)",
+      "label_en": "Blue pin (PWM)",
+      "default": 6
+    },
+    {
+      "name": "r_default",
+      "kind": "number",
+      "label_fa": "قرمز (وقتی وصل نیست)",
+      "label_en": "Red (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "g_default",
+      "kind": "number",
+      "label_fa": "سبز (وقتی وصل نیست)",
+      "label_en": "Green (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "b_default",
+      "kind": "number",
+      "label_fa": "آبی (وقتی وصل نیست)",
+      "label_en": "Blue (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{r_pin}}, OUTPUT); pinMode({{g_pin}}, OUTPUT); pinMode({{b_pin}}, OUTPUT);",
+      "loop": "{ float v_ = {{in_r}}; if (v_ < 0.0) { v_ = 0.0; } if (v_ > 255.0) { v_ = 255.0; } analogWrite({{r_pin}}, (int)v_); v_ = {{in_g}}; if (v_ < 0.0) { v_ = 0.0; } if (v_ > 255.0) { v_ = 255.0; } analogWrite({{g_pin}}, (int)v_); v_ = {{in_b}}; if (v_ < 0.0) { v_ = 0.0; } if (v_ > 255.0) { v_ = 255.0; } analogWrite({{b_pin}}, (int)v_); }"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "state": [
+        "{{prefix}}_pr = None",
+        "{{prefix}}_pg = None",
+        "{{prefix}}_pb = None"
+      ],
+      "setup": "GPIO.setup({{r_pin}}, GPIO.OUT)\n{{prefix}}_pr = GPIO.PWM({{r_pin}}, 1000)\n{{prefix}}_pr.start(0)\nGPIO.setup({{g_pin}}, GPIO.OUT)\n{{prefix}}_pg = GPIO.PWM({{g_pin}}, 1000)\n{{prefix}}_pg.start(0)\nGPIO.setup({{b_pin}}, GPIO.OUT)\n{{prefix}}_pb = GPIO.PWM({{b_pin}}, 1000)\n{{prefix}}_pb.start(0)",
+      "loop": "v_ = int(min(255.0, max(0.0, float({{in_r}}))))\n{{prefix}}_pr.ChangeDutyCycle(v_ * 100.0 / 255.0)\nv_ = int(min(255.0, max(0.0, float({{in_g}}))))\n{{prefix}}_pg.ChangeDutyCycle(v_ * 100.0 / 255.0)\nv_ = int(min(255.0, max(0.0, float({{in_b}}))))\n{{prefix}}_pb.ChangeDutyCycle(v_ * 100.0 / 255.0)"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "rgb_led",
+      "r_pin": "r_pin",
+      "g_pin": "g_pin",
+      "b_pin": "b_pin"
+    }
+  },
+  "safety": [
+    {
+      "fa": "LED رنگی از مقاومت محدودکننده برای هر کانال استفاده کنید؛ بدون آن جریان بیش از حد از پایه‌های برد می‌گذرد.",
+      "en": "Use a current-limiting resistor on each channel; without it, too much current flows through the board pins."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "یک LED RGB را با سه پایهٔ PWM روشن می‌کند؛ با ترکیب قرمز، سبز و آبی می‌توان رنگ‌های مختلف ساخت.",
+      "inputs": "ورودی‌ها (اختیاری): قرمز، سبز، آبی؛ هر کدام از ۰ تا ۲۵۵.",
+      "outputs": "بدون خروجی.",
+      "params": "پایه‌های PWM برای هر کانال و مقدار پیش‌فرض هر کانال (وقتی ورودی وصل نیست).",
+      "formula": "هر کانال به analogWrite با مقدار محدودشده بین ۰ و ۲۵۵ داده می‌شود.",
+      "wiring": "ثابت ۲۵۵، ۰، ۰ → قرمز روشن؛ مقدار متغیر از یک سنسور → تغییر رنگ.",
+      "example": "روی Uno فقط پایه‌های ۳، ۵، ۶، ۹، ۱۰ و ۱۱ PWM دارند؛ پایه‌های دیگر ممکن است PWM نباشند.",
+      "errors": "مقاومت محدودکننده (معمولاً ۱۰۰ تا ۲۲۰ اهم برای هر کانال) را فراموش نکنید. LED مشترک آند و کاتد باید درست سیم‌کشی شود."
+    },
+    "en": {
+      "purpose": "Drives an RGB LED with three PWM pins; mixing red, green and blue makes other colours.",
+      "inputs": "Inputs (optional): red, green, blue; each from 0 to 255.",
+      "outputs": "No output.",
+      "params": "PWM pin for each channel and the default value for each channel (when the input is unconnected).",
+      "formula": "Each channel is written with analogWrite using the value clamped between 0 and 255.",
+      "wiring": "Constant 255, 0, 0 → red on; a sensor value driving red → colour changes with the reading.",
+      "example": "On the Uno only pins 3, 5, 6, 9, 10 and 11 are PWM pins; other pins may not be PWM.",
+      "errors": "Do not forget the current-limiting resistor (usually 100 to 220 ohm per channel). Wire the common anode or cathode correctly."
+    }
+  }
+}

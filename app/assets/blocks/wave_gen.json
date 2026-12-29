@@ -1,0 +1,157 @@
+{
+  "id": "wave_gen",
+  "name_fa": "مولد موج",
+  "name_en": "Wave generator",
+  "category": "control",
+  "desc_fa": "موج سینوسی، مربعی، مثلثی، دندان‌اره‌ای، پله، شیب یا نویز با فرکانس، دامنه و آفست قابل تنظیم.",
+  "desc_en": "Sine, square, triangle, sawtooth, step, ramp or noise wave with adjustable frequency, amplitude and offset.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی موج",
+      "label_en": "Wave output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "shape",
+      "kind": "enum",
+      "label_fa": "شکل موج",
+      "label_en": "Shape",
+      "default": "sine",
+      "options": [
+        {
+          "value": "sine",
+          "label_fa": "سینوسی",
+          "label_en": "Sine",
+          "code": {
+            "cpp": "0",
+            "python": "0"
+          }
+        },
+        {
+          "value": "square",
+          "label_fa": "مربعی",
+          "label_en": "Square",
+          "code": {
+            "cpp": "1",
+            "python": "1"
+          }
+        },
+        {
+          "value": "triangle",
+          "label_fa": "مثلثی",
+          "label_en": "Triangle",
+          "code": {
+            "cpp": "2",
+            "python": "2"
+          }
+        },
+        {
+          "value": "sawtooth",
+          "label_fa": "دندان‌اره‌ای",
+          "label_en": "Sawtooth",
+          "code": {
+            "cpp": "3",
+            "python": "3"
+          }
+        },
+        {
+          "value": "step",
+          "label_fa": "پله",
+          "label_en": "Step (staircase)",
+          "code": {
+            "cpp": "4",
+            "python": "4"
+          }
+        },
+        {
+          "value": "ramp",
+          "label_fa": "شیب",
+          "label_en": "Ramp",
+          "code": {
+            "cpp": "5",
+            "python": "5"
+          }
+        },
+        {
+          "value": "noise",
+          "label_fa": "نویز",
+          "label_en": "Noise",
+          "code": {
+            "cpp": "6",
+            "python": "6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "frequency",
+      "kind": "number",
+      "label_fa": "فرکانس (هرتز)",
+      "label_en": "Frequency (Hz)",
+      "default": 0.5,
+      "min": 0.001,
+      "max": 100,
+      "unit": "Hz"
+    },
+    {
+      "name": "amplitude",
+      "kind": "number",
+      "label_fa": "دامنه",
+      "label_en": "Amplitude",
+      "default": 1
+    },
+    {
+      "name": "offset",
+      "kind": "number",
+      "label_fa": "آفست",
+      "label_en": "Offset",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.02,
+  "code": {
+    "cpp": {
+      "loop": "{ float ph_ = fmod((float)millis() / 1000.0 * {{frequency}}, 1.0); float v_; if (({{shape}}) == 0) { v_ = sin(ph_ * 2.0 * PI); } else if (({{shape}}) == 1) { v_ = (ph_ < 0.5 ? 1.0 : -1.0); } else if (({{shape}}) == 2) { v_ = (ph_ < 0.5 ? 4.0 * ph_ - 1.0 : 3.0 - 4.0 * ph_); } else if (({{shape}}) == 3) { v_ = 2.0 * ph_ - 1.0; } else if (({{shape}}) == 4) { v_ = floor(ph_ * 4.0) / 4.0 * 2.0 - 1.0; } else if (({{shape}}) == 5) { v_ = ph_; } else { v_ = (float)random(-1000, 1001) / 1000.0; } {{out}} = {{offset}} + {{amplitude}} * v_; }"
+    },
+    "python": {
+      "includes": [
+        "import random"
+      ],
+      "loop": "ph_ = (time.monotonic() * {{frequency}}) % 1.0\nsh_ = {{shape}}\nif sh_ == 0:\n    v_ = math.sin(ph_ * 2.0 * math.pi)\nelif sh_ == 1:\n    v_ = 1.0 if ph_ < 0.5 else -1.0\nelif sh_ == 2:\n    v_ = 4.0 * ph_ - 1.0 if ph_ < 0.5 else 3.0 - 4.0 * ph_\nelif sh_ == 3:\n    v_ = 2.0 * ph_ - 1.0\nelif sh_ == 4:\n    v_ = math.floor(ph_ * 4.0) / 4.0 * 2.0 - 1.0\nelif sh_ == 5:\n    v_ = ph_\nelse:\n    v_ = random.randint(-1000, 1000) / 1000.0\n{{out}} = {{offset}} + {{amplitude}} * v_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "wave"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "یک موج تولید می‌کند؛ برای تست بلوک‌های دیگر، شبیه‌سازی یا تولید سیگنال ساده.",
+      "inputs": "ندارد.",
+      "outputs": "out: مقدار موج در هر لحظه.",
+      "params": "شکل موج (سینوسی، مربعی، مثلثی، دندان‌اره‌ای، پله، شیب، نویز)، فرکانس، دامنه و آفست.",
+      "formula": "فاز = (زمان × فرکانس) mod 1؛ سینوسی = sin(2πφ)؛ مربعی ±۱؛ مثلثی از −۱ تا ۱ و برگشت؛ دندان‌اره‌ای از −۱ تا ۱ و پرش به −۱؛ پله ۴ سطح (−۱، −۰٫۵، ۰، ۰٫۵)؛ شیب از ۰ تا ۱؛ نویز تصادفی بین −۱ و ۱. خروجی = آفست + دامنه·موج.",
+      "wiring": "مولد → PWM یا فیلتر برای تست؛ خروجی را به پایه‌ای که منطق دارد وصل کنید.",
+      "example": "سینوسی با فرکانس ۰٫۵ هرتز و دامنه ۱: هر ۲ ثانیه یک چرخه کامل.",
+      "errors": "زمان از millis() گرفته می‌شود؛ فرکانس‌های بسیار بالا با نمونه‌برداری ۲۰ میلی‌ثانیه دقیق نیستند. نویز روی برد با random() ساخته می‌شود و در شبیه‌ساز با دنباله‌ای ثابت تولید می‌شود، پس دو اجرا عین هم نیستند."
+    },
+    "en": {
+      "purpose": "Generates a wave; for testing other blocks, simulation, or simple signal generation.",
+      "inputs": "None.",
+      "outputs": "out: wave value at each moment.",
+      "params": "Shape (sine, square, triangle, sawtooth, step, ramp, noise), frequency, amplitude and offset.",
+      "formula": "Phase = (time × frequency) mod 1; sine = sin(2πφ); square ±1; triangle goes −1 to 1 and back; sawtooth goes −1 to 1 then jumps to −1; step has 4 levels (−1, −0.5, 0, 0.5); ramp goes 0 to 1; noise is random between −1 and 1. Output = offset + amplitude·wave.",
+      "wiring": "Generator → PWM or a filter for testing; connect the output to a block that uses it.",
+      "example": "Sine at 0.5 Hz with amplitude 1: one full cycle every 2 seconds.",
+      "errors": "Time comes from millis(); very high frequencies are not accurate with a 20 ms sample period. On the board noise uses random(); the simulator uses a fixed sequence, so the two runs are not identical."
+    }
+  }
+}

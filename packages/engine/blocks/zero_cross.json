@@ -1,0 +1,122 @@
+{
+  "id": "zero_cross",
+  "name_fa": "تشخیص عبور از صفر",
+  "name_en": "Zero-crossing detector",
+  "category": "math",
+  "desc_fa": "هر بار که ورودی از یک آستانه (پیش‌فرض صفر) عبور می‌کند، برای یک نمونه خروجی را روشن می‌کند.",
+  "desc_en": "Turns the output on for one sample each time the input crosses a threshold (default zero).",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "عبور",
+      "label_en": "Crossing",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "threshold",
+      "kind": "number",
+      "label_fa": "آستانه",
+      "label_en": "Threshold",
+      "default": 0
+    },
+    {
+      "name": "mode",
+      "kind": "enum",
+      "label_fa": "جهت عبور",
+      "label_en": "Direction",
+      "default": "rising",
+      "options": [
+        {
+          "value": "rising",
+          "label_fa": "صعودی (زیر به بالای آستانه)",
+          "label_en": "Rising (below to above)",
+          "code": {
+            "cpp": "1",
+            "python": "1"
+          }
+        },
+        {
+          "value": "falling",
+          "label_fa": "نزولی (بالا به زیر آستانه)",
+          "label_en": "Falling (above to below)",
+          "code": {
+            "cpp": "0",
+            "python": "0"
+          }
+        },
+        {
+          "value": "both",
+          "label_fa": "هر دو جهت",
+          "label_en": "Both directions",
+          "code": {
+            "cpp": "2",
+            "python": "2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "int {{prefix}}_s = -1;"
+      ],
+      "loop": "{ int c_ = ({{in_in}} > {{threshold}}) ? 1 : 0; {{out}} = false; if ({{prefix}}_s >= 0 && c_ != {{prefix}}_s) { bool up_ = (c_ == 1); {{out}} = ({{mode}} == 2) || (({{mode}} == 1) == up_); } {{prefix}}_s = c_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_s = -1"
+      ],
+      "loop": "c_ = 1 if ({{in_in}} > {{threshold}}) else 0\n{{out}} = False\nif {{prefix}}_s >= 0 and c_ != {{prefix}}_s:\n    up_ = (c_ == 1)\n    {{out}} = ({{mode}} == 2) or (({{mode}} == 1) == up_)\n{{prefix}}_s = c_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "zero_cross"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "لحظهٔ عبور سیگنال از یک آستانه (مثلاً صفر) را تشخیص می‌دهد؛ برای همگام‌سازی با موج AC یا شمارش چرخه.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: در نمونه‌ای که عبور رخ می‌دهد، روشن می‌شود و در نمونهٔ بعد خاموش می‌شود (بولی).",
+      "params": "آستانه؛ و جهت عبور: صعودی، نزولی یا هر دو.",
+      "formula": "وضعیت = ورودی > آستانه؛ اگر وضعیت نسبت به نمونهٔ قبل تغییر کند و جهت مطابق باشد، out = روشن.",
+      "wiring": "سنسور → تشخیص عبور از صفر → شمارنده یا تحلیل زمان.",
+      "example": "ورودی سینوسی ۵۰ هرتز با نمونه‌برداری ۱۰ میلی‌ثانیه: در هر چرخه دو عبور (یک صعودی و یک نزولی) دیده می‌شود.",
+      "errors": "نویز نزدیک آستانه باعث عبورهای کاذب می‌شود؛ آستانه را کمی دورتر از صفر یا فیلتر قبل از آن بگذارید."
+    },
+    "en": {
+      "purpose": "Detects the moment a signal crosses a threshold (for example zero); useful for syncing with an AC wave or counting cycles.",
+      "inputs": "Input: a number.",
+      "outputs": "out: on in the sample where the crossing happens and off in the next sample (boolean).",
+      "params": "Threshold; and direction: rising, falling or both.",
+      "formula": "State = input > threshold; if the state changes compared with the previous sample and the direction matches, out = on.",
+      "wiring": "Sensor → zero-crossing detector → counter or timing logic.",
+      "example": "A 50 Hz sine sampled every 10 ms: each cycle gives two crossings (one rising and one falling).",
+      "errors": "Noise near the threshold causes false crossings; put the threshold a little away from zero or filter the signal first."
+    }
+  }
+}

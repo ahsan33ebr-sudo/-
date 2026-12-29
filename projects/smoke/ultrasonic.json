@@ -1,0 +1,15 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "ultrasonic",
+      "params": {
+        "trig_pin": 2,
+        "echo_pin": 4
+      }
+    }
+  ],
+  "wires": []
+}

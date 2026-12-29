@@ -1,0 +1,122 @@
+{
+  "id": "servo",
+  "name_fa": "سروو موتور",
+  "name_en": "Servo motor",
+  "category": "actuators",
+  "desc_fa": "زاویهٔ یک سروو (۰ تا ۱۸۰ درجه) را تنظیم می‌کند. از کتابخانهٔ Servo و اجرای غیرمسدودساز استفاده می‌کند.",
+  "desc_en": "Sets a servo angle (0 to 180 degrees) with the Servo library and non-blocking updates.",
+  "inputs": [
+    {
+      "name": "angle",
+      "label_fa": "زاویه (درجه)",
+      "label_en": "Angle (deg)",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه",
+      "label_en": "Pin",
+      "default": 9
+    },
+    {
+      "name": "angle_default",
+      "kind": "number",
+      "label_fa": "زاویه (وقتی وصل نیست)",
+      "label_en": "Angle (when unconnected)",
+      "default": 90,
+      "min": 0,
+      "max": 180,
+      "unit": "deg"
+    }
+  ],
+  "boards": [
+    "arduino_uno",
+    "arduino_nano",
+    "arduino_mega",
+    "nucleo_f401re",
+    "nano_33_iot",
+    "esp8266_nodemcu",
+    "esp8266_d1_mini",
+    "rpipico",
+    "rpipico2",
+    "rpi4",
+    "rpi5",
+    "rpi4_mcp3008",
+    "rpi5_mcp3008",
+    "esp32_devkit_v1",
+    "esp32s2_devkit",
+    "esp32s3_devkit",
+    "esp32c3_devkit",
+    "esp32c6_devkit",
+    "esp32h2_devkit"
+  ],
+  "sample_time": 0.02,
+  "code": {
+    "cpp": {
+      "includes": [
+        "#if defined(ARDUINO_ARCH_ESP32)",
+        "#include <ESP32Servo.h>",
+        "#else",
+        "#include <Servo.h>",
+        "#endif"
+      ],
+      "state": [
+        "Servo {{prefix}}_servo;"
+      ],
+      "setup": "{{prefix}}_servo.attach({{pin}});",
+      "loop": "{{prefix}}_servo.write((int)constrain({{in_angle}}, 0.0, 180.0));"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "state": [
+        "{{prefix}}_pwm = None"
+      ],
+      "setup": "GPIO.setup({{pin}}, GPIO.OUT)\n{{prefix}}_pwm = GPIO.PWM({{pin}}, 50)\n{{prefix}}_pwm.start(0)",
+      "loop": "a_ = float({{in_angle}})\nif a_ < 0.0:\n    a_ = 0.0\nif a_ > 180.0:\n    a_ = 180.0\n{{prefix}}_pwm.ChangeDutyCycle(2.5 + a_ / 180.0 * 10.0)"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "servo",
+      "pin": "pin",
+      "angle": "angle_default"
+    }
+  },
+  "safety": [
+    {
+      "fa": "سروو را برای بار سنگین مستقیم از پایه 5V برد تغذیه نکنید؛ منبع جدا با GND مشترک استفاده کنید.",
+      "en": "Do not power a heavy servo from the board's 5V pin; use a separate supply with a shared GND."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "یک سروو را به زاویهٔ مشخص می‌برد؛ مناسب بازو، دریچه یا سرِ سنسور.",
+      "inputs": "زاویه: عدد بین ۰ تا ۱۸۰ (اگر وصل نباشد، زاویهٔ پیش‌فرض).",
+      "outputs": "ندارد.",
+      "params": "پایه: پایهٔ دیجیتال (پیش‌فرض ۹). زاویهٔ پیش‌فرض: ۹۰.",
+      "formula": "مقدار زاویه به ۰ تا ۱۸۰ محدود و هر ۲۰ میلی‌ثانیه نوشته می‌شود.",
+      "wiring": "سیگنال سروو به پایهٔ داده؛ منبع ۵ ولت جدا با GND مشترک.",
+      "example": "servo(زاویه=۹۰) → بازو در مرکز می‌ایستد.",
+      "errors": "زاویه‌های خارج از ۰ تا ۱۸۰ به مرز محدود می‌شوند؛ پایهٔ تکراری در اعتبارسنجی گزارش می‌شود."
+    },
+    "en": {
+      "purpose": "Moves a servo to a set angle; for arms, flaps or sensor heads.",
+      "inputs": "Angle: a number from 0 to 180 (the default angle when unconnected).",
+      "outputs": "None.",
+      "params": "Pin: a digital pin (default 9). Default angle: 90.",
+      "formula": "The angle is clamped to 0..180 and written every 20 ms.",
+      "wiring": "Servo signal to the data pin; separate 5 V supply with shared GND.",
+      "example": "servo(angle=90) → the arm stays at the centre.",
+      "errors": "Angles outside 0..180 are clamped; a duplicate pin is reported by validation."
+    }
+  }
+}

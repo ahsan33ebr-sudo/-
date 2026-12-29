@@ -1,0 +1,535 @@
+[
+  {
+    "board": "esp8266_nodemcu",
+    "name": "analog_in",
+    "status": "invalid",
+    "error": "board_unsupported"
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "lm35",
+    "status": "invalid",
+    "error": "board_unsupported"
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "abs",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "blink",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "buzzer",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "buzzer_melody",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "comparison",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "constant",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "dc_motor",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "deadband",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "debounce",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "derivative",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "dht_sensor",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "digital_in",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "digital_out",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "edge_detector",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "ekf_n",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "esc_servo",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "fft_peak",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "filter_preset",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "fir",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "fuzzy2",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "fuzzy2_gauss",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "gain",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "goertzel",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "hysteresis",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "if",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "iir",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "imu_mpu6050",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "integrator",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "interp",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "kalman1d",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "kalman_n",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "lcd_num",
+    "retry": true,
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "ldr",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "linreg",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "lookup_table",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "low_pass",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "lqg_n",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "lqr2",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "madgwick",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "mahony",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "map",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "math",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "median",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "minmax",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "moving_average",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "mpc_1",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "neopixel",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "ntc",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "observer_n",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "oled_text",
+    "retry": true,
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "peak_hold",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "pi",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "pid",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "press_type",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "pwm",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "random_num",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "rate_limit",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "relay",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "rgb_led",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "rms",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "servo",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "seven_seg",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "solenoid_pwm",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "state_space2",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "state_space_n",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "stepper",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "tf_continuous",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "tft_text",
+    "retry": true,
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "timer",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "ultrasonic",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "unit_delay",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "wave_gen",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "window_stats",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  },
+  {
+    "board": "esp8266_nodemcu",
+    "name": "zero_cross",
+    "status": "compiled",
+    "size": null,
+    "error": null
+  }
+]

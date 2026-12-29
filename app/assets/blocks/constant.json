@@ -1,0 +1,65 @@
+{
+  "id": "constant",
+  "name_fa": "مقدار ثابت",
+  "name_en": "Constant",
+  "category": "math",
+  "desc_fa": "یک عدد ثابت را به خروجی می‌دهد.",
+  "desc_en": "Outputs a fixed number.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "label_fa": "مقدار",
+      "label_en": "Value",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "value",
+      "kind": "number",
+      "label_fa": "مقدار",
+      "label_en": "Value",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "is_source": true,
+  "code": {
+    "cpp": {
+      "setup": "{{out}} = {{value}};"
+    },
+    "python": {
+      "setup": "{{out}} = {{value}}"
+    }
+  },
+  "sim": {
+    "type": "constant",
+    "params": {
+      "value": "value"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "تولید یک عدد ثابت برای ورودی بلوک‌های دیگر.",
+      "inputs": "ندارد.",
+      "outputs": "value: عدد ثابت.",
+      "params": "value: عدد.",
+      "formula": "out = value",
+      "wiring": "خروجی را به ورودی بلوکی وصل کنید.",
+      "example": "ثابت ۳۰ به Comparison برای آستانه دما.",
+      "errors": "نوع سیم باید عددی باشد."
+    },
+    "en": {
+      "purpose": "Produces a constant number for other blocks.",
+      "inputs": "None.",
+      "outputs": "value: the constant.",
+      "params": "value: number.",
+      "formula": "out = value",
+      "wiring": "Connect the output to any numeric input.",
+      "example": "Constant 30 as a temperature threshold for Comparison.",
+      "errors": "Wire must carry a number."
+    }
+  }
+}

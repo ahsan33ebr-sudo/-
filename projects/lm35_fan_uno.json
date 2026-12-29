@@ -1,0 +1,53 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "temp",
+      "block": "lm35",
+      "params": {
+        "pin": 0,
+        "reference": "1.1V",
+        "average": 8
+      }
+    },
+    {
+      "id": "hot",
+      "block": "comparison",
+      "params": {
+        "op": "gt",
+        "b_default": 30
+      }
+    },
+    {
+      "id": "fan",
+      "block": "digital_out",
+      "params": {
+        "pin": 8,
+        "sample_time": 0.1
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": [
+        "temp",
+        "celsius"
+      ],
+      "to": [
+        "hot",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "hot",
+        "out"
+      ],
+      "to": [
+        "fan",
+        "value"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,535 @@
+[
+  {
+    "board": "nano_33_iot",
+    "name": "analog_in",
+    "status": "invalid",
+    "error": "board_unsupported"
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "lm35",
+    "status": "invalid",
+    "error": "board_unsupported"
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "abs",
+    "status": "compiled",
+    "size": "Sketch uses 11976 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "blink",
+    "status": "compiled",
+    "size": "Sketch uses 11472 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "buzzer",
+    "status": "compiled",
+    "size": "Sketch uses 12196 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "buzzer_melody",
+    "status": "compiled",
+    "size": "Sketch uses 13840 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "comparison",
+    "status": "compiled",
+    "size": "Sketch uses 11984 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "constant",
+    "status": "compiled",
+    "size": "Sketch uses 11424 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "dc_motor",
+    "status": "compiled",
+    "size": "Sketch uses 15964 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "deadband",
+    "status": "compiled",
+    "size": "Sketch uses 11976 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "debounce",
+    "status": "compiled",
+    "size": "Sketch uses 11588 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "derivative",
+    "status": "compiled",
+    "size": "Sketch uses 14688 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "dht_sensor",
+    "status": "compiled",
+    "size": "Sketch uses 17164 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "digital_in",
+    "status": "compiled",
+    "size": "Sketch uses 11516 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "digital_out",
+    "status": "compiled",
+    "size": "Sketch uses 11456 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "edge_detector",
+    "status": "compiled",
+    "size": "Sketch uses 11572 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "ekf_n",
+    "status": "compiled",
+    "size": "Sketch uses 20484 bytes (7%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "esc_servo",
+    "status": "compiled",
+    "size": "Sketch uses 13288 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "fft_peak",
+    "status": "compiled",
+    "size": "Sketch uses 26876 bytes (10%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "filter_preset",
+    "status": "compiled",
+    "size": "Sketch uses 14152 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "fir",
+    "status": "compiled",
+    "size": "Sketch uses 15016 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "fuzzy2",
+    "status": "compiled",
+    "size": "Sketch uses 19740 bytes (7%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "fuzzy2_gauss",
+    "status": "compiled",
+    "size": "Sketch uses 21236 bytes (8%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "gain",
+    "status": "compiled",
+    "size": "Sketch uses 11444 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "goertzel",
+    "status": "compiled",
+    "size": "Sketch uses 19336 bytes (7%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "hysteresis",
+    "status": "compiled",
+    "size": "Sketch uses 12020 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "if",
+    "status": "compiled",
+    "size": "Sketch uses 11540 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "iir",
+    "status": "compiled",
+    "size": "Sketch uses 16728 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "imu_mpu6050",
+    "status": "compiled",
+    "size": "Sketch uses 15268 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "integrator",
+    "status": "compiled",
+    "size": "Sketch uses 16344 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "interp",
+    "status": "compiled",
+    "size": "Sketch uses 17040 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "kalman1d",
+    "status": "compiled",
+    "size": "Sketch uses 20732 bytes (7%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "kalman_n",
+    "status": "compiled",
+    "size": "Sketch uses 16772 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "lcd_num",
+    "retry": true,
+    "status": "compiled",
+    "size": "Sketch uses 19972 bytes (7%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "ldr",
+    "status": "compiled",
+    "size": "Sketch uses 28208 bytes (10%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "linreg",
+    "status": "compiled",
+    "size": "Sketch uses 14976 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "lookup_table",
+    "status": "compiled",
+    "size": "Sketch uses 15260 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "low_pass",
+    "status": "compiled",
+    "size": "Sketch uses 15852 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "lqg_n",
+    "status": "compiled",
+    "size": "Sketch uses 14552 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "lqr2",
+    "status": "compiled",
+    "size": "Sketch uses 15572 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "madgwick",
+    "status": "compiled",
+    "size": "Sketch uses 26760 bytes (10%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "mahony",
+    "status": "compiled",
+    "size": "Sketch uses 26440 bytes (10%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "map",
+    "status": "compiled",
+    "size": "Sketch uses 16484 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "math",
+    "status": "compiled",
+    "size": "Sketch uses 12344 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "median",
+    "status": "compiled",
+    "size": "Sketch uses 12568 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "minmax",
+    "status": "compiled",
+    "size": "Sketch uses 11972 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "moving_average",
+    "status": "compiled",
+    "size": "Sketch uses 14004 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "mpc_1",
+    "status": "compiled",
+    "size": "Sketch uses 20120 bytes (7%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "neopixel",
+    "status": "compiled",
+    "size": "Sketch uses 12436 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "ntc",
+    "status": "compiled",
+    "size": "Sketch uses 23276 bytes (8%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "observer_n",
+    "status": "compiled",
+    "size": "Sketch uses 14032 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "oled_text",
+    "retry": true,
+    "status": "compiled",
+    "size": "Sketch uses 24344 bytes (9%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "peak_hold",
+    "status": "compiled",
+    "size": "Sketch uses 14200 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "pi",
+    "status": "compiled",
+    "size": "Sketch uses 16424 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "pid",
+    "status": "compiled",
+    "size": "Sketch uses 17160 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "press_type",
+    "status": "compiled",
+    "size": "Sketch uses 11680 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "pwm",
+    "status": "compiled",
+    "size": "Sketch uses 11988 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "random_num",
+    "status": "compiled",
+    "size": "Sketch uses 16016 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "rate_limit",
+    "status": "compiled",
+    "size": "Sketch uses 13848 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "relay",
+    "status": "compiled",
+    "size": "Sketch uses 11532 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "rgb_led",
+    "status": "compiled",
+    "size": "Sketch uses 11996 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "rms",
+    "status": "compiled",
+    "size": "Sketch uses 22556 bytes (8%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "servo",
+    "status": "compiled",
+    "size": "Sketch uses 13480 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "seven_seg",
+    "status": "compiled",
+    "size": "Sketch uses 11528 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "solenoid_pwm",
+    "status": "compiled",
+    "size": "Sketch uses 16256 bytes (6%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "state_space2",
+    "status": "compiled",
+    "size": "Sketch uses 15048 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "state_space_n",
+    "status": "compiled",
+    "size": "Sketch uses 13208 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "stepper",
+    "status": "compiled",
+    "size": "Sketch uses 11856 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "tf_continuous",
+    "status": "compiled",
+    "size": "Sketch uses 14144 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "tft_text",
+    "retry": true,
+    "status": "compiled",
+    "size": "Sketch uses 24468 bytes (9%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "timer",
+    "status": "compiled",
+    "size": "Sketch uses 11584 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "ultrasonic",
+    "status": "compiled",
+    "size": "Sketch uses 13724 bytes (5%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "unit_delay",
+    "status": "compiled",
+    "size": "Sketch uses 11452 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "wave_gen",
+    "status": "compiled",
+    "size": "Sketch uses 26096 bytes (9%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "window_stats",
+    "status": "compiled",
+    "size": "Sketch uses 13092 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  },
+  {
+    "board": "nano_33_iot",
+    "name": "zero_cross",
+    "status": "compiled",
+    "size": "Sketch uses 12024 bytes (4%) of program storage space. Maximum is 262144 bytes.",
+    "error": null
+  }
+]

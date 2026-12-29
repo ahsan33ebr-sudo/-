@@ -1,0 +1,136 @@
+{
+  "id": "lqr2",
+  "name_fa": "بازخورد حالت LQR (دو حالت)",
+  "name_en": "LQR state feedback (2 states)",
+  "category": "control",
+  "desc_fa": "فرمان u = kr·r − k1·x1 − k2·x2 را با بهره‌های از پیش محاسبه‌شده می‌سازد و در بازه‌ی مجاز محدود می‌کند.",
+  "desc_en": "Builds the command u = kr·r − k1·x1 − k2·x2 from precomputed gains and limits it to the allowed range.",
+  "inputs": [
+    {
+      "name": "x1",
+      "label_fa": "حالت x1",
+      "label_en": "State x1",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "x2",
+      "label_fa": "حالت x2",
+      "label_en": "State x2",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "r",
+      "label_fa": "مرجع r",
+      "label_en": "Reference r",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "فرمان u",
+      "label_en": "Command u",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "k1",
+      "kind": "number",
+      "label_fa": "بهرهٔ k1",
+      "label_en": "Gain k1",
+      "default": 1
+    },
+    {
+      "name": "k2",
+      "kind": "number",
+      "label_fa": "بهرهٔ k2",
+      "label_en": "Gain k2",
+      "default": 0.5
+    },
+    {
+      "name": "kr",
+      "kind": "number",
+      "label_fa": "بهرهٔ مرجع kr",
+      "label_en": "Reference gain kr",
+      "default": 0
+    },
+    {
+      "name": "umin",
+      "kind": "number",
+      "label_fa": "حداقل فرمان",
+      "label_en": "Minimum command",
+      "default": -255
+    },
+    {
+      "name": "umax",
+      "kind": "number",
+      "label_fa": "حداکثر فرمان",
+      "label_en": "Maximum command",
+      "default": 255
+    },
+    {
+      "name": "x1_default",
+      "kind": "number",
+      "label_fa": "x1 (وقتی وصل نیست)",
+      "label_en": "x1 (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "x2_default",
+      "kind": "number",
+      "label_fa": "x2 (وقتی وصل نیست)",
+      "label_en": "x2 (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "r_default",
+      "kind": "number",
+      "label_fa": "r (وقتی وصل نیست)",
+      "label_en": "r (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "loop": "{ float u_ = {{kr}} * {{in_r}} - {{k1}} * {{in_x1}} - {{k2}} * {{in_x2}}; if (u_ > {{umax}}) { u_ = {{umax}}; } if (u_ < {{umin}}) { u_ = {{umin}}; } {{out}} = u_; }"
+    },
+    "python": {
+      "loop": "u_ = {{kr}} * {{in_r}} - {{k1}} * {{in_x1}} - {{k2}} * {{in_x2}}\nif u_ > {{umax}}:\n    u_ = {{umax}}\nif u_ < {{umin}}:\n    u_ = {{umin}}\n{{out}} = u_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "lqr2"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "فرمان کنترلی را از روی دو حالت سیستم می‌سازد؛ بهره‌ها را باید جداگانه (مثلاً در MATLAB یا Python با حل معادلهٔ Riccati) حساب کرد و اینجا وارد کرد.",
+      "inputs": "x1، x2: حالت‌های سیستم (مثلاً موقعیت و سرعت)؛ r: مقدار مرجع (اختیاری).",
+      "outputs": "out: فرمان u، محدودشده بین حداقل و حداکثر.",
+      "params": "بهره‌های k1، k2 و kr؛ حدود فرمان.",
+      "formula": "u = kr·r − k1·x1 − k2·x2؛ سپس بین umin و umax محدود می‌شود.",
+      "wiring": "حالت‌ها از یک تخمین‌گر یا سنسورها → LQR → عملگر (مثلاً PWM موتور).",
+      "example": "با k1 = ۲ و x1 = ۱ و بقیه صفر: فرمان −۲ است.",
+      "errors": "این بلاک بهره‌ها را خودش حساب نمی‌کند و تخمین حالت هم ندارد؛ اگر x1 و x2 از سنسور اندازه‌گیری نشوند، باید تخمین‌گر جداگانه ساخته شود."
+    },
+    "en": {
+      "purpose": "Builds the control command from the two system states; the gains must be computed separately (for example in MATLAB or Python by solving the Riccati equation) and entered here.",
+      "inputs": "x1, x2: system states (for example position and velocity); r: reference (optional).",
+      "outputs": "out: command u, limited between the minimum and maximum.",
+      "params": "Gains k1, k2 and kr; command limits.",
+      "formula": "u = kr·r − k1·x1 − k2·x2, then limited to umin and umax.",
+      "wiring": "States from an estimator or sensors → LQR → actuator (for example a motor PWM).",
+      "example": "With k1 = 2, x1 = 1 and the rest zero: command −2.",
+      "errors": "This block does not compute the gains and does not estimate the states; if x1 and x2 are not measured, a separate estimator is needed."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "pwm",
+      "params": {
+        "pin": 3
+      }
+    }
+  ],
+  "wires": []
+}

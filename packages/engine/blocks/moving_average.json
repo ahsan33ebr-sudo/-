@@ -1,0 +1,92 @@
+{
+  "id": "moving_average",
+  "name_fa": "میانگین متحرک",
+  "name_en": "Moving average",
+  "category": "control",
+  "desc_fa": "میانگین n نمونهٔ آخر را می‌دهد تا نویز سنسور کاهش یابد. اندازهٔ پنجره ثابت است.",
+  "desc_en": "Outputs the average of the last n samples to reduce sensor noise. The window size is fixed.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی (میانگین)",
+      "label_en": "Output (average)",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "window",
+      "kind": "int",
+      "label_fa": "تعداد نمونه (پنجره)",
+      "label_en": "Window (samples)",
+      "default": 8,
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.05,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_buf[{{window}}] = {0};",
+        "int {{prefix}}_idx = 0;",
+        "float {{prefix}}_sum = 0.0;"
+      ],
+      "loop": "{ {{prefix}}_sum -= {{prefix}}_buf[{{prefix}}_idx]; {{prefix}}_buf[{{prefix}}_idx] = {{in_in}}; {{prefix}}_sum += {{in_in}}; {{prefix}}_idx = ({{prefix}}_idx + 1) % {{window}}; {{out}} = {{prefix}}_sum / {{window}}.0; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_buf = [0.0] * {{window}}",
+        "{{prefix}}_idx = 0",
+        "{{prefix}}_sum = 0.0"
+      ],
+      "loop": "{{prefix}}_sum -= {{prefix}}_buf[{{prefix}}_idx]\n{{prefix}}_buf[{{prefix}}_idx] = {{in_in}}\n{{prefix}}_sum += {{in_in}}\n{{prefix}}_idx = ({{prefix}}_idx + 1) % {{window}}\n{{out}} = {{prefix}}_sum / {{window}}"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "moving_average"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "نویز لحظه‌ای سنسور را صاف می‌کند؛ مثلاً برای LM35 یا فاصله‌سنج.",
+      "inputs": "ورودی: عدد (مثلاً دما).",
+      "outputs": "out: میانگین n نمونهٔ آخر.",
+      "params": "تعداد نمونه (پنجره) از ۱ تا ۶۴.",
+      "formula": "out = مجموع پنجره / n؛ پنجره به‌صورت حلقوی به‌روز می‌شود.",
+      "wiring": "سنسور → میانگین متحرک → منطق کنترل.",
+      "example": "پنجرهٔ ۸ با نمونه‌برداری هر ۵۰ میلی‌ثانیه: میانگین ۰٫۴ ثانیهٔ آخر.",
+      "errors": "تا پر شدن پنجره، صفرهای اولیه در میانگین هستند؛ پاسخ کندتر است."
+    },
+    "en": {
+      "purpose": "Smooths sensor noise; for example for an LM35 or a distance sensor.",
+      "inputs": "Input: a number (for example a temperature).",
+      "outputs": "out: average of the last n samples.",
+      "params": "Window (samples) from 1 to 64.",
+      "formula": "out = sum of the window / n; the window is updated as a ring buffer.",
+      "wiring": "Sensor → moving average → control logic.",
+      "example": "Window 8 sampled every 50 ms: average of the last 0.4 s.",
+      "errors": "Until the window is full, the initial zeros are included; the response is slower."
+    }
+  }
+}

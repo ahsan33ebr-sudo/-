@@ -1,0 +1,535 @@
+[
+  {
+    "board": "rpipico",
+    "name": "analog_in",
+    "status": "invalid",
+    "error": "board_unsupported"
+  },
+  {
+    "board": "rpipico",
+    "name": "lm35",
+    "status": "invalid",
+    "error": "board_unsupported"
+  },
+  {
+    "board": "rpipico",
+    "name": "abs",
+    "status": "compiled",
+    "size": "Sketch uses 53928 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "blink",
+    "status": "compiled",
+    "size": "Sketch uses 54360 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "buzzer",
+    "status": "compiled",
+    "size": "Sketch uses 58256 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "buzzer_melody",
+    "status": "compiled",
+    "size": "Sketch uses 58352 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "comparison",
+    "status": "compiled",
+    "size": "Sketch uses 53928 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "constant",
+    "status": "compiled",
+    "size": "Sketch uses 53872 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "dc_motor",
+    "status": "compiled",
+    "size": "Sketch uses 55312 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "deadband",
+    "status": "compiled",
+    "size": "Sketch uses 53912 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "debounce",
+    "status": "compiled",
+    "size": "Sketch uses 54384 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "derivative",
+    "status": "compiled",
+    "size": "Sketch uses 54104 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "dht_sensor",
+    "status": "compiled",
+    "size": "Sketch uses 55444 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "digital_in",
+    "status": "compiled",
+    "size": "Sketch uses 54312 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "digital_out",
+    "status": "compiled",
+    "size": "Sketch uses 54336 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "edge_detector",
+    "status": "compiled",
+    "size": "Sketch uses 54368 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "ekf_n",
+    "status": "compiled",
+    "size": "Sketch uses 54952 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "esc_servo",
+    "status": "compiled",
+    "size": "Sketch uses 57356 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "fft_peak",
+    "status": "compiled",
+    "size": "Sketch uses 55216 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "filter_preset",
+    "status": "compiled",
+    "size": "Sketch uses 54248 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "fir",
+    "status": "compiled",
+    "size": "Sketch uses 54176 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "fuzzy2",
+    "status": "compiled",
+    "size": "Sketch uses 54640 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "fuzzy2_gauss",
+    "status": "compiled",
+    "size": "Sketch uses 54352 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "gain",
+    "status": "compiled",
+    "size": "Sketch uses 53896 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "goertzel",
+    "status": "compiled",
+    "size": "Sketch uses 54328 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "hysteresis",
+    "status": "compiled",
+    "size": "Sketch uses 54016 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "if",
+    "status": "compiled",
+    "size": "Sketch uses 54336 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "iir",
+    "status": "compiled",
+    "size": "Sketch uses 54200 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "imu_mpu6050",
+    "status": "compiled",
+    "size": "Sketch uses 58716 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "integrator",
+    "status": "compiled",
+    "size": "Sketch uses 54264 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "interp",
+    "status": "compiled",
+    "size": "Sketch uses 54136 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "kalman1d",
+    "status": "compiled",
+    "size": "Sketch uses 54256 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "kalman_n",
+    "status": "compiled",
+    "size": "Sketch uses 54136 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "lcd_num",
+    "retry": true,
+    "status": "compiled",
+    "size": "Sketch uses 55152 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "ldr",
+    "status": "compiled",
+    "size": "Sketch uses 57096 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "linreg",
+    "status": "compiled",
+    "size": "Sketch uses 54312 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "lookup_table",
+    "status": "compiled",
+    "size": "Sketch uses 54136 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "low_pass",
+    "status": "compiled",
+    "size": "Sketch uses 54168 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "lqg_n",
+    "status": "compiled",
+    "size": "Sketch uses 54160 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "lqr2",
+    "status": "compiled",
+    "size": "Sketch uses 54152 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "madgwick",
+    "status": "compiled",
+    "size": "Sketch uses 57232 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "mahony",
+    "status": "compiled",
+    "size": "Sketch uses 56912 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "map",
+    "status": "compiled",
+    "size": "Sketch uses 54000 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "math",
+    "status": "compiled",
+    "size": "Sketch uses 53984 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "median",
+    "status": "compiled",
+    "size": "Sketch uses 54072 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "minmax",
+    "status": "compiled",
+    "size": "Sketch uses 53920 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "moving_average",
+    "status": "compiled",
+    "size": "Sketch uses 54096 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "mpc_1",
+    "status": "compiled",
+    "size": "Sketch uses 54744 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "neopixel",
+    "status": "compiled",
+    "size": "Sketch uses 56268 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "ntc",
+    "status": "compiled",
+    "size": "Sketch uses 55600 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "observer_n",
+    "status": "compiled",
+    "size": "Sketch uses 54120 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "oled_text",
+    "retry": true,
+    "status": "compiled",
+    "size": "Sketch uses 69676 bytes (3%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "peak_hold",
+    "status": "compiled",
+    "size": "Sketch uses 54080 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "pi",
+    "status": "compiled",
+    "size": "Sketch uses 54248 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "pid",
+    "status": "compiled",
+    "size": "Sketch uses 54320 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "press_type",
+    "status": "compiled",
+    "size": "Sketch uses 54472 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "pwm",
+    "status": "compiled",
+    "size": "Sketch uses 54984 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "random_num",
+    "status": "compiled",
+    "size": "Sketch uses 54432 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "rate_limit",
+    "status": "compiled",
+    "size": "Sketch uses 54128 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "relay",
+    "status": "compiled",
+    "size": "Sketch uses 54392 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "rgb_led",
+    "status": "compiled",
+    "size": "Sketch uses 54960 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "rms",
+    "status": "compiled",
+    "size": "Sketch uses 54696 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "servo",
+    "status": "compiled",
+    "size": "Sketch uses 57412 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "seven_seg",
+    "status": "compiled",
+    "size": "Sketch uses 54376 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "solenoid_pwm",
+    "status": "compiled",
+    "size": "Sketch uses 55272 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "state_space2",
+    "status": "compiled",
+    "size": "Sketch uses 54200 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "state_space_n",
+    "status": "compiled",
+    "size": "Sketch uses 54224 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "stepper",
+    "status": "compiled",
+    "size": "Sketch uses 54600 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "tf_continuous",
+    "status": "compiled",
+    "size": "Sketch uses 54240 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "tft_text",
+    "retry": true,
+    "status": "compiled",
+    "size": "Sketch uses 66192 bytes (3%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "timer",
+    "status": "compiled",
+    "size": "Sketch uses 54376 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "ultrasonic",
+    "status": "compiled",
+    "size": "Sketch uses 54800 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "unit_delay",
+    "status": "compiled",
+    "size": "Sketch uses 53904 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "wave_gen",
+    "status": "compiled",
+    "size": "Sketch uses 56088 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "window_stats",
+    "status": "compiled",
+    "size": "Sketch uses 54088 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  },
+  {
+    "board": "rpipico",
+    "name": "zero_cross",
+    "status": "compiled",
+    "size": "Sketch uses 54000 bytes (2%) of program storage space. Maximum is 2093056 bytes.",
+    "error": null
+  }
+]

@@ -1,0 +1,139 @@
+{
+  "id": "tf_continuous",
+  "name_fa": "تابع تبدیل پیوسته (درجهٔ ۲)",
+  "name_en": "Continuous transfer function (order 2)",
+  "category": "control",
+  "desc_fa": "H(s) = (n2·s² + n1·s + n0) ÷ (d2·s² + d1·s + d0) را با گسسه‌سازی دوخطی روی نمونه‌برداری اجرا می‌کند.",
+  "desc_en": "Runs H(s) = (n2·s² + n1·s + n0) ÷ (d2·s² + d1·s + d0) using bilinear discretisation at the sample rate.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "n2",
+      "kind": "number",
+      "label_fa": "n2 (ضریب s² صورت)",
+      "label_en": "n2 (numerator s²)",
+      "default": 0
+    },
+    {
+      "name": "n1",
+      "kind": "number",
+      "label_fa": "n1 (ضریب s صورت)",
+      "label_en": "n1 (numerator s)",
+      "default": 0
+    },
+    {
+      "name": "n0",
+      "kind": "number",
+      "label_fa": "n0 (ثابت صورت)",
+      "label_en": "n0 (numerator constant)",
+      "default": 1
+    },
+    {
+      "name": "d2",
+      "kind": "number",
+      "label_fa": "d2 (ضریب s² مخرج)",
+      "label_en": "d2 (denominator s²)",
+      "default": 0
+    },
+    {
+      "name": "d1",
+      "kind": "number",
+      "label_fa": "d1 (ضریب s مخرج)",
+      "label_en": "d1 (denominator s)",
+      "default": 1
+    },
+    {
+      "name": "d0",
+      "kind": "number",
+      "label_fa": "d0 (ثابت مخرج)",
+      "label_en": "d0 (denominator constant)",
+      "default": 1
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_ok = false;",
+        "float {{prefix}}_b0 = 0.0;",
+        "float {{prefix}}_b1 = 0.0;",
+        "float {{prefix}}_b2 = 0.0;",
+        "float {{prefix}}_a1 = 0.0;",
+        "float {{prefix}}_a2 = 0.0;",
+        "float {{prefix}}_x1 = 0.0;",
+        "float {{prefix}}_x2 = 0.0;",
+        "float {{prefix}}_y1 = 0.0;",
+        "float {{prefix}}_y2 = 0.0;"
+      ],
+      "loop": "{ if (!{{prefix}}_ok) { {{prefix}}_ok = true; float T_ = {{sample_ms}} / 1000.0; float K_ = 2.0 / T_; float A0_ = {{d2}} * K_ * K_ + {{d1}} * K_ + {{d0}}; float A1_ = 2.0 * {{d0}} - 2.0 * {{d2}} * K_ * K_; float A2_ = {{d2}} * K_ * K_ - {{d1}} * K_ + {{d0}}; float B0_ = {{n2}} * K_ * K_ + {{n1}} * K_ + {{n0}}; float B1_ = 2.0 * {{n0}} - 2.0 * {{n2}} * K_ * K_; float B2_ = {{n2}} * K_ * K_ - {{n1}} * K_ + {{n0}}; if (fabs(A0_) < 1e-12) { A0_ = 1.0; } {{prefix}}_b0 = B0_ / A0_; {{prefix}}_b1 = B1_ / A0_; {{prefix}}_b2 = B2_ / A0_; {{prefix}}_a1 = A1_ / A0_; {{prefix}}_a2 = A2_ / A0_; } float x_ = {{in_in}}; float y_ = {{prefix}}_b0 * x_ + {{prefix}}_b1 * {{prefix}}_x1 + {{prefix}}_b2 * {{prefix}}_x2 - {{prefix}}_a1 * {{prefix}}_y1 - {{prefix}}_a2 * {{prefix}}_y2; {{prefix}}_x2 = {{prefix}}_x1; {{prefix}}_x1 = x_; {{prefix}}_y2 = {{prefix}}_y1; {{prefix}}_y1 = y_; {{out}} = y_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_ok = False",
+        "{{prefix}}_b0 = 0.0",
+        "{{prefix}}_b1 = 0.0",
+        "{{prefix}}_b2 = 0.0",
+        "{{prefix}}_a1 = 0.0",
+        "{{prefix}}_a2 = 0.0",
+        "{{prefix}}_x1 = 0.0",
+        "{{prefix}}_x2 = 0.0",
+        "{{prefix}}_y1 = 0.0",
+        "{{prefix}}_y2 = 0.0"
+      ],
+      "loop": "if not {{prefix}}_ok:\n    {{prefix}}_ok = True\n    T_ = {{sample_ms}} / 1000.0\n    K_ = 2.0 / T_\n    A0_ = {{d2}} * K_ * K_ + {{d1}} * K_ + {{d0}}\n    A1_ = 2.0 * {{d0}} - 2.0 * {{d2}} * K_ * K_\n    A2_ = {{d2}} * K_ * K_ - {{d1}} * K_ + {{d0}}\n    B0_ = {{n2}} * K_ * K_ + {{n1}} * K_ + {{n0}}\n    B1_ = 2.0 * {{n0}} - 2.0 * {{n2}} * K_ * K_\n    B2_ = {{n2}} * K_ * K_ - {{n1}} * K_ + {{n0}}\n    if abs(A0_) < 1e-12:\n        A0_ = 1.0\n    {{prefix}}_b0 = B0_ / A0_\n    {{prefix}}_b1 = B1_ / A0_\n    {{prefix}}_b2 = B2_ / A0_\n    {{prefix}}_a1 = A1_ / A0_\n    {{prefix}}_a2 = A2_ / A0_\nx_ = {{in_in}}\ny_ = {{prefix}}_b0 * x_ + {{prefix}}_b1 * {{prefix}}_x1 + {{prefix}}_b2 * {{prefix}}_x2 - {{prefix}}_a1 * {{prefix}}_y1 - {{prefix}}_a2 * {{prefix}}_y2\n{{prefix}}_x2 = {{prefix}}_x1\n{{prefix}}_x1 = x_\n{{prefix}}_y2 = {{prefix}}_y1\n{{prefix}}_y1 = y_\n{{out}} = y_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "tf_continuous"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "یک تابع تبدیل پیوستهٔ درجهٔ دو (مثلاً یک سیستم جرم-فنر-میراگر یا یک فیلتر آنالوگ) را روی دورهٔ نمونه‌برداری این بلاک اجرا می‌کند.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: خروجی سیستم.",
+      "params": "ضرایب صورت (n2، n1، n0) و مخرج (d2، d1، d0). پیش‌فرض: H(s) = ۱ ÷ (s + ۱)، یک تأخیر اول.",
+      "formula": "با s = (2/T)·(z−۱)÷(z+۱) و T دورهٔ نمونه‌برداری، ضرایب گسسته محاسبه می‌شوند؛ فقط یک‌بار در نمونهٔ اول.",
+      "wiring": "مدل مکانیکی → تابع تبدیل → شبیه‌سازی پاسخ یا کنترل.",
+      "example": "H(s) = ۳ ÷ (s + ۳): بهرهٔ DC برابر ۱ است و ورودی ثابت ۱ به ۱ می‌رسد.",
+      "errors": "اگر d2 و d1 هر دو صفر باشند، تابع تبدیل جبری است و خروجی فقط به n0/d0 بستگی دارد. قطب‌های ناپایدار خروجی را بی‌کران می‌کنند؛ هشدار داده نمی‌شود."
+    },
+    "en": {
+      "purpose": "Runs a second-order continuous transfer function (for example a mass-spring-damper or an analogue filter) at this block's sample period.",
+      "inputs": "Input: a number.",
+      "outputs": "out: the system output.",
+      "params": "Numerator coefficients (n2, n1, n0) and denominator (d2, d1, d0). Default: H(s) = 1 ÷ (s + 1), a first-order lag.",
+      "formula": "With s = (2/T)·(z−1) ÷ (z+1) and T the sample period, the discrete coefficients are computed once, on the first sample.",
+      "wiring": "Mechanical model → transfer function → simulate the response or control it.",
+      "example": "H(s) = 3 ÷ (s + 3): the DC gain is 1 and a constant input of 1 settles at 1.",
+      "errors": "If d2 and d1 are both zero, the system is algebraic and the output depends only on n0/d0. Unstable poles make the output grow without limit; no warning is given."
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "id": "dc_motor",
+  "name_fa": "موتور DC (با درایور)",
+  "name_en": "DC motor (with driver)",
+  "category": "actuators",
+  "desc_fa": "سرعت (۰ تا ۱۰۰٪) و جهت یک موتور DC را از طریق درایور H-bridge کنترل می‌کند.",
+  "desc_en": "Controls the speed (0 to 100%) and direction of a DC motor through an H-bridge driver.",
+  "inputs": [
+    {
+      "name": "speed",
+      "label_fa": "سرعت (٪)",
+      "label_en": "Speed (%)",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "forward",
+      "label_fa": "جهت رفت",
+      "label_en": "Forward",
+      "type": "bool",
+      "required": true
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "pwm_pin",
+      "kind": "pin",
+      "pin_type": "pwm",
+      "label_fa": "پایهٔ PWM (سرعت)",
+      "label_en": "PWM pin (speed)",
+      "default": 9
+    },
+    {
+      "name": "dir_pin",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایهٔ جهت",
+      "label_en": "Direction pin",
+      "default": 8
+    },
+    {
+      "name": "speed_default",
+      "kind": "number",
+      "label_fa": "سرعت (وقتی وصل نیست)",
+      "label_en": "Speed (when unconnected)",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "unit": "%"
+    },
+    {
+      "name": "forward_default",
+      "kind": "bool",
+      "label_fa": "جهت (وقتی وصل نیست)",
+      "label_en": "Forward (when unconnected)",
+      "default": true
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.02,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{dir_pin}}, OUTPUT); pinMode({{pwm_pin}}, OUTPUT);",
+      "loop": "{ float s_ = {{in_speed}}; if (s_ < 0.0) { s_ = 0.0; } if (s_ > 100.0) { s_ = 100.0; } digitalWrite({{dir_pin}}, ({{in_forward}}) ? HIGH : LOW); analogWrite({{pwm_pin}}, (int)(s_ * 255.0 / 100.0)); }"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "state": [
+        "{{prefix}}_pwm = None"
+      ],
+      "setup": "GPIO.setup({{dir_pin}}, GPIO.OUT)\nGPIO.setup({{pwm_pin}}, GPIO.OUT)\n{{prefix}}_pwm = GPIO.PWM({{pwm_pin}}, 1000)\n{{prefix}}_pwm.start(0)",
+      "loop": "s_ = float({{in_speed}})\nif s_ < 0.0:\n    s_ = 0.0\nif s_ > 100.0:\n    s_ = 100.0\nGPIO.output({{dir_pin}}, GPIO.HIGH if ({{in_forward}}) else GPIO.LOW)\n{{prefix}}_pwm.ChangeDutyCycle(s_)"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "motor",
+      "pwm_pin": "pwm_pin",
+      "dir_pin": "dir_pin"
+    }
+  },
+  "safety": [
+    {
+      "fa": "موتور DC جریان زیادی می‌کشد؛ حتماً از درایور (مثل L298 یا TB6612) و منبع تغذیهٔ جدا استفاده کنید؛ هرگز موتور را مستقیم به پایه وصل نکنید.",
+      "en": "A DC motor draws high current: always use a driver (such as L298 or TB6612) and a separate supply; never drive a motor directly from a pin."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "سرعت و جهت یک موتور DC را با درایور H-bridge کنترل می‌کند (مثلاً چرخ ربات).",
+      "inputs": "سرعت: عدد ۰ تا ۱۰۰ درصد؛ جهت: true برای رفت، false برای برگشت.",
+      "outputs": "ندارد.",
+      "params": "پایهٔ PWM (سرعت)، پایهٔ جهت، مقادیر پیش‌فرض.",
+      "formula": "duty = سرعت × 255 / 100؛ جهت روی پایهٔ جهت نوشته می‌شود.",
+      "wiring": "پایهٔ PWM به ورودی سرعت درایور، پایهٔ جهت به ورودی جهت، موتور به خروجی درایور و منبع جدا با GND مشترک.",
+      "example": "dc_motor(سرعت=۵۰، رفت=true) → موتور با نصف سرعت به جلو می‌چرخد.",
+      "errors": "مقدار خارج از ۰ تا ۱۰۰ محدود می‌شود؛ پایه‌های تکراری در اعتبارسنجی گزارش می‌شوند."
+    },
+    "en": {
+      "purpose": "Controls the speed and direction of a DC motor through an H-bridge driver (for example a robot wheel).",
+      "inputs": "Speed: 0 to 100 percent; Forward: true for forward, false for reverse.",
+      "outputs": "None.",
+      "params": "PWM pin (speed), direction pin and default values.",
+      "formula": "duty = speed × 255 / 100; direction is written to the direction pin.",
+      "wiring": "PWM pin to the driver's speed input, direction pin to its direction input, motor to the driver output, separate supply with shared GND.",
+      "example": "dc_motor(speed=50, forward=true) → the motor turns forward at half speed.",
+      "errors": "Values outside 0..100 are clamped; duplicate pins are reported by validation."
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "map",
+  "name_fa": "نگاشت خطی (Map)",
+  "name_en": "Linear map",
+  "category": "math",
+  "desc_fa": "بازه‌ی ورودی را به بازه‌ی خروجی تبدیل می‌کند (مثلاً ADC به درصد).",
+  "desc_en": "Maps an input range to an output range (e.g. ADC to percent).",
+  "inputs": [
+    {
+      "name": "x",
+      "label_fa": "ورودی",
+      "label_en": "X",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Out",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "in_min",
+      "kind": "number",
+      "label_fa": "کمینه ورودی",
+      "label_en": "In min",
+      "default": 0
+    },
+    {
+      "name": "in_max",
+      "kind": "number",
+      "label_fa": "بیشینه ورودی",
+      "label_en": "In max",
+      "default": 1023
+    },
+    {
+      "name": "out_min",
+      "kind": "number",
+      "label_fa": "کمینه خروجی",
+      "label_en": "Out min",
+      "default": 0
+    },
+    {
+      "name": "out_max",
+      "kind": "number",
+      "label_fa": "بیشینه خروجی",
+      "label_en": "Out max",
+      "default": 100
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = (({{in_max}}) == ({{in_min}})) ? ({{out_min}}) : (({{in_x}}) - ({{in_min}})) * (({{out_max}}) - ({{out_min}})) / (({{in_max}}) - ({{in_min}})) + ({{out_min}});"
+    },
+    "python": {
+      "loop": "{{out}} = ({{out_min}}) if ({{in_max}}) == ({{in_min}}) else ((({{in_x}}) - ({{in_min}})) * (({{out_max}}) - ({{out_min}})) / (({{in_max}}) - ({{in_min}})) + ({{out_min}}))"
+    }
+  },
+  "sim": {
+    "type": "math",
+    "params": {
+      "op": "map"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "یک بازه‌ی عددی را به بازه‌ی دیگر تبدیل می‌کند؛ مثلاً ADC (۰..۱۰۲۳) به درصد (۰..۱۰۰).",
+      "inputs": "x: عدد ورودی.",
+      "outputs": "out: مقدار نگاشت‌شده.",
+      "params": "in_min/in_max: بازه ورودی. out_min/out_max: بازه خروجی.",
+      "formula": "out = (x − in_min) × (out_max − out_min) ÷ (in_max − in_min) + out_min",
+      "wiring": "ADC پتانسیومتر را به x وصل کنید.",
+      "example": "Analog In (۰..۱۰۲۳) → Map → PWM برای روشنایی.",
+      "errors": "اگر بیشینه و کمینه ورودی برابر باشند، خروجی کمینه خروجی است (بدون تقسیم بر صفر)."
+    },
+    "en": {
+      "purpose": "Converts one numeric range to another, e.g. ADC (0..1023) to percent (0..100).",
+      "inputs": "x: input number.",
+      "outputs": "out: mapped value.",
+      "params": "in_min/in_max: input range. out_min/out_max: output range.",
+      "formula": "out = (x − in_min) × (out_max − out_min) ÷ (in_max − in_min) + out_min",
+      "wiring": "Connect the potentiometer ADC to X.",
+      "example": "Analog In (0..1023) → Map → PWM for brightness.",
+      "errors": "If in_min = in_max, output is out_min (no division by zero)."
+    }
+  }
+}

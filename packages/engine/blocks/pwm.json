@@ -1,0 +1,95 @@
+{
+  "id": "pwm",
+  "name_fa": "خروجی PWM",
+  "name_en": "PWM Output",
+  "category": "io",
+  "desc_fa": "درصد روشنی (۰ تا ۱۰۰) را به‌صورت PWM روی پایه‌ی دارای PWM می‌نویسد.",
+  "desc_en": "Writes a duty cycle (0–100 %) as PWM on a PWM-capable pin.",
+  "inputs": [
+    {
+      "name": "duty",
+      "label_fa": "درصد",
+      "label_en": "Duty %",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pin_type": "pwm",
+      "label_fa": "پایه PWM",
+      "label_en": "PWM pin",
+      "default": 9
+    },
+    {
+      "name": "duty_default",
+      "kind": "number",
+      "label_fa": "درصد (وقتی وصل نیست)",
+      "label_en": "Duty % (when unconnected)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "unit": "%"
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "زمان نمونه‌برداری (ث)",
+      "label_en": "Sample time (s)",
+      "default": 0.01,
+      "min": 0.001,
+      "max": 60,
+      "unit": "s"
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{pin}}, OUTPUT);",
+      "loop": "{ float d_ = {{in_duty}}; if (d_ < 0.0) { d_ = 0.0; } if (d_ > 100.0) { d_ = 100.0; } analogWrite({{pin}}, (int)(d_ * 255.0 / 100.0)); }"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "state": [
+        "{{prefix}}_pwm = None"
+      ],
+      "setup": "GPIO.setup({{pin}}, GPIO.OUT)\n{{prefix}}_pwm = GPIO.PWM({{pin}}, 1000)\n{{prefix}}_pwm.start(0)",
+      "loop": "d_ = {{in_duty}}\nif d_ < 0.0:\n    d_ = 0.0\nif d_ > 100.0:\n    d_ = 100.0\n{{prefix}}_pwm.ChangeDutyCycle(d_)"
+    }
+  },
+  "sim": {
+    "type": "io",
+    "params": {
+      "dir": "out",
+      "mode": "pwm"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "شدت روشنایی LED یا سرعت موتور DC را با PWM تنظیم می‌کند.",
+      "inputs": "duty: درصد روشنی ۰ تا ۱۰۰ (اختیاری).",
+      "outputs": "ندارد.",
+      "params": "pin: پایه PWM (روی Uno: ۳، ۵، ۶، ۹، ۱۰، ۱۱). duty_default: درصد وقتی ورودی وصل نیست.",
+      "formula": "PWM = duty × 255 ÷ 100",
+      "wiring": "LED با مقاومت ۲۲۰ اهم به پایه PWM و GND.",
+      "example": "Map (پتانسیومتر) → PWM برای تنظیم روشنایی.",
+      "errors": "پایه غیر PWM → خطای اعتبارسنجی. مقدار خارج از ۰ تا ۱۰۰ محدود می‌شود."
+    },
+    "en": {
+      "purpose": "Sets LED brightness or DC motor speed with PWM.",
+      "inputs": "duty: 0–100 % (optional).",
+      "outputs": "None.",
+      "params": "pin: a PWM pin (Uno: 3, 5, 6, 9, 10, 11). duty_default: used when unconnected.",
+      "formula": "PWM = duty × 255 ÷ 100",
+      "wiring": "LED with 220 Ω to a PWM pin and GND.",
+      "example": "Map (potentiometer) → PWM for brightness control.",
+      "errors": "Non-PWM pin → validation error. Values are clamped to 0–100."
+    }
+  }
+}

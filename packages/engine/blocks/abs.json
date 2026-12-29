@@ -1,0 +1,64 @@
+{
+  "id": "abs",
+  "name_fa": "قدرمطلق",
+  "name_en": "Absolute value",
+  "category": "math",
+  "desc_fa": "قدرمطلق ورودی را می‌دهد.",
+  "desc_en": "Outputs the absolute value of the input.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "In",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Out",
+      "type": "float"
+    }
+  ],
+  "params": [],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = ({{in_in}} < 0.0) ? -({{in_in}}) : ({{in_in}});"
+    },
+    "python": {
+      "loop": "{{out}} = -({{in_in}}) if ({{in_in}}) < 0.0 else ({{in_in}})"
+    }
+  },
+  "sim": {
+    "type": "math",
+    "params": {
+      "op": "abs"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "علامت عدد را حذف می‌کند.",
+      "inputs": "in: عدد.",
+      "outputs": "out: |in|.",
+      "params": "ندارد.",
+      "formula": "out = |in|",
+      "wiring": "ورودی را به خروجی تفاضل دو سنسور وصل کنید.",
+      "example": "اختلاف دو دما بدون توجه به علامت.",
+      "errors": "ورودی وصل نشده → خطا."
+    },
+    "en": {
+      "purpose": "Removes the sign of a number.",
+      "inputs": "in: number.",
+      "outputs": "out: |in|.",
+      "params": "None.",
+      "formula": "out = |in|",
+      "wiring": "Wire the difference of two sensors here.",
+      "example": "Temperature difference regardless of sign.",
+      "errors": "Unconnected input → error."
+    }
+  }
+}

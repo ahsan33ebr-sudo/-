@@ -1,0 +1,106 @@
+{
+  "id": "minmax",
+  "name_fa": "کمینه / بیشینه",
+  "name_en": "Min / Max",
+  "category": "math",
+  "desc_fa": "کوچک‌ترین یا بزرگ‌ترین بین دو ورودی را می‌دهد.",
+  "desc_en": "Outputs the smaller or larger of two inputs.",
+  "inputs": [
+    {
+      "name": "a",
+      "label_fa": "ورودی A",
+      "label_en": "A",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "b",
+      "label_fa": "ورودی B",
+      "label_en": "B",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Out",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "op",
+      "kind": "enum",
+      "label_fa": "عملیات",
+      "label_en": "Operation",
+      "default": "min",
+      "options": [
+        {
+          "value": "min",
+          "label_fa": "کمینه",
+          "label_en": "Min",
+          "code": {
+            "cpp": "(({a}) < ({b}) ? ({a}) : ({b}))",
+            "python": "min({a}, {b})"
+          }
+        },
+        {
+          "value": "max",
+          "label_fa": "بیشینه",
+          "label_en": "Max",
+          "code": {
+            "cpp": "(({a}) > ({b}) ? ({a}) : ({b}))",
+            "python": "max({a}, {b})"
+          }
+        }
+      ]
+    },
+    {
+      "name": "b_default",
+      "kind": "number",
+      "label_fa": "B (وقتی وصل نیست)",
+      "label_en": "B (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = {{op}};"
+    },
+    "python": {
+      "loop": "{{out}} = {{op}};"
+    }
+  },
+  "sim": {
+    "type": "math",
+    "params": {
+      "op": "op"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "از دو عدد، کوچک‌ترین یا بزرگ‌ترین را انتخاب می‌کند (مثلاً سقف یا کف یک مقدار).",
+      "inputs": "a و b: اعداد.",
+      "outputs": "out: نتیجه.",
+      "params": "op: min یا max. b_default: مقدار B وقتی وصل نیست.",
+      "formula": "out = min(a,b) یا max(a,b)",
+      "wiring": "سنسور را به a و حد را به b وصل کنید.",
+      "example": "min(LM35, 50) سقف ۵۰ درجه می‌گذارد.",
+      "errors": "ورودی A وصل نشده → خطا."
+    },
+    "en": {
+      "purpose": "Selects the smaller or larger of two numbers (e.g. clamp a value from above or below).",
+      "inputs": "a and b: numbers.",
+      "outputs": "out: result.",
+      "params": "op: min or max. b_default: B when unconnected.",
+      "formula": "out = min(a,b) یا max(a,b)",
+      "wiring": "Sensor to A, limit to B.",
+      "example": "min(LM35, 50) caps the reading at 50 °C.",
+      "errors": "Unconnected A → error."
+    }
+  }
+}

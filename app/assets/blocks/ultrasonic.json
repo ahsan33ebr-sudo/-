@@ -1,0 +1,90 @@
+{
+  "id": "ultrasonic",
+  "name_fa": "فاصله‌سنج اولتراسونیک (HC-SR04)",
+  "name_en": "Ultrasonic distance (HC-SR04)",
+  "category": "sensors",
+  "desc_fa": "فاصله را بر حسب سانتی‌متر با HC-SR04 اندازه می‌گیرد. خروجی ۱- یعنی بدون پژواک.",
+  "desc_en": "Measures distance in centimetres with an HC-SR04. Output -1 means no echo.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "distance",
+      "label_fa": "فاصله (cm)",
+      "label_en": "Distance (cm)",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "trig_pin",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایهٔ Trig",
+      "label_en": "Trig pin",
+      "default": 12
+    },
+    {
+      "name": "echo_pin",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایهٔ Echo",
+      "label_en": "Echo pin",
+      "default": 11
+    },
+    {
+      "name": "timeout_us",
+      "kind": "int",
+      "label_fa": "مهلت پژواک (µs)",
+      "label_en": "Echo timeout (µs)",
+      "default": 25000,
+      "min": 1000,
+      "max": 60000,
+      "unit": "us"
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.1,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{trig_pin}}, OUTPUT); pinMode({{echo_pin}}, INPUT);",
+      "loop": "{ digitalWrite({{trig_pin}}, LOW); delayMicroseconds(2); digitalWrite({{trig_pin}}, HIGH); delayMicroseconds(10); digitalWrite({{trig_pin}}, LOW); long d_ = pulseIn({{echo_pin}}, HIGH, {{timeout_us}}); {{out_distance}} = (d_ == 0) ? -1.0 : (float)d_ * 0.0343 / 2.0; }"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "setup": "GPIO.setup({{trig_pin}}, GPIO.OUT)\nGPIO.setup({{echo_pin}}, GPIO.IN)\nGPIO.output({{trig_pin}}, GPIO.LOW)",
+      "loop": "GPIO.output({{trig_pin}}, GPIO.LOW)\ntime.sleep(0.000002)\nGPIO.output({{trig_pin}}, GPIO.HIGH)\ntime.sleep(0.00001)\nGPIO.output({{trig_pin}}, GPIO.LOW)\nlim_ = {{timeout_us}} / 1000000.0\nup_ = False\nt0_ = time.monotonic()\nwhile time.monotonic() - t0_ < lim_:\n    if GPIO.input({{echo_pin}}) == 1:\n        up_ = True\n        break\nif up_:\n    t1_ = time.monotonic()\n    while GPIO.input({{echo_pin}}) == 1:\n        if time.monotonic() - t1_ >= lim_:\n            break\n    {{out_distance}} = (time.monotonic() - t1_) * 1000000.0 * 0.0343 / 2.0\nelse:\n    {{out_distance}} = -1.0"
+    }
+  },
+  "sim": {
+    "type": "sensor",
+    "params": {
+      "kind": "ultrasonic",
+      "echo_pin": "echo_pin"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "فاصلهٔ یک مانع را تا سنسور با امواج صوتی اندازه می‌گیرد (مثلاً پارکینگ ربات یا مخزن).",
+      "inputs": "ندارد.",
+      "outputs": "distance: فاصله بر حسب سانتی‌متر؛ ۱- یعنی پژواکی دریافت نشد.",
+      "params": "پایهٔ Trig، پایهٔ Echo و مهلت پژواک (µs).",
+      "formula": "فاصله (cm) = زمان رفت‌وبرگشت (µs) × ۰٫۰۳۴۳ ÷ ۲.",
+      "wiring": "Trig و Echo به پایه‌های دیجیتال؛ VCC به ۵ ولت و GND به GND مشترک. Echo را برای ۵ ولت به ۳٫۳ ولت تقسیم کنید.",
+      "example": "HC-SR04 مانعی در ۳۴ سانتی‌متر → حدود ۲۰۰۰ µs → فاصله ≈ ۳۴ cm.",
+      "errors": "پژواک نرسد یا فراتر از مهلت باشد، خروجی ۱- است. توجه: pulseIn تا سقف مهلت (حداکثر ۶۰ ms) منتظر می‌ماند؛ این تنها انتظار محدود سخت‌افزاری است و بقیهٔ برنامه قفل نمی‌شود."
+    },
+    "en": {
+      "purpose": "Measures the distance to an obstacle with ultrasonic pulses (for example robot parking or a tank level).",
+      "inputs": "None.",
+      "outputs": "distance: distance in centimetres; -1 means no echo was received.",
+      "params": "Trig pin, Echo pin and echo timeout (µs).",
+      "formula": "distance (cm) = round-trip time (µs) × 0.0343 ÷ 2.",
+      "wiring": "Trig and Echo to digital pins; VCC to 5 V and GND to shared GND. Divide the Echo signal down to 3.3 V on 3.3 V boards.",
+      "example": "An obstacle at 34 cm → about 2000 µs → distance ≈ 34 cm.",
+      "errors": "No echo or an echo beyond the timeout gives -1. Note: pulseIn waits up to the timeout (at most 60 ms); this is the one bounded wait in the block, and the rest of the program keeps running."
+    }
+  }
+}

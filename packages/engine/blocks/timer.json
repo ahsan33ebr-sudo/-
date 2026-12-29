@@ -1,0 +1,88 @@
+{
+  "id": "timer",
+  "name_fa": "تایمر تأخیری (TON)",
+  "name_en": "On-Delay Timer (TON)",
+  "category": "time",
+  "desc_fa": "خروجی وقتی روشن می‌شود که ورودی به مدت مشخص درست مانده باشد. بدون delay و غیرمسدودساز.",
+  "desc_en": "Output goes true only after the input has stayed true for the set delay. Non-blocking, no delay().",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "In",
+      "type": "bool",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "q",
+      "label_fa": "خروجی",
+      "label_en": "Q",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "delay",
+      "kind": "number",
+      "label_fa": "تأخیر (ث)",
+      "label_en": "Delay (s)",
+      "default": 1,
+      "min": 0,
+      "max": 3600,
+      "unit": "s"
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_run = false;"
+      ],
+      "loop": "if ({{in_in}}) { if (!{{prefix}}_run) { {{prefix}}_run = true; {{prefix}}_t = millis(); } {{out_q}} = (millis() - {{prefix}}_t) >= (unsigned long)({{delay}} * 1000.0); } else { {{prefix}}_run = false; {{out_q}} = false; }",
+      "meta": {
+        "timing": "self"
+      }
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_run = False"
+      ],
+      "loop": "if {{in_in}}:\n    if not {{prefix}}_run:\n        {{prefix}}_run = True\n        {{prefix}}_t = _ms()\n    {{out_q}} = (_ms() - {{prefix}}_t) >= ({{delay}} * 1000.0)\nelse:\n    {{prefix}}_run = False\n    {{out_q}} = False",
+      "meta": {
+        "timing": "self"
+      }
+    }
+  },
+  "sim": {
+    "type": "timer",
+    "params": {
+      "kind": "ton",
+      "delay": "delay"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "بعد از مدت مشخصی که ورودی روشن مانده، خروجی را روشن می‌کند (مثلاً تأخیر روشن شدن فن).",
+      "inputs": "in: سیگنال درست/نادرست.",
+      "outputs": "q: روشن پس از تأخیر.",
+      "params": "delay: مدت تأخیر به ثانیه.",
+      "formula": "q = ورودی به مدت ≥ delay درست بوده است.",
+      "wiring": "خروجی یک دکمه (Digital In) را به ورودی وصل کنید.",
+      "example": "دکمه نگه‌داشته شود، بعد از ۲ ثانیه q روشن می‌شود.",
+      "errors": "ورودی وصل نشده → خطا. تأخیر منفی مجاز نیست."
+    },
+    "en": {
+      "purpose": "Turns the output on after the input has been on for a set time (e.g. fan start delay).",
+      "inputs": "in: true/false signal.",
+      "outputs": "q: on after the delay.",
+      "params": "delay: delay in seconds.",
+      "formula": "q = ورودی به مدت ≥ delay درست بوده است.",
+      "wiring": "Wire a Digital In button to In.",
+      "example": "Hold the button; q turns on after 2 seconds.",
+      "errors": "Unconnected input → error. Negative delay is not allowed."
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "mpc_1",
+      "params": {}
+    },
+    {
+      "id": "src_x0",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    },
+    {
+      "id": "src_x1",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": [
+        "src_x0",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "x0"
+      ]
+    },
+    {
+      "from": [
+        "src_x1",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "x1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "fuzzy2",
+  "name_fa": "کنترلر فازی دو ورودی (تاکاگی-سوگنو)",
+  "name_en": "Fuzzy controller, two inputs (Takagi-Sugeno)",
+  "category": "control",
+  "desc_fa": "دو ورودی (مثلاً خطا و تغییر خطا) را با مجموعه‌های فازی مثلثی می‌سنجد، قوانین را با جدول مقادیر خروجی اعمال می‌کند و خروجی را با میانگین وزنی به دست می‌آورد.",
+  "desc_en": "Grades two inputs (for example error and change of error) with triangular fuzzy sets, applies the rule table of output values, and returns the weighted average.",
+  "inputs": [
+    {
+      "name": "e",
+      "label_fa": "خطا (e)",
+      "label_en": "Error (e)",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "de",
+      "label_fa": "تغییر خطا (de)",
+      "label_en": "Change of error (de)",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "فرمان خروجی",
+      "label_en": "Control output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "ce",
+      "kind": "list",
+      "label_fa": "مرکز مجموعه‌های e (صعودی)",
+      "label_en": "Centres of e sets (increasing)",
+      "default": "-1, 0, 1"
+    },
+    {
+      "name": "cd",
+      "kind": "list",
+      "label_fa": "مرکز مجموعه‌های de (صعودی)",
+      "label_en": "Centres of de sets (increasing)",
+      "default": "-1, 0, 1"
+    },
+    {
+      "name": "rules",
+      "kind": "list",
+      "label_fa": "جدول قوانین (سطر e، ستون de)",
+      "label_en": "Rule table (rows = e sets, columns = de sets)",
+      "default": "-1, -0.5, 0, -0.5, 0, 0.5, 0, 0.5, 1"
+    },
+    {
+      "name": "e_default",
+      "kind": "number",
+      "label_fa": "e (وقتی وصل نیست)",
+      "label_en": "e (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "de_default",
+      "kind": "number",
+      "label_fa": "de (وقتی وصل نیست)",
+      "label_en": "de (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "const float {{prefix}}_ce[] = {{ce}};",
+        "const float {{prefix}}_cd[] = {{cd}};",
+        "const float {{prefix}}_r[] = {{rules}};"
+      ],
+      "loop": "{ int ne_ = {{ce_n}}; int nd_ = {{cd_n}}; float e_ = {{in_e}}; float d_ = {{in_de}}; int i0_ = 0; float f0_ = 0.0; if (e_ >= {{prefix}}_ce[ne_ - 1]) { i0_ = ne_ - 2; f0_ = 1.0; } else if (e_ > {{prefix}}_ce[0]) { while (e_ >= {{prefix}}_ce[i0_ + 1]) { i0_++; } f0_ = (e_ - {{prefix}}_ce[i0_]) / ({{prefix}}_ce[i0_ + 1] - {{prefix}}_ce[i0_]); } int j0_ = 0; float f1_ = 0.0; if (d_ >= {{prefix}}_cd[nd_ - 1]) { j0_ = nd_ - 2; f1_ = 1.0; } else if (d_ > {{prefix}}_cd[0]) { while (d_ >= {{prefix}}_cd[j0_ + 1]) { j0_++; } f1_ = (d_ - {{prefix}}_cd[j0_]) / ({{prefix}}_cd[j0_ + 1] - {{prefix}}_cd[j0_]); } float num_ = 0.0; float den_ = 0.0; for (int a_ = 0; a_ < 2; a_++) { for (int b_ = 0; b_ < 2; b_++) { float w_ = (a_ ? f0_ : 1.0 - f0_) * (b_ ? f1_ : 1.0 - f1_); num_ += w_ * {{prefix}}_r[(i0_ + a_) * nd_ + (j0_ + b_)]; den_ += w_; } } {{out}} = den_ > 1e-9 ? num_ / den_ : 0.0; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_ce = {{ce}}",
+        "{{prefix}}_cd = {{cd}}",
+        "{{prefix}}_r = {{rules}}"
+      ],
+      "loop": "ne_ = {{ce_n}}\nnd_ = {{cd_n}}\ne_ = {{in_e}}\nd_ = {{in_de}}\ni0_ = 0\nf0_ = 0.0\nif e_ >= {{prefix}}_ce[ne_ - 1]:\n    i0_ = ne_ - 2\n    f0_ = 1.0\nelif e_ > {{prefix}}_ce[0]:\n    while e_ >= {{prefix}}_ce[i0_ + 1]:\n        i0_ += 1\n    f0_ = (e_ - {{prefix}}_ce[i0_]) / ({{prefix}}_ce[i0_ + 1] - {{prefix}}_ce[i0_])\nj0_ = 0\nf1_ = 0.0\nif d_ >= {{prefix}}_cd[nd_ - 1]:\n    j0_ = nd_ - 2\n    f1_ = 1.0\nelif d_ > {{prefix}}_cd[0]:\n    while d_ >= {{prefix}}_cd[j0_ + 1]:\n        j0_ += 1\n    f1_ = (d_ - {{prefix}}_cd[j0_]) / ({{prefix}}_cd[j0_ + 1] - {{prefix}}_cd[j0_])\nnum_ = 0.0\nden_ = 0.0\nfor a_ in range(2):\n    for b_ in range(2):\n        w_ = (f0_ if a_ else 1.0 - f0_) * (f1_ if b_ else 1.0 - f1_)\n        num_ += w_ * {{prefix}}_r[(i0_ + a_) * nd_ + (j0_ + b_)]\n        den_ += w_\n{{out}} = num_ / den_ if den_ > 1e-9 else 0.0"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "fuzzy2"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "یک کنترلر فازی دو ورودی؛ مثلاً خطا و تغییر خطا را می‌گیرد و فرمان را از روی قوانین فازی می‌دهد. جایگزین ساده‌ای برای PID وقتی رفتار غیرخطی است.",
+      "inputs": "e: خطا. de: تغییر خطا.",
+      "outputs": "out: فرمان.",
+      "params": "ce: مراکز مجموعه‌های e (حداقل ۲، اکیداً صعودی). cd: مراکز مجموعه‌های de. rules: مقدار خروجی برای هر ترکیب (سطر = مجموعهٔ e، ستون = مجموعهٔ de؛ تعداد = len(ce) × len(cd)). e_default و de_default: وقتی ورودی وصل نیست.",
+      "formula": "هر ورودی بین دو مجموعهٔ همسایه با درجهٔ عضویت مثلثی وزن می‌گیرد (مجموع وزن‌ها ۱ است). وزن قانون (i,j) = μe_i × μde_j. خروجی = Σ وزن × مقدار قانون ÷ Σ وزن.",
+      "wiring": "خطای ستپوینت → e و اختلاف خطا → de (از یک بلوک تفاضل یا derivative) → fuzzy2 → فرمان موتور یا سرو.",
+      "example": "ce = −1, 1 و cd = −1, 1 و rules = 0, 0, 10, 10 (فقط به e وابسته): e = 0 و de = 0.7 خروجی ۵ می‌دهد.",
+      "errors": "اگر تعداد قوانین برابر len(ce)×len(cd) نباشد، مراکز صعودی نباشند یا کمتر از ۲ مجموعه باشد، اعتبارسنجی خطا می‌دهد. خروجی روی ورودی‌های خارج از بازه ثابت می‌ماند."
+    },
+    "en": {
+      "purpose": "A two-input fuzzy controller: takes error and change of error and gives the command from fuzzy rules. A simple alternative to PID when the behaviour is non-linear.",
+      "inputs": "e: error. de: change of error.",
+      "outputs": "out: command.",
+      "params": "ce: centres of the e sets (at least 2, strictly increasing). cd: centres of the de sets. rules: output for each combination (row = e set, column = de set; count = len(ce) × len(cd)). e_default and de_default: used when the input is not connected.",
+      "formula": "Each input is weighted between its two neighbouring sets with triangular memberships (the weights sum to 1). Rule weight (i,j) = μe_i × μde_j. Output = Σ weight × rule value ÷ Σ weight.",
+      "wiring": "setpoint error → e, and error difference → de (from a subtract or derivative block) → fuzzy2 → motor or servo command.",
+      "example": "ce = −1, 1; cd = −1, 1; rules = 0, 0, 10, 10 (depends on e only): e = 0 and de = 0.7 give output 5.",
+      "errors": "Validation reports an error if the rule count is not len(ce) × len(cd), the centres are not increasing, or there are fewer than 2 sets. Outside the sets the output stays at the end values."
+    }
+  }
+}

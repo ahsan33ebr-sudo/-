@@ -1,0 +1,121 @@
+{
+  "id": "pi",
+  "name_fa": "کنترل PI",
+  "name_en": "PI controller",
+  "category": "control",
+  "desc_fa": "کنترل تناسبی-انتگرالی گسسته با محدودیت خروجی و ضد اشباع انتگرال. با Ki=0 به کنترل P تبدیل می‌شود.",
+  "desc_en": "Discrete PI with output limits and integral anti-windup. With Ki=0 it becomes a P controller.",
+  "inputs": [
+    {
+      "name": "pv",
+      "label_fa": "مقدار اندازه‌گیری (PV)",
+      "label_en": "Process value (PV)",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "sp",
+      "label_fa": "نقطهٔ تنظیم (SP)",
+      "label_en": "Setpoint (SP)",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی کنترل",
+      "label_en": "Control output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "kp",
+      "kind": "number",
+      "label_fa": "Kp (تناسبی)",
+      "label_en": "Kp (proportional)",
+      "default": 1.0
+    },
+    {
+      "name": "ki",
+      "kind": "number",
+      "label_fa": "Ki (انتگرالی، بر ثانیه)",
+      "label_en": "Ki (integral, per s)",
+      "default": 0.1
+    },
+    {
+      "name": "out_min",
+      "kind": "number",
+      "label_fa": "حداقل خروجی",
+      "label_en": "Output minimum",
+      "default": 0
+    },
+    {
+      "name": "out_max",
+      "kind": "number",
+      "label_fa": "حداکثر خروجی",
+      "label_en": "Output maximum",
+      "default": 255
+    },
+    {
+      "name": "sp_default",
+      "kind": "number",
+      "label_fa": "SP (وقتی وصل نیست)",
+      "label_en": "SP (when unconnected)",
+      "default": 25
+    },
+    {
+      "name": "pv_default",
+      "kind": "number",
+      "label_fa": "PV (وقتی وصل نیست)",
+      "label_en": "PV (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.1,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_i = 0.0;"
+      ],
+      "loop": "{ float e_ = {{in_sp}} - {{in_pv}}; float dt_ = {{sample_ms}} / 1000.0; float u_ = {{kp}} * e_ + {{prefix}}_i; if (u_ > {{out_max}}) { {{out}} = {{out_max}}; } else if (u_ < {{out_min}}) { {{out}} = {{out_min}}; } else { {{out}} = u_; {{prefix}}_i += {{ki}} * e_ * dt_; } }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_i = 0.0"
+      ],
+      "loop": "e_ = {{in_sp}} - {{in_pv}}\ndt_ = {{sample_ms}} / 1000.0\nu_ = {{kp}} * e_ + {{prefix}}_i\nif u_ > {{out_max}}:\n    {{out}} = {{out_max}}\nelif u_ < {{out_min}}:\n    {{out}} = {{out_min}}\nelse:\n    {{out}} = u_\n    {{prefix}}_i += {{ki}} * e_ * dt_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "pi"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "خروجی را طوری تنظیم می‌کند که مقدار اندازه‌گیری‌شده به نقطهٔ تنظیم برسد؛ بدون بخش مشتقی، پایدارتر در برابر نویز.",
+      "inputs": "PV: مقدار اندازه‌گیری‌شده؛ SP: نقطهٔ تنظیم.",
+      "outputs": "out: فرمان کنترل بین حداقل و حداکثر.",
+      "params": "Kp، Ki، حدود خروجی و مقادیر پیش‌فرض ورودی‌ها. Ki=0 یعنی فقط کنترل P.",
+      "formula": "e = SP − PV؛ u = Kp·e + I؛ I فقط وقتی جمع می‌شود که u داخل محدوده باشد (ضد اشباع).",
+      "wiring": "سنسور دما → PI (PV) → خروجی PWM یا رله.",
+      "example": "Kp=2، Ki=0.5، SP=25؛ اگر PV=20 باشد، e=5 و خروجی مثبت می‌شود.",
+      "errors": "اگر Ki بزرگ باشد یا حدود خروجی خیلی نزدیک باشد، نوسان ایجاد می‌شود؛ Ki را کم شروع کنید."
+    },
+    "en": {
+      "purpose": "Adjusts the output so the measured value reaches the setpoint; no derivative term, so it is steadier with noisy sensors.",
+      "inputs": "PV: measured value; SP: setpoint.",
+      "outputs": "out: control command between the minimum and maximum.",
+      "params": "Kp, Ki, output limits and default input values. Ki = 0 gives pure P control.",
+      "formula": "e = SP − PV; u = Kp·e + I; I is only accumulated while u is inside the output range (anti-windup).",
+      "wiring": "Temperature sensor → PI (PV) → PWM or relay output.",
+      "example": "Kp=2, Ki=0.5, SP=25; if PV=20 then e=5 and the output is positive.",
+      "errors": "A large Ki or output limits very close together can cause oscillation; start with a small Ki."
+    }
+  }
+}

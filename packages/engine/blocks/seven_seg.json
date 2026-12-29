@@ -1,0 +1,132 @@
+{
+  "id": "seven_seg",
+  "name_fa": "هفت‌قطعه (یک رقم)",
+  "name_en": "7-segment display (one digit)",
+  "category": "actuators",
+  "desc_fa": "یک رقم ۰ تا ۹ را روی نمایشگر هفت‌قطعهٔ کاتد مشترک نشان می‌دهد؛ هفت پایهٔ مستقیم، بدون کتابخانه.",
+  "desc_en": "Shows one digit 0 to 9 on a common-cathode 7-segment display; seven direct pins, no library.",
+  "inputs": [
+    {
+      "name": "digit",
+      "label_fa": "رقم (۰ تا ۹)",
+      "label_en": "Digit (0 to 9)",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "seg_a",
+      "kind": "pin",
+      "label_fa": "پایهٔ a",
+      "label_en": "Pin a",
+      "default": 2
+    },
+    {
+      "name": "seg_b",
+      "kind": "pin",
+      "label_fa": "پایهٔ b",
+      "label_en": "Pin b",
+      "default": 3
+    },
+    {
+      "name": "seg_c",
+      "kind": "pin",
+      "label_fa": "پایهٔ c",
+      "label_en": "Pin c",
+      "default": 4
+    },
+    {
+      "name": "seg_d",
+      "kind": "pin",
+      "label_fa": "پایهٔ d",
+      "label_en": "Pin d",
+      "default": 5
+    },
+    {
+      "name": "seg_e",
+      "kind": "pin",
+      "label_fa": "پایهٔ e",
+      "label_en": "Pin e",
+      "default": 6
+    },
+    {
+      "name": "seg_f",
+      "kind": "pin",
+      "label_fa": "پایهٔ f",
+      "label_en": "Pin f",
+      "default": 7
+    },
+    {
+      "name": "seg_g",
+      "kind": "pin",
+      "label_fa": "پایهٔ g",
+      "label_en": "Pin g",
+      "default": 8
+    },
+    {
+      "name": "digit_default",
+      "kind": "number",
+      "label_fa": "رقم (وقتی وصل نیست)",
+      "label_en": "Digit (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{seg_a}}, OUTPUT); pinMode({{seg_b}}, OUTPUT); pinMode({{seg_c}}, OUTPUT); pinMode({{seg_d}}, OUTPUT); pinMode({{seg_e}}, OUTPUT); pinMode({{seg_f}}, OUTPUT); pinMode({{seg_g}}, OUTPUT);",
+      "loop": "{ const uint8_t t_[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F}; int d_ = (int)({{in_digit}} + 0.5); uint8_t m_ = (d_ >= 0 && d_ <= 9) ? t_[d_] : 0; digitalWrite({{seg_a}}, (m_ >> 0) & 1); digitalWrite({{seg_b}}, (m_ >> 1) & 1); digitalWrite({{seg_c}}, (m_ >> 2) & 1); digitalWrite({{seg_d}}, (m_ >> 3) & 1); digitalWrite({{seg_e}}, (m_ >> 4) & 1); digitalWrite({{seg_f}}, (m_ >> 5) & 1); digitalWrite({{seg_g}}, (m_ >> 6) & 1); }"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "setup": "GPIO.setup({{seg_a}}, GPIO.OUT)\nGPIO.setup({{seg_b}}, GPIO.OUT)\nGPIO.setup({{seg_c}}, GPIO.OUT)\nGPIO.setup({{seg_d}}, GPIO.OUT)\nGPIO.setup({{seg_e}}, GPIO.OUT)\nGPIO.setup({{seg_f}}, GPIO.OUT)\nGPIO.setup({{seg_g}}, GPIO.OUT)",
+      "loop": "d_ = int({{in_digit}} + 0.5)\nm_ = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F][d_] if 0 <= d_ <= 9 else 0\nGPIO.output({{seg_a}}, GPIO.HIGH if (m_ >> 0) & 1 else GPIO.LOW)\nGPIO.output({{seg_b}}, GPIO.HIGH if (m_ >> 1) & 1 else GPIO.LOW)\nGPIO.output({{seg_c}}, GPIO.HIGH if (m_ >> 2) & 1 else GPIO.LOW)\nGPIO.output({{seg_d}}, GPIO.HIGH if (m_ >> 3) & 1 else GPIO.LOW)\nGPIO.output({{seg_e}}, GPIO.HIGH if (m_ >> 4) & 1 else GPIO.LOW)\nGPIO.output({{seg_f}}, GPIO.HIGH if (m_ >> 5) & 1 else GPIO.LOW)\nGPIO.output({{seg_g}}, GPIO.HIGH if (m_ >> 6) & 1 else GPIO.LOW)"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "seven_seg",
+      "seg_a": "seg_a",
+      "seg_b": "seg_b",
+      "seg_c": "seg_c",
+      "seg_d": "seg_d",
+      "seg_e": "seg_e",
+      "seg_f": "seg_f",
+      "seg_g": "seg_g"
+    }
+  },
+  "safety": [
+    {
+      "fa": "هر سگمنت به یک مقاومت محدودکننده نیاز دارد (۲۲۰ تا ۳۳۰ اهم). بدون آن سگمنت‌ها می‌سوزند یا پایه‌های برد آسیب می‌بینند.",
+      "en": "Each segment needs a current-limiting resistor (220 to 330 ohm). Without them the segments or board pins can be damaged."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "یک رقم را روی هفت‌قطعه نشان می‌دهد؛ برای شمارنده، دمای نمایش‌داده‌شده یا وضعیت یک ماشین.",
+      "inputs": "رقم: عدد ۰ تا ۹؛ اعداد دیگر خاموش می‌شوند.",
+      "outputs": "بدون خروجی.",
+      "params": "هفت پایه (a تا g) و مقدار پیش‌فرض رقم.",
+      "formula": "رقم گرد می‌شود، الگوی ۷ بیتی از جدول خوانده می‌شود و هر سگمنت روشن یا خاموش می‌شود (کاتد مشترک: پایهٔ روشن = HIGH).",
+      "wiring": "شمارندهٔ یک‌رقمی: رقم ورودی را هر ثانیه یک واحد افزایش دهید.",
+      "example": "رقم ۸ همه‌ی سگمنت‌ها را روشن می‌کند؛ رقم ۱ فقط b و c را روشن می‌کند.",
+      "errors": "این بلاک فقط یک رقم را نشان می‌دهد؛ برای چند رقم، هر رقم را با مالتی‌پلکس جداگانه بسازید."
+    },
+    "en": {
+      "purpose": "Shows one digit on a 7-segment display; for a counter, a displayed temperature, or a machine state.",
+      "inputs": "Digit: a number 0 to 9; other values turn all segments off.",
+      "outputs": "No output.",
+      "params": "Seven pins (a to g) and the default digit.",
+      "formula": "The digit is rounded, its 7-bit pattern is read from a table, and each segment is set on or off (common cathode: HIGH lights the segment).",
+      "wiring": "One-digit counter: increase the input digit by one every second.",
+      "example": "Digit 8 lights every segment; digit 1 lights only b and c.",
+      "errors": "This block shows one digit; for several digits, build each one with its own multiplexing."
+    }
+  }
+}

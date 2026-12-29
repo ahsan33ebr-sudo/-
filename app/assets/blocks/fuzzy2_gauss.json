@@ -1,0 +1,139 @@
+{
+  "id": "fuzzy2_gauss",
+  "name_fa": "کنترلر فازی دو ورودی (مجموعه‌های گاوسی)",
+  "name_en": "Two-input fuzzy controller (Gaussian sets)",
+  "category": "control",
+  "desc_fa": "مثل fuzzy2 اما عضویت‌ها گاوسی و نرمال‌شده‌اند. به‌جای مثلث، هر مجموعه با عرض σ تعریف می‌شود و خروجی میانگین وزنی قوانین است.",
+  "desc_en": "Like fuzzy2, but with Gaussian memberships normalised per input. Each set has a width σ instead of a triangle, and the output is the weighted average of the rules.",
+  "inputs": [
+    {
+      "name": "e",
+      "label_fa": "خطا (e)",
+      "label_en": "Error (e)",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "de",
+      "label_fa": "تغییر خطا (de)",
+      "label_en": "Change of error (de)",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "فرمان خروجی",
+      "label_en": "Control output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "ce",
+      "kind": "list",
+      "label_fa": "مرکز مجموعه‌های e (صعودی)",
+      "label_en": "Centres of e sets (increasing)",
+      "default": "-1, 0, 1"
+    },
+    {
+      "name": "cd",
+      "kind": "list",
+      "label_fa": "مرکز مجموعه‌های de (صعودی)",
+      "label_en": "Centres of de sets (increasing)",
+      "default": "-1, 0, 1"
+    },
+    {
+      "name": "rules",
+      "kind": "list",
+      "label_fa": "جدول قوانین (سطر e، ستون de)",
+      "label_en": "Rule table (rows = e sets, columns = de sets)",
+      "default": "-1, -0.5, 0, -0.5, 0, 0.5, 0, 0.5, 1"
+    },
+    {
+      "name": "e_default",
+      "kind": "number",
+      "label_fa": "e (وقتی وصل نیست)",
+      "label_en": "e (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "de_default",
+      "kind": "number",
+      "label_fa": "de (وقتی وصل نیست)",
+      "label_en": "de (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "sigma_e",
+      "kind": "number",
+      "label_fa": "عرض مجموعه‌های e (σ)",
+      "label_en": "Width of e sets (σ)",
+      "default": 1,
+      "min": 0.001
+    },
+    {
+      "name": "sigma_d",
+      "kind": "number",
+      "label_fa": "عرض مجموعه‌های de (σ)",
+      "label_en": "Width of de sets (σ)",
+      "default": 1,
+      "min": 0.001
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "const float {{prefix}}_ce[] = {{ce}};",
+        "const float {{prefix}}_cd[] = {{cd}};",
+        "const float {{prefix}}_r[] = {{rules}};"
+      ],
+      "loop": "{ int ne_ = {{ce_n}}; int nd_ = {{cd_n}}; float e_ = {{in_e}}; float d_ = {{in_de}}; float me_[{{ce_n}}]; float md_[{{cd_n}}]; float se_ = 0.0; float sd_ = 0.0; for (int i_ = 0; i_ < ne_; i_++) { float t_ = (e_ - {{prefix}}_ce[i_]) / {{sigma_e}}; me_[i_] = exp(-0.5f * t_ * t_); se_ += me_[i_]; } for (int j_ = 0; j_ < nd_; j_++) { float t_ = (d_ - {{prefix}}_cd[j_]) / {{sigma_d}}; md_[j_] = exp(-0.5f * t_ * t_); sd_ += md_[j_]; } float out_ = 0.0; if (se_ > 1e-12f && sd_ > 1e-12f) { for (int i_ = 0; i_ < ne_; i_++) { for (int j_ = 0; j_ < nd_; j_++) { out_ += (me_[i_] / se_) * (md_[j_] / sd_) * {{prefix}}_r[i_ * nd_ + j_]; } } } {{out}} = out_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_ce = {{ce}}",
+        "{{prefix}}_cd = {{cd}}",
+        "{{prefix}}_r = {{rules}}"
+      ],
+      "loop": "ne_ = {{ce_n}}\nnd_ = {{cd_n}}\ne_ = {{in_e}}\nd_ = {{in_de}}\nme_ = [0.0] * ne_\nmd_ = [0.0] * nd_\nse_ = 0.0\nsd_ = 0.0\nfor i_ in range(ne_):\n    t_ = (e_ - {{prefix}}_ce[i_]) / {{sigma_e}}\n    me_[i_] = math.exp(-0.5 * t_ * t_)\n    se_ += me_[i_]\nfor j_ in range(nd_):\n    t_ = (d_ - {{prefix}}_cd[j_]) / {{sigma_d}}\n    md_[j_] = math.exp(-0.5 * t_ * t_)\n    sd_ += md_[j_]\nout_ = 0.0\nif se_ > 1e-12 and sd_ > 1e-12:\n    for i_ in range(ne_):\n        for j_ in range(nd_):\n            out_ += (me_[i_] / se_) * (md_[j_] / sd_) * {{prefix}}_r[i_ * nd_ + j_]\n{{out}} = out_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "fuzzy2_gauss"
+    }
+  },
+  "safety": [
+    {
+      "fa": "این بلوک فقط خروجی کنترلی می‌دهد؛ محدودسازی فرمان و حفاظت را در مدار جداگانه انجام دهید.",
+      "en": "This block only outputs a control command; limit and protect the actuator in a separate stage."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "کنترلر فازی دو ورودی‌ای که عضویت‌ها را گاوسی (زنگوله‌ای) در نظر می‌گیرد. برای خطا و تغییر خطا؛ منحنی‌های نرم‌تر از مثلث می‌دهد.",
+      "inputs": "e: خطا. de: تغییر خطا.",
+      "outputs": "out: فرمان کنترلی.",
+      "params": "ce و cd: مرکز مجموعه‌ها (صعودی). sigma_e و sigma_d: عرض مجموعه‌ها (σ، بزرگ‌تر از ۰). rules: جدول قوانین، سطر = مجموعه‌های e، ستون = مجموعه‌های de.",
+      "formula": "μ_i(x) = exp(−½((x − c_i)/σ)²) و سپس بر مجموع همهٔ μ‌ها تقسیم می‌شود. out = Σ_i Σ_j μ̂_i(e)·μ̂_j(de)·R_ij.",
+      "wiring": "خطا و تغییر خطا را از بلوک‌های محاسباتی بگیرید و به e و de وصل کنید.",
+      "example": "ce = -1, 0, 1 ، cd = -1, 0, 1 ، sigma = 0.5 و rules مثل fuzzy2. برای کم کردن نرمی، σ را کوچک‌تر کنید.",
+      "errors": "اگر مقدار ورودی خیلی دور از همهٔ مرکزها باشد (مجموع عضویت‌ها تقریباً صفر)، خروجی صفر می‌شود. σ باید بزرگ‌تر از صفر باشد. تست با سخت‌افزار انجام نشده است."
+    },
+    "en": {
+      "purpose": "A two-input fuzzy controller whose sets are Gaussian (bell-shaped), for error and change of error. Smoother curves than triangles.",
+      "inputs": "e: error. de: change of error.",
+      "outputs": "out: control command.",
+      "params": "ce and cd: set centres (increasing). sigma_e and sigma_d: set widths (σ, greater than 0). rules: rule table, rows = e sets, columns = de sets.",
+      "formula": "μ_i(x) = exp(−½((x − c_i)/σ)²), then divided by the sum of all μ. out = Σ_i Σ_j μ̂_i(e)·μ̂_j(de)·R_ij.",
+      "wiring": "Take the error and its change from computing blocks and connect them to e and de.",
+      "example": "ce = -1, 0, 1, cd = -1, 0, 1, sigma = 0.5, rules as in fuzzy2. A smaller sigma gives sharper switching.",
+      "errors": "If the input is far from every centre (the memberships sum to about zero), the output is 0. sigma must be greater than 0. Not tested on hardware."
+    }
+  }
+}

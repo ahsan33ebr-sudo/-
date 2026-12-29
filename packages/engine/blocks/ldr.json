@@ -1,0 +1,145 @@
+{
+  "id": "ldr",
+  "name_fa": "LDR (سنسور نور)",
+  "name_en": "LDR (light sensor)",
+  "category": "sensors",
+  "desc_fa": "شدت نور را با مقاومت LDR و تقسیم‌کنندهٔ ولتاژ می‌خواند و به لوکس تبدیل می‌کند (تقریب توانی).",
+  "desc_en": "Reads light level from an LDR in a voltage divider and converts it to lux (power-law approximation).",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "lux",
+      "label_fa": "روشنایی (لوکس)",
+      "label_en": "Light (lux)",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pin_type": "analogIn",
+      "label_fa": "پایه آنالوگ",
+      "label_en": "Analog Pin",
+      "default": 0
+    },
+    {
+      "name": "reference",
+      "kind": "enum",
+      "label_fa": "مرجع ولتاژ",
+      "label_en": "Reference",
+      "default": "5V",
+      "options": [
+        {
+          "value": "5V",
+          "label_fa": "۵ ولت",
+          "label_en": "5V",
+          "code": {
+            "cpp": "DEFAULT",
+            "volts": "5.0",
+            "python": "3.3"
+          }
+        },
+        {
+          "value": "1.1V",
+          "label_fa": "۱.۱ ولت داخلی",
+          "label_en": "1.1V internal",
+          "code": {
+            "cpp": "INTERNAL",
+            "volts": "1.1",
+            "python": "3.3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "average",
+      "kind": "int",
+      "label_fa": "میانگین‌گیری (نمونه)",
+      "label_en": "Averaging (samples)",
+      "default": 8,
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "rfix",
+      "kind": "number",
+      "label_fa": "مقاومت ثابت (اهم)",
+      "label_en": "Fixed resistor (ohm)",
+      "default": 10000,
+      "min": 1
+    },
+    {
+      "name": "rl10",
+      "kind": "number",
+      "label_fa": "مقاومت LDR در ۱۰ لوکس (اهم)",
+      "label_en": "LDR resistance at 10 lux (ohm)",
+      "default": 50000,
+      "min": 1
+    },
+    {
+      "name": "gamma",
+      "kind": "number",
+      "label_fa": "گاما (شیب لگاریتمی)",
+      "label_en": "Gamma (log slope)",
+      "default": 0.7,
+      "min": 0.1,
+      "max": 2
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "دورهٔ نمونه‌برداری (ثانیه)",
+      "label_en": "Sample period (s)",
+      "default": 0.5,
+      "min": 0.05
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.5,
+  "code": {
+    "cpp": {
+      "loop": "{ long s_ = 0; for (int i = 0; i < {{average}}; i++) { s_ += analogRead({{pin}}); } float vr_ = {{reference.volts}}; float v_ = ((float)s_ / {{average}}) * vr_ / 1023.0; if (v_ > vr_ - 0.01) { v_ = vr_ - 0.01; } if (v_ < 0.01) { v_ = 0.01; } float r_ = {{rfix}} * v_ / (vr_ - v_); {{out_lux}} = pow(10.0, 1.0 - (log10(fmax(r_, 1.0)) - log10({{rl10}})) / {{gamma}}); }"
+    },
+    "python": {
+      "includes": [
+        "import spidev"
+      ],
+      "state": [
+        "{{prefix}}_spi = None",
+        "def {{prefix}}_read(ch):\n    r_ = {{prefix}}_spi.xfer2([1, (8 + ch) << 4, 0])\n    return ((r_[1] & 3) << 8) | r_[2]"
+      ],
+      "setup": "{{prefix}}_spi = spidev.SpiDev()\n{{prefix}}_spi.open(0, 0)\n{{prefix}}_spi.max_speed_hz = 1000000",
+      "loop": "s_ = 0\nfor i_ in range({{average}}):\n    s_ += {{prefix}}_read({{pin}})\nvr_ = {{reference}}\nv_ = (s_ / {{average}}) * vr_ / 1023.0\nv_ = max(min(v_, vr_ - 0.01), 0.01)\nr_ = {{rfix}} * v_ / (vr_ - v_)\n{{out_lux}} = 10.0 ** (1.0 - (math.log10(max(r_, 1.0)) - math.log10({{rl10}})) / {{gamma}})"
+    }
+  },
+  "sim": {
+    "type": "sensor",
+    "params": {
+      "kind": "ldr"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "شدت نور محیط را می‌خواند؛ مثلاً برای روشن کردن چراغ وقتی هوا تاریک می‌شود.",
+      "inputs": "بدون ورودی. خروجی: روشنایی بر حسب لوکس.",
+      "outputs": "lux: روشنایی تقریبی.",
+      "params": "پایهٔ آنالوگ، مرجع ولتاژ (۵ ولت یا ۱٫۱ ولت)، تعداد میانگین، مقاومت ثابت، مقاومت LDR در ۱۰ لوکس، گاما و دورهٔ نمونه‌برداری.",
+      "formula": "R_LDR = R_ثابت·V ÷ (Vref − V)؛ lux = 10^(1 − (log10 R − log10 R₁₀) ÷ γ). مدار: LDR بین پایهٔ آنالوگ و زمین، مقاومت ثابت بین Vref و پایهٔ آنالوگ.",
+      "wiring": "LDR → پایهٔ آنالوگ ۰؛ LDR به زمین و مقاومت ۱۰ کیلواهم به ۵ ولت → lux → If.",
+      "example": "LDR با ۵۰ کیلواهم در ۱۰ لوکس: خروجی حدود ۱۰ لوکس است. با نور بیشتر مقاومت کم می‌شود و لوکس بالا می‌رود.",
+      "errors": "این تقریب برای LDR معمولی است؛ دقت کالیبراسیون به مشخصات قطعهٔ واقعی بستگی دارد. کالیبراسیون دو نقطه‌ای را با درون‌یابی انجام دهید."
+    },
+    "en": {
+      "purpose": "Reads ambient light; for example to switch on a lamp when it gets dark.",
+      "inputs": "No input. Output: light level in lux.",
+      "outputs": "lux: approximate light level.",
+      "params": "Analog pin, voltage reference (5 V or 1.1 V), averaging count, fixed resistor, LDR resistance at 10 lux, gamma and sample period.",
+      "formula": "R_LDR = R_fixed·V ÷ (Vref − V); lux = 10^(1 − (log10 R − log10 R₁₀) ÷ γ). Circuit: LDR between the analog pin and ground, fixed resistor between Vref and the analog pin.",
+      "wiring": "LDR on pin 0 to ground and a 10 kΩ resistor to 5 V → lux → If.",
+      "example": "An LDR with 50 kΩ at 10 lux reads about 10 lux. More light lowers the resistance and raises the lux value.",
+      "errors": "This is an approximation for a typical LDR; accuracy depends on the actual part. Use two-point calibration with interp for better results."
+    }
+  }
+}

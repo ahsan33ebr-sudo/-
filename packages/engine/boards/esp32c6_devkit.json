@@ -1,0 +1,238 @@
+{
+  "id": "esp32c6_devkit",
+  "name_fa": "برد ESP32-C6 (ماژول توسعه عمومی)",
+  "name_en": "ESP32-C6 generic dev module",
+  "family": "espressif",
+  "mcu": "ESP32-C6 (RISC-V, 160 MHz)",
+  "voltage": 3.3,
+  "flash_bytes": 1310720,
+  "ram_bytes": 524288,
+  "led_pin": 8,
+  "pins": [
+    {
+      "name": "GPIO0",
+      "code": 0,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO1",
+      "code": 1,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO2",
+      "code": 2,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO3",
+      "code": 3,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO4",
+      "code": 4,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO5",
+      "code": 5,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO6",
+      "code": 6,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO7",
+      "code": 7,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO8",
+      "code": 8,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO9",
+      "code": 9,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO10",
+      "code": 10,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO11",
+      "code": 11,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO14",
+      "code": 14,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO15",
+      "code": 15,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO16",
+      "code": 16,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "GPIO17",
+      "code": 17,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "GPIO18",
+      "code": 18,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO19",
+      "code": 19,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO20",
+      "code": 20,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO21",
+      "code": 21,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO22",
+      "code": 22,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "i2c"
+      ]
+    },
+    {
+      "name": "GPIO23",
+      "code": 23,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "i2c"
+      ]
+    }
+  ],
+  "upload": {
+    "method": "esptool",
+    "tool": "esptool.py (USB, native USB-Serial/JTAG)",
+    "programmer": "esptool",
+    "baud": 0,
+    "phone_uploadable": false,
+    "phone_note_fa": "آپلود مستقیم از گوشی انجام نمی‌شود. فایل .bin را با Arduino IDE یا esptool روی کامپیوتر آپلود کنید؛ برد از طریق پورت USB ‏(USB-Serial/JTAG) برنامه‌ریزی می‌شود.",
+    "phone_note_en": "Direct phone upload is not possible. Upload the .bin with Arduino IDE or esptool on a computer; the board is programmed over its USB (USB-Serial/JTAG) port."
+  },
+  "compiler": {
+    "fqbn": "esp32:esp32:esp32c6"
+  }
+}

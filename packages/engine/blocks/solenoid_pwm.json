@@ -1,0 +1,156 @@
+{
+  "id": "solenoid_pwm",
+  "name_fa": "درایور سلونوئید با PWM (کشش و نگهداری، با قطع ایمنی)",
+  "name_en": "Solenoid driver with PWM (pull-in and hold, with safety cut-off)",
+  "category": "actuators",
+  "desc_fa": "یک سلونوئید را از یک پایهٔ PWM (با MOSFET) راه می‌اندازد: در مرحلهٔ کشش دیوتی ۱۰۰٪، سپس دیوتی نگهداری محاسبه‌شده از جریان نگهداری. اگر روشن‌بودن از حد مجاز بگذرد، قطع می‌کند تا سیم‌پیچ داغ نشود.",
+  "desc_en": "Drives a solenoid from a PWM pin (through a MOSFET): full duty during pull-in, then the hold duty computed from the hold current. Cuts off if it stays on longer than the limit, so the coil does not overheat.",
+  "inputs": [
+    {
+      "name": "on",
+      "label_fa": "فرمان روشن",
+      "label_en": "Energise",
+      "type": "bool",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "duty",
+      "label_fa": "دیوتی PWM (۰ تا ۱)",
+      "label_en": "PWM duty (0 to 1)",
+      "type": "float"
+    },
+    {
+      "name": "tripped",
+      "label_fa": "قطع ایمنی",
+      "label_en": "Safety cut-off",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "drv_pin",
+      "kind": "pin",
+      "pinType": "pwm",
+      "label_fa": "پایهٔ PWM (گیت MOSFET)",
+      "label_en": "PWM pin (MOSFET gate)",
+      "default": 9
+    },
+    {
+      "name": "supply_v",
+      "kind": "number",
+      "label_fa": "ولتاژ تغذیهٔ سیم‌پیچ (ولت)",
+      "label_en": "Coil supply voltage (V)",
+      "default": 12,
+      "min": 0.1
+    },
+    {
+      "name": "coil_r",
+      "kind": "number",
+      "label_fa": "مقاومت سیم‌پیچ (اهم)",
+      "label_en": "Coil resistance (Ω)",
+      "default": 48,
+      "min": 0.1
+    },
+    {
+      "name": "hold_current",
+      "kind": "number",
+      "label_fa": "جریان نگهداری (آمپر)",
+      "label_en": "Hold current (A)",
+      "default": 0.1,
+      "min": 0.001
+    },
+    {
+      "name": "pull_ms",
+      "kind": "number",
+      "label_fa": "مدت کشش با دیوتی ۱۰۰٪ (میلی‌ثانیه)",
+      "label_en": "Pull-in time at 100% (ms)",
+      "default": 200,
+      "min": 0
+    },
+    {
+      "name": "max_on_ms",
+      "kind": "number",
+      "label_fa": "حد مجاز روشن‌بودن (میلی‌ثانیه)",
+      "label_en": "Maximum on-time (ms)",
+      "default": 2000,
+      "min": 1
+    },
+    {
+      "name": "on_default",
+      "kind": "bool",
+      "label_fa": "روشن (وقتی وصل نیست)",
+      "label_en": "On (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.0,
+  "code": {
+    "cpp": {
+      "state": [
+        "unsigned long {{prefix}}_t0 = 0;",
+        "bool {{prefix}}_was = false;",
+        "bool {{prefix}}_trip = false;"
+      ],
+      "setup": "pinMode({{drv_pin}}, OUTPUT); analogWrite({{drv_pin}}, 0);",
+      "loop": "{ bool on_ = {{in_on}}; unsigned long now_ = millis(); float hd_ = {{hold_current}} * {{coil_r}} / {{supply_v}}; if (hd_ > 1.0) { hd_ = 1.0; } if (hd_ < 0.0) { hd_ = 0.0; } if (!on_) { {{prefix}}_was = false; {{prefix}}_trip = false; {{out_duty}} = 0.0; {{out_tripped}} = false; analogWrite({{drv_pin}}, 0); } else { if (!{{prefix}}_was) { {{prefix}}_was = true; {{prefix}}_t0 = now_; {{prefix}}_trip = false; } unsigned long el_ = now_ - {{prefix}}_t0; if (el_ > {{max_on_ms}}) { {{prefix}}_trip = true; } float d_ = {{prefix}}_trip ? 0.0 : (el_ < {{pull_ms}} ? 1.0 : hd_); analogWrite({{drv_pin}}, (int)(d_ * 255.0 + 0.5)); {{out_duty}} = d_; {{out_tripped}} = {{prefix}}_trip; } }"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "state": [
+        "{{prefix}}_t0 = 0",
+        "{{prefix}}_was = False",
+        "{{prefix}}_trip = False",
+        "{{prefix}}_pwm = None"
+      ],
+      "setup": "GPIO.setup({{drv_pin}}, GPIO.OUT)\n{{prefix}}_pwm = GPIO.PWM({{drv_pin}}, 1000)\n{{prefix}}_pwm.start(0)",
+      "loop": "on_ = bool({{in_on}})\nnow_ = _ms()\nhd_ = {{hold_current}} * {{coil_r}} / {{supply_v}}\nhd_ = min(1.0, max(0.0, hd_))\nif not on_:\n    {{prefix}}_was = False\n    {{prefix}}_trip = False\n    {{prefix}}_pwm.ChangeDutyCycle(0)\n    {{out_duty}} = 0.0\n    {{out_tripped}} = False\nelse:\n    if not {{prefix}}_was:\n        {{prefix}}_was = True\n        {{prefix}}_t0 = now_\n        {{prefix}}_trip = False\n    el_ = now_ - {{prefix}}_t0\n    if el_ > {{max_on_ms}}:\n        {{prefix}}_trip = True\n    d_ = 0.0 if {{prefix}}_trip else (1.0 if el_ < {{pull_ms}} else hd_)\n    {{prefix}}_pwm.ChangeDutyCycle(d_ * 100.0)\n    {{out_duty}} = d_\n    {{out_tripped}} = {{prefix}}_trip"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "solenoid_pwm"
+    }
+  },
+  "safety": [
+    {
+      "fa": "سلونوئید را حتماً با دیود فلایبک (مثلاً 1N4007) روی سیم‌پیچ نصب کنید؛ بدون آن ولتاژ القایی MOSFET را می‌سوزاند.",
+      "en": "Always put a flyback diode (for example 1N4007) across the coil; without it the induced voltage destroys the MOSFET."
+    },
+    {
+      "fa": "MOSFET باید در منطق ۵ ولت کاملاً روشن شود (logic-level) و گیت آن را با مقاومت ۱۰۰ اهمی و کشش به زمین (۱۰ کیلواهم) محافظت کنید.",
+      "en": "Use a logic-level MOSFET with a 100 Ω gate resistor and a 10 kΩ pull-down to ground."
+    },
+    {
+      "fa": "سلونوئید بیشتر از حد مجاز روشن نگه داشته نشود؛ مدت روشن‌بودن را با max_on_ms محدود کنید و اگر دمای سیم‌پیچ بالا رفت، سیستم را در حالت امن نگه دارید.",
+      "en": "Do not leave the coil on beyond its rating; limit it with max_on_ms and keep the system in a safe state if the coil gets hot."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "راه‌اندازی یک سلونوئید ۱۲ ولتی از پایهٔ PWM Uno، با دیوتی کشش و نگهداری و قطع ایمنی. این بلوک هم ابزار طراحی (اندازه‌گیری دیوتی) است و هم درایور.",
+      "inputs": "on: فرمان روشن. وقتی true شود، کشش شروع می‌شود.",
+      "outputs": "duty: دیوتی فعلی (۰ تا ۱). tripped: true اگر قطع ایمنی فعال شده باشد.",
+      "params": "drv_pin: پایهٔ PWM (3، 5، 6، 9، 10 یا 11). supply_v، coil_r، hold_current: برای محاسبهٔ دیوتی نگهداری. pull_ms: مدت کشش با ۱۰۰٪. max_on_ms: حد روشن‌بودن.",
+      "formula": "دیوتی نگهداری = I_hold · R_coil ÷ V (بین ۰ و ۱). جریان کشش تقریباً V ÷ R_coil است. توان متوسط در نگهداری = V · I_hold · D.",
+      "wiring": "پایهٔ PWM → مقاومت ۱۰۰ Ω → گیت MOSFET؛ گیت → ۱۰ kΩ → زمین؛ درین MOSFET → یک سر سلونوئید؛ سر دیگر → +V؛ دیود فلایبک دوسر سیم‌پیچ با کاتد به +V؛ سورس MOSFET → زمین.",
+      "example": "V = 12، R = 48 Ω، I_hold = 0.1 A: دیوتی نگهداری = 0.1 · 48 ÷ 12 = 0.4 (۴۰٪). جریان کشش = 12 ÷ 48 = 0.25 A.",
+      "errors": "اگر I_hold·R بیشتر از V باشد، خطای اعتبارسنجی داده می‌شود (دیوتی بالای ۱۰۰٪). max_on_ms باید بزرگ‌تر از pull_ms باشد. دیوتی PWM روی Uno حدود ۴۹۰ هرتز است؛ تست با سخت‌افزار انجام نشده است و هیچ بخشی از این نصب آزمایش‌شده نیست."
+    },
+    "en": {
+      "purpose": "Drives a 12 V solenoid from a PWM pin of the Uno, with pull-in and hold duty and a safety cut-off. This block is both a design tool (it computes the hold duty) and the driver.",
+      "inputs": "on: energise command. When true, pull-in starts.",
+      "outputs": "duty: current duty (0 to 1). tripped: true when the safety cut-off is active.",
+      "params": "drv_pin: PWM pin (3, 5, 6, 9, 10 or 11). supply_v, coil_r, hold_current: used to compute the hold duty. pull_ms: time at 100%. max_on_ms: on-time limit.",
+      "formula": "Hold duty = I_hold · R_coil ÷ V (clamped 0 to 1). Pull-in current ≈ V ÷ R_coil. Average power in hold = V · I_hold · D.",
+      "wiring": "PWM pin → 100 Ω → MOSFET gate; gate → 10 kΩ → GND; MOSFET drain → one coil terminal; other coil terminal → +V; flyback diode across the coil, cathode to +V; MOSFET source → GND.",
+      "example": "V = 12, R = 48 Ω, I_hold = 0.1 A: hold duty = 0.1 · 48 ÷ 12 = 0.4 (40%). Pull-in current = 12 ÷ 48 = 0.25 A.",
+      "errors": "If I_hold·R is greater than V, a validation error is shown (duty above 100%). max_on_ms must be greater than pull_ms. The PWM frequency on the Uno is about 490 Hz. Not tested with hardware; nothing in this installation has been verified on a real coil."
+    }
+  }
+}

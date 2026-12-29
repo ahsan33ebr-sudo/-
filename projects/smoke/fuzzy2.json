@@ -1,0 +1,47 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "fuzzy2",
+      "params": {}
+    },
+    {
+      "id": "src_e",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    },
+    {
+      "id": "src_de",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": [
+        "src_e",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "e"
+      ]
+    },
+    {
+      "from": [
+        "src_de",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "de"
+      ]
+    }
+  ]
+}

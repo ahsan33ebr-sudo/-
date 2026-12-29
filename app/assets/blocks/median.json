@@ -1,0 +1,90 @@
+{
+  "id": "median",
+  "name_fa": "میانه (فیلتر)",
+  "name_en": "Median filter",
+  "category": "math",
+  "desc_fa": "میانهٔ n نمونهٔ آخر را می‌دهد؛ نویز ضربه‌ای (پرش‌های تکی) را بدون پخش کردن لبه‌ها حذف می‌کند.",
+  "desc_en": "Gives the median of the last n samples; removes single-sample spikes without smearing edges.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "میانه",
+      "label_en": "Median",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "window",
+      "kind": "int",
+      "label_fa": "تعداد نمونه (پنجره)",
+      "label_en": "Window (samples)",
+      "default": 5,
+      "min": 1,
+      "max": 31
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_buf[{{window}}] = {0};",
+        "int {{prefix}}_idx = 0;"
+      ],
+      "loop": "{ {{prefix}}_buf[{{prefix}}_idx] = {{in_in}}; {{prefix}}_idx = ({{prefix}}_idx + 1) % {{window}}; float t_[{{window}}]; for (int i_ = 0; i_ < {{window}}; i_++) { t_[i_] = {{prefix}}_buf[i_]; } for (int i_ = 1; i_ < {{window}}; i_++) { float v_ = t_[i_]; int j_ = i_ - 1; while (j_ >= 0 && t_[j_] > v_) { t_[j_ + 1] = t_[j_]; j_--; } t_[j_ + 1] = v_; } if ({{window}} % 2 == 1) { {{out}} = t_[{{window}} / 2]; } else { {{out}} = 0.5 * (t_[{{window}} / 2 - 1] + t_[{{window}} / 2]); } }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_buf = [0.0] * {{window}}",
+        "{{prefix}}_idx = 0"
+      ],
+      "loop": "{{prefix}}_buf[{{prefix}}_idx] = {{in_in}}\n{{prefix}}_idx = ({{prefix}}_idx + 1) % {{window}}\nt_ = sorted({{prefix}}_buf)\nif {{window}} % 2 == 1:\n    {{out}} = t_[{{window}} // 2]\nelse:\n    {{out}} = 0.5 * (t_[{{window}} // 2 - 1] + t_[{{window}} // 2])"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "median"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "میانهٔ چند نمونهٔ آخر را می‌دهد. برای حذف پرش‌های ناگهانی سنسور (مثلاً خواندن اشتباه فاصله‌سنج) مناسب است.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: میانهٔ نمونه‌های پنجره.",
+      "params": "تعداد نمونه (پنجره) از ۱ تا ۳۱؛ عدد فرد بهتر است.",
+      "formula": "نمونه‌ها مرتب می‌شوند و مقدار وسط انتخاب می‌شود؛ اگر پنجره زوج باشد، میانگین دو مقدار وسط است.",
+      "wiring": "فاصله‌سنج → میانه (پنجرهٔ ۵) → نمایش یا سروو.",
+      "example": "پنجرهٔ ۳ با نمونه‌های ۱۰، ۱۰۰، ۱۲: میانه ۱۲ است و پرش ۱۰۰ حذف می‌شود.",
+      "errors": "تا پر شدن پنجره، صفرهای اولیه در محاسبه هستند؛ مقدار اولیه چند نمونه کم‌تر از واقعی است."
+    },
+    "en": {
+      "purpose": "Gives the median of the last few samples; good for removing sudden sensor spikes (for example a wrong distance reading).",
+      "inputs": "Input: a number.",
+      "outputs": "out: the median of the samples in the window.",
+      "params": "Window (samples) from 1 to 31; an odd number is better.",
+      "formula": "The samples are sorted and the middle value is chosen; for an even window it is the average of the two middle values.",
+      "wiring": "Distance sensor → median (window 5) → display or servo.",
+      "example": "Window 3 with samples 10, 100, 12: the median is 12 and the spike 100 is removed.",
+      "errors": "Until the window fills, the initial zeros take part in the median; the first few outputs can be lower than the true value."
+    }
+  }
+}

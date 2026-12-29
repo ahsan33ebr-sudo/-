@@ -1,0 +1,269 @@
+{
+  "id": "esp32_devkit_v1",
+  "name_fa": "ESP32 DevKit V1 (ESP-WROOM-32)",
+  "name_en": "ESP32 DevKit V1 (ESP-WROOM-32)",
+  "family": "espressif",
+  "mcu": "ESP32 (Xtensa LX6, dual core, 240 MHz)",
+  "voltage": 3.3,
+  "flash_bytes": 1310720,
+  "ram_bytes": 327680,
+  "led_pin": 2,
+  "pins": [
+    {
+      "name": "GPIO0",
+      "code": 0,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO1",
+      "code": 1,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "uart"
+      ]
+    },
+    {
+      "name": "GPIO2",
+      "code": 2,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO3",
+      "code": 3,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "uart"
+      ]
+    },
+    {
+      "name": "GPIO4",
+      "code": 4,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "uart"
+      ]
+    },
+    {
+      "name": "GPIO5",
+      "code": 5,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO12",
+      "code": 12,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO13",
+      "code": 13,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO14",
+      "code": 14,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO15",
+      "code": 15,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO16",
+      "code": 16,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO17",
+      "code": 17,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO18",
+      "code": 18,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO19",
+      "code": 19,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO21",
+      "code": 21,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "i2c"
+      ]
+    },
+    {
+      "name": "GPIO22",
+      "code": 22,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "i2c"
+      ]
+    },
+    {
+      "name": "GPIO23",
+      "code": 23,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO25",
+      "code": 25,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "dac",
+        "uart"
+      ]
+    },
+    {
+      "name": "GPIO26",
+      "code": 26,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "dac"
+      ]
+    },
+    {
+      "name": "GPIO27",
+      "code": 27,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO32",
+      "code": 32,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO33",
+      "code": 33,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO34",
+      "code": 34,
+      "kinds": [
+        "interrupt",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO35",
+      "code": 35,
+      "kinds": [
+        "interrupt",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO36",
+      "code": 36,
+      "kinds": [
+        "interrupt",
+        "analogIn"
+      ]
+    },
+    {
+      "name": "GPIO39",
+      "code": 39,
+      "kinds": [
+        "interrupt",
+        "analogIn"
+      ]
+    }
+  ],
+  "upload": {
+    "method": "esptool",
+    "tool": "esptool",
+    "programmer": "",
+    "baud": 115200,
+    "phone_uploadable": false,
+    "phone_note_fa": "آپلود مستقیم از گوشی انجام نمی‌شود. فایل .bin را با Arduino IDE یا esptool روی کامپیوتر آپلود کنید. اگر آپلود در حالت «Connecting…» ماند، دکمهٔ BOOT را نگه دارید.",
+    "phone_note_en": "Direct phone upload is not possible. Upload the .bin with Arduino IDE or esptool on a computer. If upload stalls at Connecting, hold the BOOT button."
+  },
+  "compiler": {
+    "fqbn": "esp32:esp32:esp32"
+  }
+}

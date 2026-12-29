@@ -1,0 +1,142 @@
+{
+  "id": "comparison",
+  "name_fa": "مقایسه",
+  "name_en": "Comparison",
+  "category": "logic",
+  "desc_fa": "دو ورودی را با یکی از عملگرهای > < >= <= == != مقایسه می‌کند.",
+  "desc_en": "Compares two inputs with one of > < >= <= == !=.",
+  "inputs": [
+    {
+      "name": "a",
+      "label_fa": "ورودی A",
+      "label_en": "A",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "b",
+      "label_fa": "ورودی B",
+      "label_en": "B",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "نتیجه",
+      "label_en": "Result",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "op",
+      "kind": "enum",
+      "label_fa": "عملگر",
+      "label_en": "Operator",
+      "default": "gt",
+      "options": [
+        {
+          "value": "gt",
+          "label_fa": "بزرگ‌تر (>)",
+          "label_en": "Greater (>)",
+          "code": {
+            "cpp": "({a} > {b})",
+            "python": "({a} > {b})"
+          }
+        },
+        {
+          "value": "lt",
+          "label_fa": "کوچک‌تر (<)",
+          "label_en": "Less (<)",
+          "code": {
+            "cpp": "({a} < {b})",
+            "python": "({a} < {b})"
+          }
+        },
+        {
+          "value": "ge",
+          "label_fa": "بزرگ‌تر یا مساوی (≥)",
+          "label_en": "Greater or equal (≥)",
+          "code": {
+            "cpp": "({a} >= {b})",
+            "python": "({a} >= {b})"
+          }
+        },
+        {
+          "value": "le",
+          "label_fa": "کوچک‌تر یا مساوی (≤)",
+          "label_en": "Less or equal (≤)",
+          "code": {
+            "cpp": "({a} <= {b})",
+            "python": "({a} <= {b})"
+          }
+        },
+        {
+          "value": "eq",
+          "label_fa": "مساوی (=)",
+          "label_en": "Equal (=)",
+          "code": {
+            "cpp": "({a} == {b})",
+            "python": "({a} == {b})"
+          }
+        },
+        {
+          "value": "ne",
+          "label_fa": "نامساوی (≠)",
+          "label_en": "Not equal (≠)",
+          "code": {
+            "cpp": "({a} != {b})",
+            "python": "({a} != {b})"
+          }
+        }
+      ]
+    },
+    {
+      "name": "b_default",
+      "kind": "number",
+      "label_fa": "آستانه (وقتی B وصل نیست)",
+      "label_en": "Threshold (when B unconnected)",
+      "default": 30
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = {{op}};"
+    },
+    "python": {
+      "loop": "{{out}} = {{op}}"
+    }
+  },
+  "sim": {
+    "type": "math",
+    "params": {
+      "op": "op"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "تصمیم‌گیری: آیا مقدار از حد مشخصی بیشتر است؟",
+      "inputs": "a و b: دو عدد برای مقایسه.",
+      "outputs": "out: true یا false.",
+      "params": "op: نوع مقایسه.",
+      "formula": "out = (a op b).",
+      "wiring": "خروجی LM35 را به a و عدد آستانه (مثلاً ۳۰) را به b وصل کنید.",
+      "example": "دما > ۳۰ → خروجی If را روشن کند.",
+      "errors": "مقایسه تساوی اعشاری ناپایدار است؛ از بازه (≥ و ≤) استفاده کنید."
+    },
+    "en": {
+      "purpose": "Decision making: is a value above a threshold?",
+      "inputs": "a and b: two numbers to compare.",
+      "outputs": "out: true or false.",
+      "params": "op: comparison operator.",
+      "formula": "out = (a op b).",
+      "wiring": "LM35 output to a, threshold (e.g. 30) to b.",
+      "example": "Temperature > 30 → drive a relay through a digital output.",
+      "errors": "Exact float equality is unreliable; prefer ≥ / ≤ ranges."
+    }
+  }
+}

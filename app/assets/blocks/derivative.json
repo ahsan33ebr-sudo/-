@@ -1,0 +1,98 @@
+{
+  "id": "derivative",
+  "name_fa": "مشتق‌گیر (با فیلتر نویز)",
+  "name_en": "Derivative (noise-filtered)",
+  "category": "control",
+  "desc_fa": "نرخ تغییر ورودی را حساب می‌کند و با یک فیلتر پایین‌گذر نویز آن را کم می‌کند.",
+  "desc_en": "Computes the rate of change of the input and smooths it with a first-order low-pass filter to reduce noise.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "مشتق",
+      "label_en": "Derivative",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "tau",
+      "kind": "number",
+      "label_fa": "ثابت زمانی فیلتر τ (ثانیه)",
+      "label_en": "Filter time constant τ (s)",
+      "default": 0.05,
+      "min": 0
+    },
+    {
+      "name": "gain",
+      "kind": "number",
+      "label_fa": "بهره (Kd)",
+      "label_en": "Gain (Kd)",
+      "default": 1
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_init = false;",
+        "float {{prefix}}_xp = 0.0;",
+        "float {{prefix}}_df = 0.0;"
+      ],
+      "loop": "{ float x_ = {{in_in}}; float dt_ = {{sample_ms}} / 1000.0; if (!{{prefix}}_init) { {{prefix}}_init = true; {{prefix}}_xp = x_; {{prefix}}_df = 0.0; } else { float d_ = (x_ - {{prefix}}_xp) / dt_; float al_ = dt_ / ({{tau}} + dt_); {{prefix}}_df += al_ * (d_ - {{prefix}}_df); {{prefix}}_xp = x_; } {{out}} = {{gain}} * {{prefix}}_df; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_init = False",
+        "{{prefix}}_xp = 0.0",
+        "{{prefix}}_df = 0.0"
+      ],
+      "loop": "x_ = {{in_in}}\ndt_ = {{sample_ms}} / 1000.0\nif not {{prefix}}_init:\n    {{prefix}}_init = True\n    {{prefix}}_xp = x_\n    {{prefix}}_df = 0.0\nelse:\n    d_ = (x_ - {{prefix}}_xp) / dt_\n    al_ = dt_ / ({{tau}} + dt_)\n    {{prefix}}_df += al_ * (d_ - {{prefix}}_df)\n    {{prefix}}_xp = x_\n{{out}} = {{gain}} * {{prefix}}_df"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "derivative"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "سرعت تغییر سیگنال را می‌دهد؛ مثلاً از موقعیت، سرعت، و از دما، نرخ گرم شدن. بخش D کنترل PID هم همین است.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: مشتق فیلترشده ضربدر بهره.",
+      "params": "τ: ثابت زمانی فیلتر (ثانیه)؛ بزرگ‌تر یعنی نویز کمتر ولی پاسخ کندتر. τ = ۰ یعنی بدون فیلتر. بهره: Kd.",
+      "formula": "d = (ورودی − ورودی قبلی) ÷ dt؛ df = df + (dt ÷ (τ + dt))·(d − df)؛ خروجی = بهره·df.",
+      "wiring": "موقعیت → مشتق → سرعت؛ یا در PID بخش مشتقی.",
+      "example": "ورودی ۰٫۱ در هر نمونه با dt = ۰٫۰۱ و τ = ۰: مشتق ۱۰ است.",
+      "errors": "نمونهٔ اول صفر است چون ورودی قبلی وجود ندارد؛ در یک ورودی پله‌ای، خروجی با τ بزرگ کندتر به مقدار مشتق می‌رسد."
+    },
+    "en": {
+      "purpose": "Gives the rate of change of a signal; for example position to speed, or temperature to heating rate. It is also the D term of a PID.",
+      "inputs": "Input: a number.",
+      "outputs": "out: filtered derivative times the gain.",
+      "params": "τ: filter time constant (seconds); larger means less noise but slower response. τ = 0 means no filter. Gain: Kd.",
+      "formula": "d = (input − previous input) ÷ dt; df = df + (dt ÷ (τ + dt))·(d − df); output = gain·df.",
+      "wiring": "Position → derivative → speed; or the D term in a PID.",
+      "example": "Input rising 0.1 per sample with dt = 0.01 and τ = 0: derivative is 10.",
+      "errors": "The first sample is zero because there is no previous input; with a large τ a step input reaches the derivative more slowly."
+    }
+  }
+}

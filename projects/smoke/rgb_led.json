@@ -1,0 +1,16 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "rgb_led",
+      "params": {
+        "r_pin": 2,
+        "g_pin": 4,
+        "b_pin": 7
+      }
+    }
+  ],
+  "wires": []
+}

@@ -1,0 +1,92 @@
+{
+  "id": "debounce",
+  "name_fa": "حذف لرزش کلید",
+  "name_en": "Debounce",
+  "category": "logic",
+  "desc_fa": "خروجی را فقط وقتی عوض می‌کند که ورودی دست‌کم به مدت مشخص پایدار مانده باشد؛ لرزش مکانیکی کلید را حذف می‌کند.",
+  "desc_en": "Changes the output only after the input has stayed stable for a set time; removes mechanical switch bounce.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی (کلید)",
+      "label_en": "Input (switch)",
+      "type": "bool",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی پایدار",
+      "label_en": "Stable output",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "time_ms",
+      "kind": "int",
+      "label_fa": "مدت پایداری (میلی‌ثانیه)",
+      "label_en": "Stable time (ms)",
+      "default": 50,
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "in_default",
+      "kind": "bool",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_st = false;",
+        "bool {{prefix}}_cand = false;",
+        "unsigned long {{prefix}}_t = 0;"
+      ],
+      "loop": "{ bool c_ = ({{in_in}}); if (c_ != {{prefix}}_cand) { {{prefix}}_cand = c_; {{prefix}}_t = millis(); } if ({{prefix}}_cand != {{prefix}}_st && (unsigned long)(millis() - {{prefix}}_t) >= (unsigned long){{time_ms}}) { {{prefix}}_st = {{prefix}}_cand; } {{out}} = {{prefix}}_st; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_st = False",
+        "{{prefix}}_cand = False",
+        "{{prefix}}_t = 0"
+      ],
+      "loop": "c_ = bool({{in_in}})\nif c_ != {{prefix}}_cand:\n    {{prefix}}_cand = c_\n    {{prefix}}_t = _ms()\nif {{prefix}}_cand != {{prefix}}_st and (_ms() - {{prefix}}_t) >= {{time_ms}}:\n    {{prefix}}_st = {{prefix}}_cand\n{{out}} = {{prefix}}_st"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "debounce"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "کلید مکانیکی هنگام فشرده شدن چند بار روشن و خاموش می‌شود؛ این بلاک فقط تغییر پایدار را می‌پذیرد.",
+      "inputs": "ورودی: خروجی بولی کلید (مثلاً دیجیتال ورودی).",
+      "outputs": "out: وضعیت پایدار کلید.",
+      "params": "مدت پایداری: چند میلی‌ثانیه ورودی باید ثابت بماند تا خروجی عوض شود.",
+      "formula": "اگر ورودی با وضعیت کاندید فرق کند، تایمر ریست می‌شود؛ وقتی تایمر ≥ مدت پایداری شد، وضعیت پایدار به‌روز می‌شود.",
+      "wiring": "کلید → حذف لرزش (۵۰ میلی‌ثانیه) → LED یا شمارنده.",
+      "example": "اگر ورودی فقط ۱۰ میلی‌ثانیه بالا برود و پایین بیاید، خروجی تغییر نمی‌کند.",
+      "errors": "مدت صفر یعنی بدون تأخیر؛ مدت بزرگ‌تر از کلیک کوتاه سریع‌تر ولی پاسخ کندتر دارد."
+    },
+    "en": {
+      "purpose": "A mechanical switch can turn on and off several times when pressed; this block accepts only a stable change.",
+      "inputs": "Input: the switch's boolean value (for example a digital input).",
+      "outputs": "out: the stable switch state.",
+      "params": "Stable time: how many milliseconds the input must stay the same before the output changes.",
+      "formula": "If the input differs from the candidate state, the timer resets; once the timer reaches the stable time, the stable state is updated.",
+      "wiring": "Switch → debounce (50 ms) → LED or counter.",
+      "example": "If the input goes high for only 10 ms and then low, the output does not change.",
+      "errors": "Zero means no delay; a longer time rejects more bounce but responds more slowly."
+    }
+  }
+}

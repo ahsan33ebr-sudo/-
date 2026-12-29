@@ -1,0 +1,116 @@
+{
+  "id": "goertzel",
+  "name_fa": "آشکارساز فرکانس (Goertzel)",
+  "name_en": "Frequency detector (Goertzel)",
+  "category": "signal",
+  "desc_fa": "دامنهٔ یک فرکانس مشخص را در ورودی پیدا می‌کند، بدون اینکه کل طیف FFT حساب شود. مناسب برای تشخیص یک تن یا فرکانس ارتعاش روی Uno.",
+  "desc_en": "Finds the amplitude of one chosen frequency in the input, without computing a full FFT. Suited to detecting one tone or vibration frequency on an Uno.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "دامنه",
+      "label_en": "Amplitude",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "freq",
+      "kind": "number",
+      "label_fa": "فرکانس هدف (هرتز)",
+      "label_en": "Target frequency (Hz)",
+      "default": 50,
+      "min": 0.1
+    },
+    {
+      "name": "n",
+      "kind": "int",
+      "label_fa": "طول پنجره (نمونه، ۸ تا ۲۰۰)",
+      "label_en": "Window length (samples, 8 to 200)",
+      "default": 40,
+      "min": 8,
+      "max": 200
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "دورهٔ نمونه‌برداری (ثانیه)",
+      "label_en": "Sample period (s)",
+      "default": 0.002,
+      "min": 0.001,
+      "max": 1
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "int {{prefix}}_cnt = 0;",
+        "float {{prefix}}_s1 = 0.0;",
+        "float {{prefix}}_s2 = 0.0;",
+        "float {{prefix}}_amp = 0.0;"
+      ],
+      "loop": "{ float x_ = {{in_in}}; float c_ = 2.0 * cos(6.28318530718 * {{freq}} * {{sample_ms}} / 1000.0); float s0_ = x_ + c_ * {{prefix}}_s1 - {{prefix}}_s2; {{prefix}}_s2 = {{prefix}}_s1; {{prefix}}_s1 = s0_; {{prefix}}_cnt++; if ({{prefix}}_cnt >= {{n}}) { float pw_ = {{prefix}}_s1 * {{prefix}}_s1 + {{prefix}}_s2 * {{prefix}}_s2 - c_ * {{prefix}}_s1 * {{prefix}}_s2; if (pw_ < 0) pw_ = 0; {{prefix}}_amp = 2.0 * sqrt(pw_) / {{n}}; {{prefix}}_cnt = 0; {{prefix}}_s1 = 0.0; {{prefix}}_s2 = 0.0; } {{out}} = {{prefix}}_amp; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_cnt = 0",
+        "{{prefix}}_s1 = 0.0",
+        "{{prefix}}_s2 = 0.0",
+        "{{prefix}}_amp = 0.0"
+      ],
+      "loop": "x_ = {{in_in}}\nc_ = 2.0 * math.cos(2.0 * math.pi * {{freq}} * {{sample_ms}} / 1000.0)\ns0_ = x_ + c_ * {{prefix}}_s1 - {{prefix}}_s2\n{{prefix}}_s2 = {{prefix}}_s1\n{{prefix}}_s1 = s0_\n{{prefix}}_cnt += 1\nif {{prefix}}_cnt >= {{n}}:\n    pw_ = {{prefix}}_s1 * {{prefix}}_s1 + {{prefix}}_s2 * {{prefix}}_s2 - c_ * {{prefix}}_s1 * {{prefix}}_s2\n    if pw_ < 0:\n        pw_ = 0.0\n    {{prefix}}_amp = 2.0 * math.sqrt(pw_) / {{n}}\n    {{prefix}}_cnt = 0\n    {{prefix}}_s1 = 0.0\n    {{prefix}}_s2 = 0.0\n{{out}} = {{prefix}}_amp"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "goertzel"
+    }
+  },
+  "safety": [
+    {
+      "fa": "این بلوک فقط اندازهٔ یک فرکانس را می‌دهد؛ برای کنترل ایمنی به آن تکیه نکنید.",
+      "en": "This block only reports the amplitude of one frequency; do not rely on it alone for safety."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "اندازهٔ یک فرکانس مشخص (مثلاً ۵۰ هرتز یک تن یا لرزش) را از ورودی سیگنال تشخیص می‌دهد.",
+      "inputs": "in: سیگنال نمونه‌برداری‌شده.",
+      "outputs": "out: دامنهٔ تخمینی همان فرکانس، در پایان هر پنجره به‌روز می‌شود.",
+      "params": "freq (هرتز، کمتر از نصف نرخ نمونه‌برداری)، n (طول پنجره، ۸ تا ۲۰۰)، sample_time (دورهٔ نمونه‌برداری).",
+      "formula": "الگوریتم Goertzel با c = 2cos(2πf/fs). در پایان پنجره: دامنه = 2·√(s1² + s2² − c·s1·s2) ÷ N.",
+      "wiring": "سیگنال آنالوگ را با بلوک ورودی آنالوگ بخوانید و به in وصل کنید. اگر سیگنال بیش از نصف نرخ نمونه‌برداری باشد، آلیاس رخ می‌دهد.",
+      "example": "sample_time = 0.001 (۱ کیلوهرتز)، freq = 50، n = 40. پنجرهٔ ۴۰ نمونه‌ای حدود ۴۰ میلی‌ثانیه است؛ هر ۴۰ میلی‌ثانیه یک دامنهٔ جدید می‌دهد.",
+      "errors": "فرکانس بالاتر از نصف نرخ نمونه‌برداری یا خارج از ۸ تا ۲۰۰ نمونه خطای اعتبارسنجی می‌دهد. فرکانسی که دقیقاً بین دو بین FFT است، دامنهٔ کمی کمتر نشان می‌دهد (نشت طیفی). تست با سیگنال واقعی انجام نشده است."
+    },
+    "en": {
+      "purpose": "Detects the amplitude of one chosen frequency (for example a 50 Hz tone or a vibration) in a signal.",
+      "inputs": "in: the sampled signal.",
+      "outputs": "out: estimated amplitude at that frequency, updated at the end of each window.",
+      "params": "freq (Hz, below half the sample rate), n (window length, 8 to 200), sample_time.",
+      "formula": "Goertzel recursion with c = 2cos(2πf/fs). At the end of the window: amplitude = 2·√(s1² + s2² − c·s1·s2) ÷ N.",
+      "wiring": "Read the analogue signal with an analogue input block and connect it to in. If the signal has content above half the sample rate, aliasing occurs.",
+      "example": "sample_time = 0.001 (1 kHz), freq = 50, n = 40. A 40-sample window is about 40 ms; a new amplitude is produced every 40 ms.",
+      "errors": "A frequency above half the sample rate, or a window outside 8 to 200 samples, is a validation error. A frequency between two DFT bins gives a slightly low amplitude (spectral leakage). Not tested with a real signal yet."
+    }
+  }
+}

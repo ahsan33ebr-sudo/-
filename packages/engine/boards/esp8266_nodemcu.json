@@ -1,0 +1,137 @@
+{
+  "id": "esp8266_nodemcu",
+  "name_fa": "NodeMCU v2 (ESP-12E)",
+  "name_en": "NodeMCU v2 (ESP-12E)",
+  "family": "espressif",
+  "mcu": "ESP8266EX (Xtensa L106, 80 MHz)",
+  "voltage": 3.3,
+  "flash_bytes": 1048576,
+  "ram_bytes": 81920,
+  "led_pin": 2,
+  "pins": [
+    {
+      "name": "GPIO0 (D3)",
+      "code": 0,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO1 (TX/D10)",
+      "code": 1,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "GPIO2 (D4)",
+      "code": 2,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO3 (RX/D9)",
+      "code": 3,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "GPIO4 (D2)",
+      "code": 4,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "i2c"
+      ]
+    },
+    {
+      "name": "GPIO5 (D1)",
+      "code": 5,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "i2c"
+      ]
+    },
+    {
+      "name": "GPIO12 (D6)",
+      "code": 12,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO13 (D7)",
+      "code": 13,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO14 (D5)",
+      "code": 14,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO15 (D8)",
+      "code": 15,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO16 (D0)",
+      "code": 16,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "A0",
+      "code": 0,
+      "kinds": [
+        "analogIn"
+      ]
+    }
+  ],
+  "upload": {
+    "method": "esptool",
+    "tool": "esptool (USB-serial, CH340/CP2102 on the board)",
+    "programmer": "esptool",
+    "baud": 115200,
+    "phone_uploadable": false,
+    "phone_note_fa": "آپلود مستقیم از گوشی انجام نمی‌شود. فایل .bin را با Arduino IDE یا esptool روی کامپیوتر آپلود کنید؛ برد با کابل USB به پورت سریال وصل می‌شود.",
+    "phone_note_en": "Direct phone upload is not possible. Upload the .bin with Arduino IDE or esptool on a computer, connected by USB serial."
+  },
+  "compiler": {
+    "fqbn": "esp8266:esp8266:nodemcuv2"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "id": "math",
+  "name_fa": "محاسبات ریاضی",
+  "name_en": "Math",
+  "category": "math",
+  "desc_fa": "عملیات جمع، تفریق، ضرب یا تقسیم روی دو ورودی. تقسیم بر صفر خروجی صفر می‌دهد و هشدار می‌شود.",
+  "desc_en": "Adds, subtracts, multiplies or divides two inputs. Division by zero yields 0 and raises a warning.",
+  "inputs": [
+    {
+      "name": "a",
+      "label_fa": "ورودی A",
+      "label_en": "A",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "b",
+      "label_fa": "ورودی B",
+      "label_en": "B",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Out",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "op",
+      "kind": "enum",
+      "label_fa": "عملیات",
+      "label_en": "Operation",
+      "default": "add",
+      "options": [
+        {
+          "value": "add",
+          "label_fa": "جمع (+)",
+          "label_en": "Add (+)",
+          "code": {
+            "cpp": "({a} + {b})",
+            "python": "({a} + {b})"
+          }
+        },
+        {
+          "value": "sub",
+          "label_fa": "تفریق (−)",
+          "label_en": "Subtract (−)",
+          "code": {
+            "cpp": "({a} - {b})",
+            "python": "({a} - {b})"
+          }
+        },
+        {
+          "value": "mul",
+          "label_fa": "ضرب (×)",
+          "label_en": "Multiply (×)",
+          "code": {
+            "cpp": "({a} * {b})",
+            "python": "({a} * {b})"
+          }
+        },
+        {
+          "value": "div",
+          "label_fa": "تقسیم (÷)",
+          "label_en": "Divide (÷)",
+          "code": {
+            "cpp": "(({b}) == 0.0 ? 0.0 : ({a}) / ({b}))",
+            "python": "(0.0 if ({b}) == 0 else ({a}) / ({b}))"
+          }
+        }
+      ]
+    },
+    {
+      "name": "b_default",
+      "kind": "number",
+      "label_fa": "مقدار B (وقتی وصل نیست)",
+      "label_en": "B value (when unconnected)",
+      "default": 1
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = {{op}};"
+    },
+    "python": {
+      "loop": "{{out}} = {{op}}"
+    }
+  },
+  "sim": {
+    "type": "math",
+    "params": {
+      "op": "op"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "محاسبه ساده روی دو عدد (جمع، تفریق، ضرب، تقسیم).",
+      "inputs": "a و b: عددهای ورودی.",
+      "outputs": "out: نتیجه عملیات.",
+      "params": "op: نوع عملیات.",
+      "formula": "out = a op b. اگر op=div و b=0 باشد، out=0.",
+      "wiring": "خروجی سنسور (مثلاً LM35) را به a و عدد ثابت را به b وصل کنید.",
+      "example": "LM35 × ۱.۸ + ۳۲ → دما بر حسب فارنهایت (ضرب سپس جمع).",
+      "errors": "تقسیم بر صفر → هشدار و خروجی ۰."
+    },
+    "en": {
+      "purpose": "Simple arithmetic on two numbers (add, subtract, multiply, divide).",
+      "inputs": "a and b: input numbers.",
+      "outputs": "out: operation result.",
+      "params": "op: operation type.",
+      "formula": "out = a op b. If op=div and b=0, out=0.",
+      "wiring": "Feed a sensor (e.g. LM35) into a and a constant into b.",
+      "example": "LM35 × 1.8 + 32 → Fahrenheit (multiply then add).",
+      "errors": "Division by zero → warning and output 0."
+    }
+  }
+}

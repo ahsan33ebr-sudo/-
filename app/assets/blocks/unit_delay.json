@@ -1,0 +1,79 @@
+{
+  "id": "unit_delay",
+  "name_fa": "تأخیر یک نمونه",
+  "name_en": "Unit delay",
+  "category": "math",
+  "desc_fa": "ورودی را یک نمونه به تأخیر می‌اندازد؛ خروجی همیشه مقدار نمونهٔ قبلی است.",
+  "desc_en": "Delays the input by one sample; the output is always the previous sample's input.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "ورودی قبلی",
+      "label_en": "Previous input",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_z = 0.0;"
+      ],
+      "loop": "{ {{out}} = {{prefix}}_z; {{prefix}}_z = {{in_in}}; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_z = 0.0"
+      ],
+      "loop": "{{out}} = {{prefix}}_z\n{{prefix}}_z = {{in_in}}"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "unit_delay"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "مقدار ورودی را یک نمونه عقب می‌اندازد؛ برای ساختن حلقه‌های بازخورد بدون حلقهٔ جبری یا مقایسهٔ مقدار جدید با قدیم.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: ورودی نمونهٔ قبلی (نمونهٔ اول صفر یا مقدار پیش‌فرض).",
+      "params": "فقط ورودی پیش‌فرض (وقتی وصل نیست).",
+      "formula": "out(k) = in(k−1).",
+      "wiring": "سنسور → تأخیر یک نمونه → مقایسه با مقدار فعلی (برای تشخیص تغییر).",
+      "example": "ورودی ۱، سپس ۲: خروجی ابتدا ۰ و بعد ۱ است.",
+      "errors": "تأخیر یک نمونه با نرخ اجرای حلقه تعیین می‌شود؛ روی برد یعنی یک گذر حلقه، نه دقیقاً یک ثانیه."
+    },
+    "en": {
+      "purpose": "Delays the input value by one sample; useful for feedback loops without an algebraic loop, or for comparing a new value with the old one.",
+      "inputs": "Input: a number.",
+      "outputs": "out: the input from the previous sample (zero at the start).",
+      "params": "Only the default input (used when unconnected).",
+      "formula": "out(k) = in(k−1).",
+      "wiring": "Sensor → unit delay → compare with the current value (to detect change).",
+      "example": "Input 1 then 2: the output is 0 first, then 1.",
+      "errors": "The delay is one loop pass on the board, not exactly one second."
+    }
+  }
+}

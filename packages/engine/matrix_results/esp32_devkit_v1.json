@@ -1,0 +1,538 @@
+[
+  {
+    "board": "esp32_devkit_v1",
+    "name": "analog_in",
+    "status": "compiled",
+    "retry": true
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "esc_servo",
+    "retry": true,
+    "status": "compiled",
+    "size": "Sketch uses 267899 bytes (20%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "lm35",
+    "status": "compiled",
+    "retry": true
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "servo",
+    "retry": true,
+    "status": "compiled",
+    "size": "Sketch uses 265279 bytes (20%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "abs",
+    "status": "compiled",
+    "size": "Sketch uses 254788 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "blink",
+    "status": "compiled",
+    "size": "Sketch uses 257680 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "buzzer",
+    "status": "compiled",
+    "size": "Sketch uses 267027 bytes (20%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "buzzer_melody",
+    "status": "compiled",
+    "size": "Sketch uses 267043 bytes (20%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "comparison",
+    "status": "compiled",
+    "size": "Sketch uses 254800 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "constant",
+    "status": "compiled",
+    "size": "Sketch uses 254752 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "dc_motor",
+    "status": "compiled",
+    "size": "Sketch uses 266447 bytes (20%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "deadband",
+    "status": "compiled",
+    "size": "Sketch uses 254796 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "debounce",
+    "status": "compiled",
+    "size": "Sketch uses 257656 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "derivative",
+    "status": "compiled",
+    "size": "Sketch uses 255024 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "dht_sensor",
+    "status": "compiled",
+    "size": "Sketch uses 259136 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "digital_in",
+    "status": "compiled",
+    "size": "Sketch uses 257564 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "digital_out",
+    "status": "compiled",
+    "size": "Sketch uses 257656 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "edge_detector",
+    "status": "compiled",
+    "size": "Sketch uses 257632 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "ekf_n",
+    "status": "compiled",
+    "size": "Sketch uses 255640 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "fft_peak",
+    "status": "compiled",
+    "size": "Sketch uses 259608 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "filter_preset",
+    "status": "compiled",
+    "size": "Sketch uses 255000 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "fir",
+    "status": "compiled",
+    "size": "Sketch uses 255012 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "fuzzy2",
+    "status": "compiled",
+    "size": "Sketch uses 255432 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "fuzzy2_gauss",
+    "status": "compiled",
+    "size": "Sketch uses 255996 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "gain",
+    "status": "compiled",
+    "size": "Sketch uses 254772 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "goertzel",
+    "status": "compiled",
+    "size": "Sketch uses 255236 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "hysteresis",
+    "status": "compiled",
+    "size": "Sketch uses 254868 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "if",
+    "status": "compiled",
+    "size": "Sketch uses 257584 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "iir",
+    "status": "compiled",
+    "size": "Sketch uses 255036 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "imu_mpu6050",
+    "status": "compiled",
+    "size": "Sketch uses 283736 bytes (21%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "integrator",
+    "status": "compiled",
+    "size": "Sketch uses 254996 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null,
+    "retry": true
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "interp",
+    "status": "compiled",
+    "size": "Sketch uses 254944 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "kalman1d",
+    "status": "compiled",
+    "size": "Sketch uses 255032 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "kalman_n",
+    "status": "compiled",
+    "size": "Sketch uses 255028 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "lcd_num",
+    "retry": true,
+    "status": "compiled",
+    "size": "Sketch uses 258660 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "ldr",
+    "status": "compiled",
+    "size": "Sketch uses 267584 bytes (20%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "linreg",
+    "status": "compiled",
+    "size": "Sketch uses 255056 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "lookup_table",
+    "status": "compiled",
+    "size": "Sketch uses 255056 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "low_pass",
+    "status": "compiled",
+    "size": "Sketch uses 254932 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "lqg_n",
+    "status": "compiled",
+    "size": "Sketch uses 254912 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "lqr2",
+    "status": "compiled",
+    "size": "Sketch uses 254936 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "madgwick",
+    "status": "compiled",
+    "size": "Sketch uses 259148 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "mahony",
+    "status": "compiled",
+    "size": "Sketch uses 258616 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "map",
+    "status": "compiled",
+    "size": "Sketch uses 254824 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "math",
+    "status": "compiled",
+    "size": "Sketch uses 254792 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "median",
+    "status": "compiled",
+    "size": "Sketch uses 254932 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "minmax",
+    "status": "compiled",
+    "size": "Sketch uses 254788 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "moving_average",
+    "status": "compiled",
+    "size": "Sketch uses 254908 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "mpc_1",
+    "status": "compiled",
+    "size": "Sketch uses 255444 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "neopixel",
+    "status": "compiled",
+    "size": "Sketch uses 275381 bytes (21%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "ntc",
+    "status": "compiled",
+    "size": "Sketch uses 263172 bytes (20%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "observer_n",
+    "status": "compiled",
+    "size": "Sketch uses 254884 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "oled_text",
+    "retry": true,
+    "status": "compiled",
+    "size": "Sketch uses 296612 bytes (22%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "peak_hold",
+    "status": "compiled",
+    "size": "Sketch uses 254884 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "pi",
+    "status": "compiled",
+    "size": "Sketch uses 254972 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "pid",
+    "status": "compiled",
+    "size": "Sketch uses 255164 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "press_type",
+    "status": "compiled",
+    "size": "Sketch uses 257756 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "pwm",
+    "status": "compiled",
+    "size": "Sketch uses 265987 bytes (20%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "random_num",
+    "status": "compiled",
+    "size": "Sketch uses 255243 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "rate_limit",
+    "status": "compiled",
+    "size": "Sketch uses 254900 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "relay",
+    "status": "compiled",
+    "size": "Sketch uses 257776 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "rgb_led",
+    "status": "compiled",
+    "size": "Sketch uses 265983 bytes (20%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "rms",
+    "status": "compiled",
+    "size": "Sketch uses 255556 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "seven_seg",
+    "status": "compiled",
+    "size": "Sketch uses 257708 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "solenoid_pwm",
+    "status": "compiled",
+    "size": "Sketch uses 266303 bytes (20%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "state_space2",
+    "status": "compiled",
+    "size": "Sketch uses 255052 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "state_space_n",
+    "status": "compiled",
+    "size": "Sketch uses 254976 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "stepper",
+    "status": "compiled",
+    "size": "Sketch uses 257844 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "tf_continuous",
+    "status": "compiled",
+    "size": "Sketch uses 254996 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "tft_text",
+    "retry": true,
+    "status": "compiled",
+    "size": "Sketch uses 298772 bytes (22%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "timer",
+    "status": "compiled",
+    "size": "Sketch uses 257652 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "ultrasonic",
+    "status": "compiled",
+    "size": "Sketch uses 258080 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "unit_delay",
+    "status": "compiled",
+    "size": "Sketch uses 254784 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "wave_gen",
+    "status": "compiled",
+    "size": "Sketch uses 260696 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "window_stats",
+    "status": "compiled",
+    "size": "Sketch uses 254900 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  },
+  {
+    "board": "esp32_devkit_v1",
+    "name": "zero_cross",
+    "status": "compiled",
+    "size": "Sketch uses 254868 bytes (19%) of program storage space. Maximum is 1310720 bytes.",
+    "error": null
+  }
+]

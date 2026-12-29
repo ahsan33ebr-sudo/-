@@ -1,0 +1,30 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "hysteresis",
+      "params": {}
+    },
+    {
+      "id": "src_value",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": [
+        "src_value",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "value"
+      ]
+    }
+  ]
+}

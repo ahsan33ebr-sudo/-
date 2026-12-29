@@ -1,0 +1,113 @@
+{
+  "id": "fir",
+  "name_fa": "فیلتر FIR (۴ ضریب)",
+  "name_en": "FIR filter (4 taps)",
+  "category": "control",
+  "desc_fa": "فیلتر با پاسخ ضربهٔ محدود: میانگین وزن‌دار چهار نمونهٔ آخر. ضرایب پیش‌فرض میانگین متحرک ۴ نمونه است.",
+  "desc_en": "Finite impulse response filter: weighted average of the last four samples. Default taps give a 4-sample moving average.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی فیلتر",
+      "label_en": "Filter output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "b0",
+      "kind": "number",
+      "label_fa": "ضریب نمونهٔ جاری (b0)",
+      "label_en": "Tap for current sample (b0)",
+      "default": 0.25
+    },
+    {
+      "name": "b1",
+      "kind": "number",
+      "label_fa": "ضریب نمونهٔ قبلی (b1)",
+      "label_en": "Tap for previous sample (b1)",
+      "default": 0.25
+    },
+    {
+      "name": "b2",
+      "kind": "number",
+      "label_fa": "ضریب ۲ نمونه قبل (b2)",
+      "label_en": "Tap for 2 samples ago (b2)",
+      "default": 0.25
+    },
+    {
+      "name": "b3",
+      "kind": "number",
+      "label_fa": "ضریب ۳ نمونه قبل (b3)",
+      "label_en": "Tap for 3 samples ago (b3)",
+      "default": 0.25
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_x0 = 0.0;",
+        "float {{prefix}}_x1 = 0.0;",
+        "float {{prefix}}_x2 = 0.0;",
+        "float {{prefix}}_x3 = 0.0;"
+      ],
+      "loop": "{ {{prefix}}_x3 = {{prefix}}_x2; {{prefix}}_x2 = {{prefix}}_x1; {{prefix}}_x1 = {{prefix}}_x0; {{prefix}}_x0 = {{in_in}}; {{out}} = {{b0}} * {{prefix}}_x0 + {{b1}} * {{prefix}}_x1 + {{b2}} * {{prefix}}_x2 + {{b3}} * {{prefix}}_x3; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_x0 = 0.0",
+        "{{prefix}}_x1 = 0.0",
+        "{{prefix}}_x2 = 0.0",
+        "{{prefix}}_x3 = 0.0"
+      ],
+      "loop": "{{prefix}}_x3 = {{prefix}}_x2\n{{prefix}}_x2 = {{prefix}}_x1\n{{prefix}}_x1 = {{prefix}}_x0\n{{prefix}}_x0 = {{in_in}}\n{{out}} = {{b0}} * {{prefix}}_x0 + {{b1}} * {{prefix}}_x1 + {{b2}} * {{prefix}}_x2 + {{b3}} * {{prefix}}_x3"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "fir"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "فیلتر FIR با چهار ضریب؛ پاسخ آن همیشه پایدار است و می‌تواند فاز خطی داشته باشد.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: میانگین وزن‌دار چهار نمونهٔ اخیر.",
+      "params": "b0 تا b3: ضریب هر نمونه (جدیدترین نمونه با b0).",
+      "formula": "y = b0·x + b1·x₋₁ + b2·x₋₂ + b3·x₋₃ (هر نمونه).",
+      "wiring": "سنسور → FIR → نمایش؛ برای هموارسازی ساده، ضرایب را برابر ۰٫۲۵ بگذارید (پیش‌فرض).",
+      "example": "ورودی ثابت ۴ با ضرایب پیش‌فرض: خروجی ۱، ۲، ۳ و سپس ۴ می‌شود.",
+      "errors": "تا پر شدن چهار نمونه، نمونه‌های صفر اولیه در میانگین هستند؛ خروجی اولیه کم‌تر از واقعی است."
+    },
+    "en": {
+      "purpose": "An FIR filter with four taps; it is always stable and can have linear phase.",
+      "inputs": "Input: a number.",
+      "outputs": "out: weighted average of the last four samples.",
+      "params": "b0 to b3: the weight of each sample (the newest sample uses b0).",
+      "formula": "y = b0·x + b1·x₋₁ + b2·x₋₂ + b3·x₋₃ (each sample).",
+      "wiring": "Sensor → FIR → display; for simple smoothing set all taps to 0.25 (the default).",
+      "example": "Constant input 4 with default taps: output is 1, 2, 3 and then 4.",
+      "errors": "Until four samples have arrived, the initial zero samples take part in the average; early outputs are lower than the true value."
+    }
+  }
+}

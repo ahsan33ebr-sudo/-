@@ -1,0 +1,98 @@
+{
+  "id": "blink",
+  "name_fa": "چشمک‌زن / کلاک",
+  "name_en": "Blink / Clock",
+  "category": "time",
+  "desc_fa": "یک پایه را با فرکانس و درصد روشنیِ قابل‌تنظیم روشن و خاموش می‌کند. اجرای غیرمسدودساز (بدون delay).",
+  "desc_en": "Toggles a pin at a configurable frequency and brightness. Non-blocking (no delay).",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "state",
+      "label_fa": "وضعیت",
+      "label_en": "State",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه",
+      "label_en": "Pin",
+      "default": 13
+    },
+    {
+      "name": "frequency",
+      "kind": "number",
+      "label_fa": "فرکانس (هرتز)",
+      "label_en": "Frequency (Hz)",
+      "default": 1,
+      "min": 0.01,
+      "max": 1000,
+      "unit": "Hz"
+    },
+    {
+      "name": "duty",
+      "kind": "number",
+      "label_fa": "درصد روشنی",
+      "label_en": "On %",
+      "default": 50,
+      "min": 1,
+      "max": 99,
+      "unit": "%"
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "is_source": true,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{pin}}, OUTPUT);",
+      "loop": "if ((millis() - {{prefix}}_t) >= ({{out_state}} ? (unsigned long)(1000.0 / {{frequency}} * {{duty}} / 100.0) : (unsigned long)(1000.0 / {{frequency}} * (100.0 - {{duty}}) / 100.0))) { {{prefix}}_t = millis(); {{out_state}} = !{{out_state}};\n#if defined(PIN_RGB_LED)\n if ({{pin}} == PIN_RGB_LED) { rgbLedWrite({{pin}}, {{out_state}} ? 255 : 0, 0, 0); } else { digitalWrite({{pin}}, {{out_state}} ? HIGH : LOW); }\n#else\n digitalWrite({{pin}}, {{out_state}} ? HIGH : LOW);\n#endif\n }",
+      "meta": {
+        "timing": "self"
+      }
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "setup": "GPIO.setup({{pin}}, GPIO.OUT)",
+      "loop": "if (_ms() - {{prefix}}_t) >= (1000.0 / {{frequency}} * {{duty}} / 100.0 if {{out_state}} else 1000.0 / {{frequency}} * (100.0 - {{duty}}) / 100.0):\n    {{prefix}}_t = _ms()\n    {{out_state}} = not {{out_state}}\n    GPIO.output({{pin}}, GPIO.HIGH if {{out_state}} else GPIO.LOW)",
+      "meta": {
+        "timing": "self"
+      }
+    }
+  },
+  "sim": {
+    "type": "clock",
+    "params": {
+      "frequency": "frequency",
+      "duty": "duty"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "یک خروجی دیجیتال را با فرکانس مشخص روشن/خاموش می‌کند؛ برای تست برد، چشمک زدن LED یا تولید کلاک.",
+      "inputs": "ندارد.",
+      "outputs": "state: وضعیت فعلی پایه (true/false) برای استفاده در بلوک‌های دیگر.",
+      "params": "pin: پایه دیجیتال (پیش‌فرض ۱۳). frequency: تعداد چرخه در ثانیه. duty: درصد زمان روشن بودن (۰ تا ۱۰۰).",
+      "formula": "دوره = ۱۰۰۰/freq میلی‌ثانیه؛ on_ms = دوره×duty/۱۰۰، off_ms = دوره×(۱۰۰−duty)/۱۰۰.",
+      "wiring": "پایه را به LED (از طریق مقاومت ۲۲۰ اهم) یا رله وصل کنید.",
+      "example": "blink(pin=13, freq=1Hz) → LED روی پایه ۱۳ هر ثانیه یک بار چشمک می‌زند.",
+      "errors": "اگر پایه تکراری باشد یا برد آن پایه را نداشته باشد، هشدار می‌دهد."
+    },
+    "en": {
+      "purpose": "Toggles a digital output at a set frequency; for board tests, LED blink, or clock generation.",
+      "inputs": "None.",
+      "outputs": "state: current pin level (true/false) for use by other blocks.",
+      "params": "pin: digital pin (default 13). frequency: cycles per second. duty: % of time on (0-100).",
+      "formula": "period = 1000/freq ms; on_ms = period*duty/100, off_ms = period*(100-duty)/100.",
+      "wiring": "Connect the pin to an LED (via 220Ω) or a relay.",
+      "example": "blink(pin=13, freq=1Hz) → on-board LED blinks once per second.",
+      "errors": "Warns on duplicate pin or unsupported pin for the board."
+    }
+  }
+}

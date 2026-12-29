@@ -1,0 +1,138 @@
+{
+  "id": "neopixel",
+  "name_fa": "NeoPixel (LED هوشمند WS2812، با کتابخانهٔ Adafruit)",
+  "name_en": "NeoPixel (WS2812 smart LED, Adafruit library)",
+  "category": "actuators",
+  "desc_fa": "یک پیکسل از یک رشتهٔ NeoPixel را با رنگ r، g، b (۰ تا ۲۵۵) تنظیم می‌کند. با کتابخانهٔ Adafruit NeoPixel.",
+  "desc_en": "Sets one pixel of a NeoPixel strip to colour r, g, b (0 to 255). Uses the Adafruit NeoPixel library.",
+  "inputs": [
+    {
+      "name": "r",
+      "label_fa": "قرمز (۰ تا ۲۵۵)",
+      "label_en": "Red (0 to 255)",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "g",
+      "label_fa": "سبز (۰ تا ۲۵۵)",
+      "label_en": "Green (0 to 255)",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "b",
+      "label_fa": "آبی (۰ تا ۲۵۵)",
+      "label_en": "Blue (0 to 255)",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ داده",
+      "label_en": "Data pin",
+      "default": 6
+    },
+    {
+      "name": "count",
+      "kind": "int",
+      "label_fa": "تعداد پیکسل (۱ تا ۶۰)",
+      "label_en": "Number of pixels (1 to 60)",
+      "default": 8,
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "index",
+      "kind": "int",
+      "label_fa": "شمارهٔ پیکسل (از ۰)",
+      "label_en": "Pixel index (from 0)",
+      "default": 0,
+      "min": 0
+    },
+    {
+      "name": "r_default",
+      "kind": "number",
+      "label_fa": "قرمز (وقتی وصل نیست)",
+      "label_en": "Red (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "g_default",
+      "kind": "number",
+      "label_fa": "سبز (وقتی وصل نیست)",
+      "label_en": "Green (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "b_default",
+      "kind": "number",
+      "label_fa": "آبی (وقتی وصل نیست)",
+      "label_en": "Blue (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.0,
+  "code": {
+    "cpp": {
+      "includes": [
+        "#include <Adafruit_NeoPixel.h>"
+      ],
+      "state": [
+        "Adafruit_NeoPixel {{prefix}}_px({{count}}, {{pin}}, NEO_GRB + NEO_KHZ800);"
+      ],
+      "setup": "{{prefix}}_px.begin(); {{prefix}}_px.show();",
+      "loop": "{ float cr_ = {{in_r}}; float cg_ = {{in_g}}; float cb_ = {{in_b}}; if (cr_ < 0.0) { cr_ = 0.0; } if (cr_ > 255.0) { cr_ = 255.0; } if (cg_ < 0.0) { cg_ = 0.0; } if (cg_ > 255.0) { cg_ = 255.0; } if (cb_ < 0.0) { cb_ = 0.0; } if (cb_ > 255.0) { cb_ = 255.0; } {{prefix}}_px.setPixelColor({{index}}, (int)(cr_ + 0.5), (int)(cg_ + 0.5), (int)(cb_ + 0.5)); {{prefix}}_px.show(); }"
+    },
+    "python": {
+      "includes": [
+        "from rpi_ws281x import PixelStrip, Color"
+      ],
+      "state": [
+        "{{prefix}}_px = None"
+      ],
+      "setup": "{{prefix}}_px = PixelStrip({{count}}, {{pin}}, 800000, 10, False, 128)\n{{prefix}}_px.begin()",
+      "loop": "cr_ = min(255.0, max(0.0, float({{in_r}})))\ncg_ = min(255.0, max(0.0, float({{in_g}})))\ncb_ = min(255.0, max(0.0, float({{in_b}})))\n{{prefix}}_px.setPixelColor({{index}}, Color(int(cr_ + 0.5), int(cg_ + 0.5), int(cb_ + 0.5)))\n{{prefix}}_px.show()"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "neopixel"
+    }
+  },
+  "safety": [
+    {
+      "fa": "LED‌های پرقدرت جریان زیادی می‌کشند؛ تغذیهٔ جدا و کافی بدهید و زمین را مشترک کنید. رنگ‌های روشن را در نور کم کم کنید.",
+      "en": "Bright LEDs draw a lot of current; use a separate adequate supply and share ground. Keep brightness low in dim light."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "یک پیکسل از رشتهٔ NeoPixel (WS2812) را با رنگ دلخواه تنظیم می‌کند.",
+      "inputs": "r، g، b: مؤلفه‌های رنگ از ۰ تا ۲۵۵.",
+      "outputs": "ندارد.",
+      "params": "pin: پایهٔ داده. count: تعداد پیکسل. index: شمارهٔ پیکسلی که تنظیم می‌شود (از ۰).",
+      "formula": "رنگ‌ها به عدد صحیح گرد می‌شوند و در بازهٔ ۰ تا ۲۵۵ بریده می‌شوند.",
+      "wiring": "داده به پایهٔ انتخابی (با مقاومت سری ۳۰۰ اهم)، +5 ولت به تغذیهٔ جدا، زمین مشترک با Uno.",
+      "example": "count = 8، index = 0، r = 255، g = 0، b = 0 یک پیکسل قرمز روشن می‌کند.",
+      "errors": "شمارهٔ پیکسل باید کمتر از تعداد پیکسل باشد. تست با LED واقعی انجام نشده است."
+    },
+    "en": {
+      "purpose": "Sets one pixel of a NeoPixel (WS2812) strip to any colour.",
+      "inputs": "r, g, b: colour components from 0 to 255.",
+      "outputs": "None.",
+      "params": "pin: data pin. count: number of pixels. index: the pixel to set (from 0).",
+      "formula": "Colours are rounded to whole numbers and clipped to 0 to 255.",
+      "wiring": "Data to the chosen pin (through a 300 Ω series resistor), +5 V from a separate supply, common ground with the Uno.",
+      "example": "count = 8, index = 0, r = 255, g = 0, b = 0 lights the first pixel red.",
+      "errors": "The pixel index must be less than the count. Not tested with real LEDs."
+    }
+  }
+}

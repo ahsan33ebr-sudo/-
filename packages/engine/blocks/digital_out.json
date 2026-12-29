@@ -1,0 +1,89 @@
+{
+  "id": "digital_out",
+  "name_fa": "خروجی دیجیتال",
+  "name_en": "Digital Out",
+  "category": "io",
+  "desc_fa": "مقدار منطقی (true/false) را روی یک پایه دیجیتال می‌نویسد. غیرمسدودساز.",
+  "desc_en": "Writes a logic value (true/false) to a digital pin. Non-blocking.",
+  "inputs": [
+    {
+      "name": "value",
+      "label_fa": "مقدار",
+      "label_en": "Value",
+      "type": "bool",
+      "required": false
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه",
+      "label_en": "Pin",
+      "default": 13
+    },
+    {
+      "name": "value",
+      "kind": "bool",
+      "label_fa": "مقدار (پیش‌فرض)",
+      "label_en": "Value (default)",
+      "default": false
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "زمان نمونه‌برداری (ث)",
+      "label_en": "Sample time (s)",
+      "default": 0.01,
+      "min": 0.001,
+      "max": 60,
+      "unit": "s"
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{pin}}, OUTPUT);",
+      "loop": "digitalWrite({{pin}}, ({{in_value}}) ? HIGH : LOW);"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "setup": "GPIO.setup({{pin}}, GPIO.OUT)",
+      "loop": "GPIO.output({{pin}}, GPIO.HIGH if ({{in_value}}) else GPIO.LOW)"
+    }
+  },
+  "sim": {
+    "type": "io",
+    "params": {
+      "dir": "out",
+      "value": "value"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "روشن/خاموش کردن یک پایه دیجیتال (LED، رله، ترانزیستور).",
+      "inputs": "value: سطح منطقی (true=HIGH). اگر وصل نشود از پارامتر value استفاده می‌شود.",
+      "outputs": "ندارد.",
+      "params": "pin: پایه خروجی. value: مقدار پیش‌فرض وقتی ورودی وصل نیست. sample_time: هر چند ثانیه به‌روزرسانی شود.",
+      "formula": "digitalWrite(pin, value?HIGH:LOW).",
+      "wiring": "پایه → مقاومت ۲۲۰Ω → آند LED → کاتد به GND.",
+      "example": "بلوک If را به value وصل کنید تا LED فقط وقتی دکمه زده شده روشن شود.",
+      "errors": "پایه تکراری یا اشغال‌شده → هشدار."
+    },
+    "en": {
+      "purpose": "Turn a digital pin on/off (LED, relay, transistor).",
+      "inputs": "value: logic level (true=HIGH). Falls back to the value param if unconnected.",
+      "outputs": "None.",
+      "params": "pin: output pin. value: default when input unconnected. sample_time: update period.",
+      "formula": "digitalWrite(pin, value?HIGH:LOW).",
+      "wiring": "pin → 220Ω → LED anode → cathode to GND.",
+      "example": "Wire an If block into value so the LED lights only when a button is pressed.",
+      "errors": "Duplicate/occupied pin → warning."
+    }
+  }
+}

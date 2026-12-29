@@ -1,0 +1,144 @@
+{
+  "id": "state_space2",
+  "name_fa": "فضای حالت گسسته (دو حالت)",
+  "name_en": "Discrete state space (2 states)",
+  "category": "control",
+  "desc_fa": "یک سیستم خطی با دو حالت را با ماتریس‌های A، B، C و D به‌صورت گسسته شبیه‌سازی می‌کند.",
+  "desc_en": "Simulates a linear system with two states in discrete time, using the matrices A, B, C and D.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی u",
+      "label_en": "Input u",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی y",
+      "label_en": "Output y",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "a11",
+      "kind": "number",
+      "label_fa": "A(1,1)",
+      "label_en": "A(1,1)",
+      "default": 0.5
+    },
+    {
+      "name": "a12",
+      "kind": "number",
+      "label_fa": "A(1,2)",
+      "label_en": "A(1,2)",
+      "default": 0
+    },
+    {
+      "name": "a21",
+      "kind": "number",
+      "label_fa": "A(2,1)",
+      "label_en": "A(2,1)",
+      "default": 0
+    },
+    {
+      "name": "a22",
+      "kind": "number",
+      "label_fa": "A(2,2)",
+      "label_en": "A(2,2)",
+      "default": 0.5
+    },
+    {
+      "name": "b1",
+      "kind": "number",
+      "label_fa": "B(1)",
+      "label_en": "B(1)",
+      "default": 1
+    },
+    {
+      "name": "b2",
+      "kind": "number",
+      "label_fa": "B(2)",
+      "label_en": "B(2)",
+      "default": 0
+    },
+    {
+      "name": "c1",
+      "kind": "number",
+      "label_fa": "C(1)",
+      "label_en": "C(1)",
+      "default": 1
+    },
+    {
+      "name": "c2",
+      "kind": "number",
+      "label_fa": "C(2)",
+      "label_en": "C(2)",
+      "default": 0
+    },
+    {
+      "name": "d",
+      "kind": "number",
+      "label_fa": "D",
+      "label_en": "D",
+      "default": 0
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_s1 = 0.0;",
+        "float {{prefix}}_s2 = 0.0;"
+      ],
+      "loop": "{ float u_ = {{in_in}}; float y_ = {{c1}} * {{prefix}}_s1 + {{c2}} * {{prefix}}_s2 + {{d}} * u_; float n1_ = {{a11}} * {{prefix}}_s1 + {{a12}} * {{prefix}}_s2 + {{b1}} * u_; float n2_ = {{a21}} * {{prefix}}_s1 + {{a22}} * {{prefix}}_s2 + {{b2}} * u_; {{prefix}}_s1 = n1_; {{prefix}}_s2 = n2_; {{out}} = y_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_s1 = 0.0",
+        "{{prefix}}_s2 = 0.0"
+      ],
+      "loop": "u_ = {{in_in}}\ny_ = {{c1}} * {{prefix}}_s1 + {{c2}} * {{prefix}}_s2 + {{d}} * u_\nn1_ = {{a11}} * {{prefix}}_s1 + {{a12}} * {{prefix}}_s2 + {{b1}} * u_\nn2_ = {{a21}} * {{prefix}}_s1 + {{a22}} * {{prefix}}_s2 + {{b2}} * u_\n{{prefix}}_s1 = n1_\n{{prefix}}_s2 = n2_\n{{out}} = y_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "state_space2"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "مدل فضای حالت گسستهٔ دو حالت: حالت‌ها در هر نمونه از روی خودشان و ورودی جلو می‌روند. برای مدل‌سازی سیستم‌های مرتبهٔ دو مثل جرم-فنر یا موتور با جرم و اینرسی.",
+      "inputs": "ورودی u: عدد.",
+      "outputs": "out: خروجی y.",
+      "params": "ماتریس A (چهار عدد)، ماتریس B (دو عدد)، ماتریس C (دو عدد) و D. پیش‌فرض: یک حالت با A = ۰٫۵، B = ۱، C = ۱ که یک فیلتر ساده است.",
+      "formula": "y = C·x + D·u و x(k+1) = A·x(k) + B·u(k)؛ خروجی از حالت فعلی و ورودی همین نمونه محاسبه می‌شود.",
+      "wiring": "ورودی → فضای حالت → نمایش یا کنترل.",
+      "example": "با پیش‌فرض‌ها و ورودی ثابت ۱: خروجی‌ها ۰، ۱، ۱٫۵، ۱٫۷۵ می‌شوند.",
+      "errors": "ماتریس A با مقدار ویژهٔ بزرگ‌تر از ۱ (در مقدار مطلق) ناپایدار است و خروجی بی‌کران می‌شود؛ بلاک هشدار نمی‌دهد."
+    },
+    "en": {
+      "purpose": "A discrete two-state model: the states move forward each sample from their own values and the input. Useful for second-order systems such as a mass on a spring or a motor with inertia.",
+      "inputs": "Input u: a number.",
+      "outputs": "out: output y.",
+      "params": "Matrix A (four numbers), matrix B (two), matrix C (two) and D. Default: one active state with A = 0.5, B = 1, C = 1, which is a simple filter.",
+      "formula": "y = C·x + D·u and x(k+1) = A·x(k) + B·u(k); the output uses the current state and this sample's input.",
+      "wiring": "Input → state space → display or control.",
+      "example": "With the defaults and a constant input of 1: outputs are 0, 1, 1.5, 1.75.",
+      "errors": "A matrix with an eigenvalue larger than 1 in magnitude is unstable and the output grows without limit; the block does not warn."
+    }
+  }
+}

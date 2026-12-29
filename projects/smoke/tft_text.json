@@ -1,0 +1,16 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "tft_text",
+      "params": {
+        "cs": 2,
+        "dc": 4,
+        "rst": 7
+      }
+    }
+  ],
+  "wires": []
+}

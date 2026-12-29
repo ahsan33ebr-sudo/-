@@ -1,0 +1,136 @@
+{
+  "id": "observer_n",
+  "name_fa": "تخمین‌گر حالت Luenberger (N حالت)",
+  "name_en": "State observer, Luenberger (N states)",
+  "category": "control",
+  "desc_fa": "از روی مدل سیستم (A، B، C، D) و اندازه‌گیری خروجی y، حالت‌های داخلی را تخمین می‌زند و خروجی تخمینی را می‌دهد؛ بهره اصلاح‌گر L خطا را کم می‌کند.",
+  "desc_en": "Estimates the internal states from a system model (A, B, C, D) and the measured output y, and outputs the estimated output; the correction gain L reduces the error.",
+  "inputs": [
+    {
+      "name": "u",
+      "label_fa": "ورودی سیستم u",
+      "label_en": "System input u",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "y",
+      "label_fa": "خروجی اندازه‌گیری‌شده y",
+      "label_en": "Measured output y",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی تخمینی ŷ",
+      "label_en": "Estimated output ŷ",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "a",
+      "kind": "list",
+      "label_fa": "ماتریس A (N×N، سطر به سطر)",
+      "label_en": "Matrix A (N×N, row by row)",
+      "default": "1, 0, 0, 1"
+    },
+    {
+      "name": "b",
+      "kind": "list",
+      "label_fa": "بردار B (N عدد؛ تعداد حالت‌ها)",
+      "label_en": "Vector B (N numbers; sets the state count)",
+      "default": "0, 0"
+    },
+    {
+      "name": "c",
+      "kind": "list",
+      "label_fa": "بردار C (N عدد)",
+      "label_en": "Vector C (N numbers)",
+      "default": "1, 1"
+    },
+    {
+      "name": "l",
+      "kind": "list",
+      "label_fa": "بهره اصلاح‌گر L (N عدد)",
+      "label_en": "Correction gain L (N numbers)",
+      "default": "0.5, 0.5"
+    },
+    {
+      "name": "d",
+      "kind": "number",
+      "label_fa": "D (مستقیم)",
+      "label_en": "D (direct feed-through)",
+      "default": 0
+    },
+    {
+      "name": "u_default",
+      "kind": "number",
+      "label_fa": "u (وقتی وصل نیست)",
+      "label_en": "u (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "y_default",
+      "kind": "number",
+      "label_fa": "y (وقتی وصل نیست)",
+      "label_en": "y (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_x[{{b_n}}] = {0};",
+        "const float {{prefix}}_A[] = {{a}};",
+        "const float {{prefix}}_B[] = {{b}};",
+        "const float {{prefix}}_C[] = {{c}};",
+        "const float {{prefix}}_L[] = {{l}};"
+      ],
+      "loop": "{ const int N_ = (int)(sizeof({{prefix}}_B) / sizeof({{prefix}}_B[0])); float u_ = {{in_u}}; float y_ = {{in_y}}; float yh_ = {{d}} * u_; for (int i_ = 0; i_ < N_; i_++) { yh_ += {{prefix}}_C[i_] * {{prefix}}_x[i_]; } float e_ = y_ - yh_; float nx_[8]; for (int i_ = 0; i_ < N_; i_++) { float s_ = {{prefix}}_B[i_] * u_ + {{prefix}}_L[i_] * e_; for (int j_ = 0; j_ < N_; j_++) { s_ += {{prefix}}_A[i_ * N_ + j_] * {{prefix}}_x[j_]; } nx_[i_] = s_; } for (int i_ = 0; i_ < N_; i_++) { {{prefix}}_x[i_] = nx_[i_]; } {{out}} = yh_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_x = [0.0] * {{b_n}}",
+        "{{prefix}}_A = {{a}}",
+        "{{prefix}}_B = {{b}}",
+        "{{prefix}}_C = {{c}}",
+        "{{prefix}}_L = {{l}}"
+      ],
+      "loop": "N_ = len({{prefix}}_B)\nu_ = {{in_u}}\ny_ = {{in_y}}\nyh_ = {{d}} * u_\nfor i_ in range(N_):\n    yh_ += {{prefix}}_C[i_] * {{prefix}}_x[i_]\ne_ = y_ - yh_\nnx_ = [0.0] * N_\nfor i_ in range(N_):\n    s_ = {{prefix}}_B[i_] * u_ + {{prefix}}_L[i_] * e_\n    for j_ in range(N_):\n        s_ += {{prefix}}_A[i_ * N_ + j_] * {{prefix}}_x[j_]\n    nx_[i_] = s_\nfor i_ in range(N_):\n    {{prefix}}_x[i_] = nx_[i_]\n{{out}} = yh_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "observer_n"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "حالت‌های داخلی یک سیستم را که مستقیم اندازه‌گیری نمی‌شوند، از روی مدل و خروجی اندازه‌گیری‌شده تخمین می‌زند. برای کنترل با بازخورد حالت (مثل LQR) که به حالت‌های تخمینی نیاز دارد.",
+      "inputs": "u: ورودی سیستم (اختیاری). y: خروجی اندازه‌گیری‌شده.",
+      "outputs": "out: خروجی تخمینی ŷ.",
+      "params": "a: ماتریس A (N×N سطر به سطر). b: بردار B (تعداد حالت‌ها N از طول b). c: بردار C. l: بهره L (N عدد). d: عدد D. اگر ورودی وصل نباشد، u_default و y_default استفاده می‌شود.",
+      "formula": "ŷ = C·x̂ + D·u (با x̂ قبل از اصلاح این نمونه)؛ سپس x̂ ← A·x̂ + B·u + L·(y − ŷ). اگر A، B، C و L مدل را درست داشته باشند، خطای x − x̂ با ماتریس (A − L·C) کاهش می‌یابد.",
+      "wiring": "ورودی سیستم → u، خروجی سنسور → y → observer_n → ŷ (یا حالت‌ها برای کنترل). مدل را از شناسایی سیستم یا MATLAB/Python بگیرید.",
+      "example": "A = 1، B = 0، C = 1، L = 0.5 با y ثابت ۱: ŷ در هر نمونه نیمی از فاصله تا ۱ را جلو می‌رود و به ۱ همگرا می‌شود.",
+      "errors": "اگر طول a برابر N²، طول c و l برابر N نباشد، یا N بین ۱ و ۸ نباشد، اعتبارسنجی خطا می‌دهد. L بزرگ و نامناسب می‌تواند تخمین را ناپایدار کند؛ L را با پایداری (A − L·C) بررسی کنید."
+    },
+    "en": {
+      "purpose": "Estimates internal states of a system that are not measured directly, from the model and the measured output. Used for state feedback (such as LQR) that needs estimated states.",
+      "inputs": "u: system input (optional). y: measured output.",
+      "outputs": "out: estimated output ŷ.",
+      "params": "a: matrix A (N×N row by row). b: vector B (the state count N is the length of b). c: vector C. l: gain L (N numbers). d: number D. When an input is not connected, u_default or y_default is used.",
+      "formula": "ŷ = C·x̂ + D·u (using x̂ before this sample's correction); then x̂ ← A·x̂ + B·u + L·(y − ŷ). If A, B, C and L match the plant, the error x − x̂ shrinks with the matrix (A − L·C).",
+      "wiring": "system input → u, sensor output → y → observer_n → ŷ (or the states for control). Get the model from system identification or MATLAB/Python.",
+      "example": "A = 1, B = 0, C = 1, L = 0.5 with constant y = 1: the first output is 0, then ŷ closes half the gap to 1 each sample and converges to 1.",
+      "errors": "Validation reports an error if a does not have N² numbers, c or l do not have N numbers, or N is not between 1 and 8. A poor L can make the estimate unstable; check that (A − L·C) is stable."
+    }
+  }
+}

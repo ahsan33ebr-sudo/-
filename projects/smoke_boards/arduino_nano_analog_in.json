@@ -1,0 +1,14 @@
+{
+  "board": "arduino_nano",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "analog_in",
+      "params": {
+        "pin": 7
+      }
+    }
+  ],
+  "wires": []
+}

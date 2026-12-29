@@ -1,0 +1,115 @@
+{
+  "id": "press_type",
+  "name_fa": "تشخیص نوع فشردن کلید",
+  "name_en": "Press type (click, long, double)",
+  "category": "logic",
+  "desc_fa": "از یک کلید، کلیک کوتاه، فشار بلند و دوبار کلیک را تشخیص می‌دهد. هر رویداد یک نمونه خروجی روشن می‌دهد.",
+  "desc_en": "Detects a short click, a long press and a double click from one switch. Each event gives a one-sample pulse.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "کلید (ورودی بولی)",
+      "label_en": "Switch (boolean input)",
+      "type": "bool",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "click",
+      "label_fa": "کلیک کوتاه",
+      "label_en": "Short click",
+      "type": "bool"
+    },
+    {
+      "name": "long_press",
+      "label_fa": "فشار بلند",
+      "label_en": "Long press",
+      "type": "bool"
+    },
+    {
+      "name": "double_click",
+      "label_fa": "دوبار کلیک",
+      "label_en": "Double click",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "long_ms",
+      "kind": "int",
+      "label_fa": "حداقل مدت فشار بلند (میلی‌ثانیه)",
+      "label_en": "Long press minimum (ms)",
+      "default": 1000,
+      "min": 100,
+      "max": 10000
+    },
+    {
+      "name": "gap_ms",
+      "kind": "int",
+      "label_fa": "حداکثر فاصلهٔ دوبار کلیک (میلی‌ثانیه)",
+      "label_en": "Max gap for double click (ms)",
+      "default": 300,
+      "min": 50,
+      "max": 2000
+    },
+    {
+      "name": "in_default",
+      "kind": "bool",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_prev = false;",
+        "unsigned long {{prefix}}_tp = 0;",
+        "unsigned long {{prefix}}_tr = 0;",
+        "bool {{prefix}}_pend = false;"
+      ],
+      "loop": "{ bool c_ = ({{in_in}}); unsigned long now_ = millis(); bool co_ = false; bool lo_ = false; bool do_ = false; if (c_ && !{{prefix}}_prev) { {{prefix}}_tp = now_; } if (!c_ && {{prefix}}_prev) { if ((now_ - {{prefix}}_tp) >= (unsigned long){{long_ms}}) { lo_ = true; {{prefix}}_pend = false; } else if ({{prefix}}_pend && (now_ - {{prefix}}_tr) <= (unsigned long){{gap_ms}}) { do_ = true; {{prefix}}_pend = false; } else { {{prefix}}_pend = true; {{prefix}}_tr = now_; } } if ({{prefix}}_pend && (now_ - {{prefix}}_tr) > (unsigned long){{gap_ms}}) { co_ = true; {{prefix}}_pend = false; } {{prefix}}_prev = c_; {{out_click}} = co_; {{out_long_press}} = lo_; {{out_double_click}} = do_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_prev = False",
+        "{{prefix}}_tp = 0",
+        "{{prefix}}_tr = 0",
+        "{{prefix}}_pend = False"
+      ],
+      "loop": "c_ = bool({{in_in}})\nnow_ = _ms()\nco_ = False\nlo_ = False\ndo_ = False\nif c_ and not {{prefix}}_prev:\n    {{prefix}}_tp = now_\nif not c_ and {{prefix}}_prev:\n    if (now_ - {{prefix}}_tp) >= {{long_ms}}:\n        lo_ = True\n        {{prefix}}_pend = False\n    elif {{prefix}}_pend and (now_ - {{prefix}}_tr) <= {{gap_ms}}:\n        do_ = True\n        {{prefix}}_pend = False\n    else:\n        {{prefix}}_pend = True\n        {{prefix}}_tr = now_\nif {{prefix}}_pend and (now_ - {{prefix}}_tr) > {{gap_ms}}:\n    co_ = True\n    {{prefix}}_pend = False\n{{prefix}}_prev = c_\n{{out_click}} = co_\n{{out_long_press}} = lo_\n{{out_double_click}} = do_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "press_type"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "از یک کلید تنها سه رویداد می‌سازد: کلیک کوتاه، فشار بلند (بیش از مدت مشخص) و دوبار کلیک (دو کلیک پشت‌سرهم). مثلاً برای منوی چندحالته.",
+      "inputs": "ورودی: خروجی بولی کلید؛ بهتر است از debounce عبور کند.",
+      "outputs": "click، long_press، double_click: هر کدام در یک نمونه روشن می‌شوند.",
+      "params": "حداقل مدت فشار بلند و حداکثر فاصله برای دوبار کلیک (میلی‌ثانیه).",
+      "formula": "اگر مدت فشار ≥ مدت بلند باشد، فشار بلند است. کلیک کوتاه اول منتظر می‌ماند؛ اگر کلیک دوم در مدت فاصله بیاید دوبار کلیک می‌شود، وگرنه کلیک کوتاه صادر می‌شود.",
+      "wiring": "کلید → debounce → تشخیص نوع فشردن → LED یا تغییر حالت.",
+      "example": "کلیک ۱۰۰ میلی‌ثانیه‌ای و بعد صبر ۴۰۰ میلی‌ثانیه: یک کلیک کوتاه. دو کلیک ۱۰۰ میلی‌ثانیه‌ای با فاصلهٔ ۱۰۰ میلی‌ثانیه: یک دوبار کلیک.",
+      "errors": "کلیک کوتاه با تأخیر به اندازهٔ فاصلهٔ دوبار کلیک صادر می‌شود؛ یعنی پاسخ کمی دیرتر از فشار است."
+    },
+    "en": {
+      "purpose": "Uses one switch to produce three events: a short click, a long press (longer than a set time) and a double click (two quick clicks). For example, for a multi-mode menu.",
+      "inputs": "Input: the switch's boolean output; it is best to pass it through debounce first.",
+      "outputs": "click, long_press and double_click: each goes on for one sample.",
+      "params": "Minimum long-press time and the maximum gap for a double click, in milliseconds.",
+      "formula": "If the press lasts at least the long time, it is a long press. A short click waits; if a second click arrives within the gap it becomes a double click, otherwise the short click is emitted.",
+      "wiring": "Switch → debounce → press type → LED or mode change.",
+      "example": "A 100 ms click followed by 400 ms of waiting: one short click. Two 100 ms clicks with a 100 ms gap: one double click.",
+      "errors": "A short click is emitted after the gap time, so its response is slightly later than the press."
+    }
+  }
+}

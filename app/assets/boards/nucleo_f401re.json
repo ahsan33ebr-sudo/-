@@ -1,0 +1,612 @@
+{
+  "id": "nucleo_f401re",
+  "name_fa": "برد STM32 Nucleo-64 F401RE (STM32F401RET6)",
+  "name_en": "STM32 Nucleo-64 F401RE (STM32F401RET6)",
+  "family": "arm",
+  "mcu": "STM32F401RET6 (Cortex-M4, 84 MHz)",
+  "voltage": 3.3,
+  "flash_bytes": 524288,
+  "ram_bytes": 98304,
+  "led_pin": 13,
+  "pins": [
+    {
+      "name": "D0",
+      "code": 0,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "D1",
+      "code": 1,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "D2",
+      "code": 2,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "D3",
+      "code": 3,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi",
+        "i2c"
+      ]
+    },
+    {
+      "name": "D4",
+      "code": 4,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "D5",
+      "code": 5,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi",
+        "i2c"
+      ]
+    },
+    {
+      "name": "D6",
+      "code": 6,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi",
+        "i2c"
+      ]
+    },
+    {
+      "name": "D7",
+      "code": 7,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "i2c"
+      ]
+    },
+    {
+      "name": "D8",
+      "code": 8,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "D9",
+      "code": 9,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "D10",
+      "code": 10,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart",
+        "i2c"
+      ]
+    },
+    {
+      "name": "D11",
+      "code": 11,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "D12",
+      "code": 12,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "D13",
+      "code": 13,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "D14",
+      "code": 14,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi",
+        "i2c"
+      ]
+    },
+    {
+      "name": "D15",
+      "code": 15,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "i2c"
+      ]
+    },
+    {
+      "name": "D16",
+      "code": 16,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "D17",
+      "code": 17,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "D19",
+      "code": 19,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D20",
+      "code": 20,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D21",
+      "code": 21,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "D22",
+      "code": 22,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart",
+        "i2c"
+      ]
+    },
+    {
+      "name": "D23",
+      "code": 23,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D24",
+      "code": 24,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D25",
+      "code": 25,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D26",
+      "code": 26,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D27",
+      "code": 27,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D28",
+      "code": 28,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "D29",
+      "code": 29,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "D30",
+      "code": 30,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "D31",
+      "code": 31,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D32",
+      "code": 32,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "i2c"
+      ]
+    },
+    {
+      "name": "D33",
+      "code": 33,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D34",
+      "code": 34,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "D35",
+      "code": 35,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D36",
+      "code": 36,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "uart"
+      ]
+    },
+    {
+      "name": "D37",
+      "code": 37,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "D38",
+      "code": 38,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "D39",
+      "code": 39,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D40",
+      "code": 40,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D41",
+      "code": 41,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D42",
+      "code": 42,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "D43",
+      "code": 43,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "D44",
+      "code": 44,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "D45",
+      "code": 45,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D46",
+      "code": 46,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D47",
+      "code": 47,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D48",
+      "code": 48,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "D49",
+      "code": 49,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D50",
+      "code": 50,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D51",
+      "code": 51,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "A0",
+      "code": 192,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A1",
+      "code": 193,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A2",
+      "code": 194,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A3",
+      "code": 195,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A4",
+      "code": 196,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A5",
+      "code": 197,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A6",
+      "code": 198,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A7",
+      "code": 199,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A8",
+      "code": 200,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A9",
+      "code": 201,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A10",
+      "code": 202,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A11",
+      "code": 203,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A12",
+      "code": 204,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A13",
+      "code": 205,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A14",
+      "code": 206,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A15",
+      "code": 207,
+      "kinds": [
+        "analogIn"
+      ]
+    }
+  ],
+  "upload": {
+    "method": "st-link",
+    "tool": "ST-LINK drag-and-drop (on-board ST-LINK) or STM32CubeProgrammer",
+    "programmer": "st-link",
+    "baud": 0,
+    "phone_uploadable": false,
+    "phone_note_fa": "آپلود مستقیم از گوشی انجام نمی‌شود. فایل .bin را از Arduino IDE یا با کامپیوتر بسازید و آن را روی درایوی که ST-LINK کامپیوتر نشان می‌دهد کپی کنید، یا با STM32CubeProgrammer آپلود کنید.",
+    "phone_note_en": "Direct phone upload is not possible. Build the .bin with the Arduino IDE and copy it to the drive shown by the on-board ST-LINK, or upload with STM32CubeProgrammer on a computer."
+  },
+  "compiler": {
+    "fqbn": "STMicroelectronics:stm32:Nucleo_64:pnum=NUCLEO_F401RE"
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "id": "madgwick",
+  "name_fa": "فیلتر Madgwick برای زاویهٔ roll و pitch (IMU)",
+  "name_en": "Madgwick filter for roll and pitch (IMU)",
+  "category": "signal",
+  "desc_fa": "از شتاب‌سنج و ژیروسکوپ سه‌محوره، roll و pitch را با گرادیان‌کاهشی Madgwick تخمین می‌زند. کتابخانه لازم ندارد.",
+  "desc_en": "Estimates roll and pitch from a 3-axis accelerometer and gyroscope with Madgwick's gradient-descent method. No library needed.",
+  "inputs": [
+    {
+      "name": "ax",
+      "label_fa": "شتاب X",
+      "label_en": "Accel X",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "ay",
+      "label_fa": "شتاب Y",
+      "label_en": "Accel Y",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "az",
+      "label_fa": "شتاب Z",
+      "label_en": "Accel Z",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "gx",
+      "label_fa": "ژیرو X (°/s)",
+      "label_en": "Gyro X (°/s)",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "gy",
+      "label_fa": "ژیرو Y (°/s)",
+      "label_en": "Gyro Y (°/s)",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "gz",
+      "label_fa": "ژیرو Z (°/s)",
+      "label_en": "Gyro Z (°/s)",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "roll",
+      "label_fa": "roll (°)",
+      "label_en": "roll (°)",
+      "type": "float"
+    },
+    {
+      "name": "pitch",
+      "label_fa": "pitch (°)",
+      "label_en": "pitch (°)",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "beta",
+      "kind": "number",
+      "label_fa": "β (وزن اصلاح شتاب‌سنج)",
+      "label_en": "β (accelerometer correction weight)",
+      "default": 0.1,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "دورهٔ نمونه‌برداری (ثانیه)",
+      "label_en": "Sample period (s)",
+      "default": 0.01,
+      "min": 0.002,
+      "max": 0.5
+    },
+    {
+      "name": "ax_default",
+      "kind": "number",
+      "label_fa": "ax (وقتی وصل نیست)",
+      "label_en": "ax (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "ay_default",
+      "kind": "number",
+      "label_fa": "ay (وقتی وصل نیست)",
+      "label_en": "ay (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "az_default",
+      "kind": "number",
+      "label_fa": "az (وقتی وصل نیست)",
+      "label_en": "az (when unconnected)",
+      "default": 1
+    },
+    {
+      "name": "gx_default",
+      "kind": "number",
+      "label_fa": "gx (وقتی وصل نیست)",
+      "label_en": "gx (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "gy_default",
+      "kind": "number",
+      "label_fa": "gy (وقتی وصل نیست)",
+      "label_en": "gy (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "gz_default",
+      "kind": "number",
+      "label_fa": "gz (وقتی وصل نیست)",
+      "label_en": "gz (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_q[4] = {1.0, 0.0, 0.0, 0.0};"
+      ],
+      "loop": "{ float ax_ = {{in_ax}}; float ay_ = {{in_ay}}; float az_ = {{in_az}}; float gx_ = {{in_gx}} * 0.017453292519943295; float gy_ = {{in_gy}} * 0.017453292519943295; float gz_ = {{in_gz}} * 0.017453292519943295; float dt_ = {{sample_ms}} / 1000.0; float q0_ = {{prefix}}_q[0]; float q1_ = {{prefix}}_q[1]; float q2_ = {{prefix}}_q[2]; float q3_ = {{prefix}}_q[3]; float d0_ = 0.5 * (-q1_ * gx_ - q2_ * gy_ - q3_ * gz_); float d1_ = 0.5 * (q0_ * gx_ + q2_ * gz_ - q3_ * gy_); float d2_ = 0.5 * (q0_ * gy_ - q1_ * gz_ + q3_ * gx_); float d3_ = 0.5 * (q0_ * gz_ + q1_ * gy_ - q2_ * gx_); float nrm_ = sqrt(ax_ * ax_ + ay_ * ay_ + az_ * az_); if (nrm_ > 1e-9) { ax_ /= nrm_; ay_ /= nrm_; az_ /= nrm_; float f1_ = 2.0 * (q1_ * q3_ - q0_ * q2_) - ax_; float f2_ = 2.0 * (q0_ * q1_ + q2_ * q3_) - ay_; float f3_ = 2.0 * (0.5 - q1_ * q1_ - q2_ * q2_) - az_; float s0_ = -2.0 * q2_ * f1_ + 2.0 * q1_ * f2_; float s1_ = 2.0 * q3_ * f1_ + 2.0 * q0_ * f2_ - 4.0 * q1_ * f3_; float s2_ = -2.0 * q0_ * f1_ + 2.0 * q3_ * f2_ - 4.0 * q2_ * f3_; float s3_ = 2.0 * q1_ * f1_ + 2.0 * q2_ * f2_; float sn_ = sqrt(s0_ * s0_ + s1_ * s1_ + s2_ * s2_ + s3_ * s3_); if (sn_ > 1e-12) { s0_ /= sn_; s1_ /= sn_; s2_ /= sn_; s3_ /= sn_; d0_ -= {{beta}} * s0_; d1_ -= {{beta}} * s1_; d2_ -= {{beta}} * s2_; d3_ -= {{beta}} * s3_; } } float n0_ = q0_ + d0_ * dt_; float n1_ = q1_ + d1_ * dt_; float n2_ = q2_ + d2_ * dt_; float n3_ = q3_ + d3_ * dt_; float nq_ = sqrt(n0_ * n0_ + n1_ * n1_ + n2_ * n2_ + n3_ * n3_); {{prefix}}_q[0] = n0_ / nq_; {{prefix}}_q[1] = n1_ / nq_; {{prefix}}_q[2] = n2_ / nq_; {{prefix}}_q[3] = n3_ / nq_; float r0_ = {{prefix}}_q[0]; float r1_ = {{prefix}}_q[1]; float r2_ = {{prefix}}_q[2]; float r3_ = {{prefix}}_q[3]; float sp_ = 2.0 * (r0_ * r2_ - r3_ * r1_); if (sp_ > 1.0) { sp_ = 1.0; } if (sp_ < -1.0) { sp_ = -1.0; } {{out_roll}} = atan2(2.0 * (r0_ * r1_ + r2_ * r3_), 1.0 - 2.0 * (r1_ * r1_ + r2_ * r2_)) * 57.29577951308232; {{out_pitch}} = asin(sp_) * 57.29577951308232; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_q = [1.0, 0.0, 0.0, 0.0]"
+      ],
+      "loop": "ax_ = {{in_ax}}\nay_ = {{in_ay}}\naz_ = {{in_az}}\ngx_ = {{in_gx}} * 0.017453292519943295\ngy_ = {{in_gy}} * 0.017453292519943295\ngz_ = {{in_gz}} * 0.017453292519943295\ndt_ = {{sample_ms}} / 1000.0\nq0_ = {{prefix}}_q[0]\nq1_ = {{prefix}}_q[1]\nq2_ = {{prefix}}_q[2]\nq3_ = {{prefix}}_q[3]\nd0_ = 0.5 * (-q1_ * gx_ - q2_ * gy_ - q3_ * gz_)\nd1_ = 0.5 * (q0_ * gx_ + q2_ * gz_ - q3_ * gy_)\nd2_ = 0.5 * (q0_ * gy_ - q1_ * gz_ + q3_ * gx_)\nd3_ = 0.5 * (q0_ * gz_ + q1_ * gy_ - q2_ * gx_)\nnrm_ = math.sqrt(ax_ * ax_ + ay_ * ay_ + az_ * az_)\nif nrm_ > 1e-9:\n    ax_ /= nrm_\n    ay_ /= nrm_\n    az_ /= nrm_\n    f1_ = 2.0 * (q1_ * q3_ - q0_ * q2_) - ax_\n    f2_ = 2.0 * (q0_ * q1_ + q2_ * q3_) - ay_\n    f3_ = 2.0 * (0.5 - q1_ * q1_ - q2_ * q2_) - az_\n    s0_ = -2.0 * q2_ * f1_ + 2.0 * q1_ * f2_\n    s1_ = 2.0 * q3_ * f1_ + 2.0 * q0_ * f2_ - 4.0 * q1_ * f3_\n    s2_ = -2.0 * q0_ * f1_ + 2.0 * q3_ * f2_ - 4.0 * q2_ * f3_\n    s3_ = 2.0 * q1_ * f1_ + 2.0 * q2_ * f2_\n    sn_ = math.sqrt(s0_ * s0_ + s1_ * s1_ + s2_ * s2_ + s3_ * s3_)\n    if sn_ > 1e-12:\n        s0_ /= sn_\n        s1_ /= sn_\n        s2_ /= sn_\n        s3_ /= sn_\n        d0_ -= {{beta}} * s0_\n        d1_ -= {{beta}} * s1_\n        d2_ -= {{beta}} * s2_\n        d3_ -= {{beta}} * s3_\nn0_ = q0_ + d0_ * dt_\nn1_ = q1_ + d1_ * dt_\nn2_ = q2_ + d2_ * dt_\nn3_ = q3_ + d3_ * dt_\nnq_ = math.sqrt(n0_ * n0_ + n1_ * n1_ + n2_ * n2_ + n3_ * n3_)\n{{prefix}}_q[0] = n0_ / nq_\n{{prefix}}_q[1] = n1_ / nq_\n{{prefix}}_q[2] = n2_ / nq_\n{{prefix}}_q[3] = n3_ / nq_\nr0_ = {{prefix}}_q[0]\nr1_ = {{prefix}}_q[1]\nr2_ = {{prefix}}_q[2]\nr3_ = {{prefix}}_q[3]\nsp_ = 2.0 * (r0_ * r2_ - r3_ * r1_)\nif sp_ > 1.0:\n    sp_ = 1.0\nif sp_ < -1.0:\n    sp_ = -1.0\n{{out_roll}} = math.atan2(2.0 * (r0_ * r1_ + r2_ * r3_), 1.0 - 2.0 * (r1_ * r1_ + r2_ * r2_)) * 57.29577951308232\n{{out_pitch}} = math.asin(sp_) * 57.29577951308232"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "madgwick"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "زاویهٔ roll و pitch را از شتاب‌سنج و ژیروسکوپ با روش Madgwick (گرادیان‌کاهشی) تخمین می‌زند؛ یک گزینهٔ جایگزین برای فیلتر Mahony با تنظیم یک پارامتر.",
+      "inputs": "ax، ay، az: شتاب (هر واحدی). gx، gy، gz: سرعت زاویه‌ای بر حسب درجه بر ثانیه.",
+      "outputs": "roll و pitch: زاویه‌ها بر حسب درجه.",
+      "params": "beta: وزن اصلاح شتاب‌سنج (پیش‌فرض ۰٫۱؛ بزرگ‌تر یعنی اصلاح سریع‌تر و نویزی‌تر). sample_time: دورهٔ انتگرال‌گیری.",
+      "formula": "f = گرادیان خطای شتاب‌سنج؛ ∇f = Jᵀ·f ؛ q̇ = ½·q⊗ω − β·∇f/|∇f| ؛ q ← q + q̇·dt و نرمال‌سازی؛ roll و pitch از quaternion.",
+      "wiring": "مثل Mahony: شش ورودی را از سنسور IMU بخوانید. نبود بلوک سنسور IMU یعنی ورودی‌ها باید از منبع دیگری بیایند.",
+      "example": "ژیروی ثابت ۹۰°/s روی X و شتاب‌سنج ساکن: roll پس از یک ثانیه نزدیک ۹۰ درجه می‌شود.",
+      "errors": "اگر شتاب صفر باشد، گام اصلاح انجام نمی‌شود و فقط ژیرو انتگرال می‌شود. بایاس ژیرو جبران نمی‌شود (برای آن Mahony با Ki را ببینید). yaw بدون مغناطیس‌سنج تخمین زده نمی‌شود."
+    },
+    "en": {
+      "purpose": "Estimates roll and pitch from the accelerometer and gyroscope with Madgwick's gradient-descent method; an alternative to the Mahony filter with one tuning parameter.",
+      "inputs": "ax, ay, az: acceleration (any unit). gx, gy, gz: angular rate in degrees per second.",
+      "outputs": "roll and pitch: angles in degrees.",
+      "params": "beta: accelerometer correction weight (default 0.1; larger corrects faster but is noisier). sample_time: the integration period.",
+      "formula": "f = accelerometer error; ∇f = Jᵀ·f; q̇ = ½·q⊗ω − β·∇f/|∇f|; q ← q + q̇·dt, normalised; roll and pitch from the quaternion.",
+      "wiring": "As for Mahony: read the six values from an IMU sensor. Without an IMU sensor block, the inputs must come from another source.",
+      "example": "A steady 90°/s gyro rate about X with a static accelerometer gives roll near 90 degrees after one second.",
+      "errors": "If the acceleration is zero the correction step is skipped and only the gyro is integrated. Gyro bias is not corrected (use the Mahony block with Ki for that). Yaw is not estimated without a magnetometer."
+    }
+  }
+}

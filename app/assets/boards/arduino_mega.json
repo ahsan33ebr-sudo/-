@@ -1,0 +1,550 @@
+{
+  "id": "arduino_mega",
+  "name_fa": "آردوینو مگا ۲۵۶۰ (ATmega2560)",
+  "name_en": "Arduino Mega 2560 (ATmega2560)",
+  "family": "avr",
+  "mcu": "ATmega2560",
+  "voltage": 5.0,
+  "flash_bytes": 253952,
+  "ram_bytes": 8192,
+  "led_pin": 13,
+  "pins": [
+    {
+      "name": "D0",
+      "code": 0,
+      "kinds": [
+        "digital",
+        "uart"
+      ]
+    },
+    {
+      "name": "D1",
+      "code": 1,
+      "kinds": [
+        "digital",
+        "uart"
+      ]
+    },
+    {
+      "name": "D2",
+      "code": 2,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D3",
+      "code": 3,
+      "kinds": [
+        "digital",
+        "pwm",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "D4",
+      "code": 4,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D5",
+      "code": 5,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D6",
+      "code": 6,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D7",
+      "code": 7,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D8",
+      "code": 8,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D9",
+      "code": 9,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D10",
+      "code": 10,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D11",
+      "code": 11,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D12",
+      "code": 12,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D13",
+      "code": 13,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D14",
+      "code": 14,
+      "kinds": [
+        "digital",
+        "uart"
+      ]
+    },
+    {
+      "name": "D15",
+      "code": 15,
+      "kinds": [
+        "digital",
+        "uart"
+      ]
+    },
+    {
+      "name": "D16",
+      "code": 16,
+      "kinds": [
+        "digital",
+        "uart"
+      ]
+    },
+    {
+      "name": "D17",
+      "code": 17,
+      "kinds": [
+        "digital",
+        "uart"
+      ]
+    },
+    {
+      "name": "D18",
+      "code": 18,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "uart"
+      ]
+    },
+    {
+      "name": "D19",
+      "code": 19,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "uart"
+      ]
+    },
+    {
+      "name": "D20",
+      "code": 20,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "i2c"
+      ]
+    },
+    {
+      "name": "D21",
+      "code": 21,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "i2c"
+      ]
+    },
+    {
+      "name": "D22",
+      "code": 22,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D23",
+      "code": 23,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D24",
+      "code": 24,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D25",
+      "code": 25,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D26",
+      "code": 26,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D27",
+      "code": 27,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D28",
+      "code": 28,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D29",
+      "code": 29,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D30",
+      "code": 30,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D31",
+      "code": 31,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D32",
+      "code": 32,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D33",
+      "code": 33,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D34",
+      "code": 34,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D35",
+      "code": 35,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D36",
+      "code": 36,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D37",
+      "code": 37,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D38",
+      "code": 38,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D39",
+      "code": 39,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D40",
+      "code": 40,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D41",
+      "code": 41,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D42",
+      "code": 42,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D43",
+      "code": 43,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D44",
+      "code": 44,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D45",
+      "code": 45,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D46",
+      "code": 46,
+      "kinds": [
+        "digital",
+        "pwm"
+      ]
+    },
+    {
+      "name": "D47",
+      "code": 47,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D48",
+      "code": 48,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D49",
+      "code": 49,
+      "kinds": [
+        "digital"
+      ]
+    },
+    {
+      "name": "D50",
+      "code": 50,
+      "kinds": [
+        "digital",
+        "spi"
+      ]
+    },
+    {
+      "name": "D51",
+      "code": 51,
+      "kinds": [
+        "digital",
+        "spi"
+      ]
+    },
+    {
+      "name": "D52",
+      "code": 52,
+      "kinds": [
+        "digital",
+        "spi"
+      ]
+    },
+    {
+      "name": "D53",
+      "code": 53,
+      "kinds": [
+        "digital",
+        "spi"
+      ]
+    },
+    {
+      "name": "A0",
+      "code": 0,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A1",
+      "code": 1,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A2",
+      "code": 2,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A3",
+      "code": 3,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A4",
+      "code": 4,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A5",
+      "code": 5,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A6",
+      "code": 6,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A7",
+      "code": 7,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A8",
+      "code": 8,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A9",
+      "code": 9,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A10",
+      "code": 10,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A11",
+      "code": 11,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A12",
+      "code": 12,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A13",
+      "code": 13,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A14",
+      "code": 14,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "A15",
+      "code": 15,
+      "kinds": [
+        "analogIn"
+      ]
+    }
+  ],
+  "upload": {
+    "method": "stk500v2",
+    "tool": "avrdude",
+    "programmer": "wiring",
+    "baud": 115200,
+    "phone_uploadable": false,
+    "phone_note_fa": "آپلود مستقیم از گوشی هنوز پیاده‌سازی نشده است. فایل .hex را دانلود کرده و با Arduino IDE یا avrdude روی کامپیوتر آپلود کنید.",
+    "phone_note_en": "Direct phone upload is not implemented yet. Download the .hex file and upload it with Arduino IDE or avrdude on a computer."
+  },
+  "compiler": {
+    "fqbn": "arduino:avr:mega:cpu=atmega2560"
+  }
+}

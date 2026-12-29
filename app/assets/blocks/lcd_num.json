@@ -1,0 +1,206 @@
+{
+  "id": "lcd_num",
+  "name_fa": "نمایشگر LCD ۱۶×۲ (عدد با برچسب، بدون کتابخانه)",
+  "name_en": "16x2 LCD number with label (no library)",
+  "category": "actuators",
+  "desc_fa": "یک عدد را با برچسب روی یک سطر LCD کاراکتری HD44780 (حالت ۴ بیتی) نشان می‌دهد. درایور را خودش با پایه‌های دیجیتال می‌نویسد؛ کتابخانه لازم ندارد.",
+  "desc_en": "Shows a number with a label on one row of an HD44780 character LCD (4-bit mode). The driver is written with plain digital pins; no library needed.",
+  "inputs": [
+    {
+      "name": "value",
+      "label_fa": "عدد",
+      "label_en": "Number",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "rs",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ RS",
+      "label_en": "RS pin",
+      "default": 12
+    },
+    {
+      "name": "en",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ E",
+      "label_en": "E pin",
+      "default": 11
+    },
+    {
+      "name": "d4",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ D4",
+      "label_en": "D4 pin",
+      "default": 5
+    },
+    {
+      "name": "d5",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ D5",
+      "label_en": "D5 pin",
+      "default": 4
+    },
+    {
+      "name": "d6",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ D6",
+      "label_en": "D6 pin",
+      "default": 3
+    },
+    {
+      "name": "d7",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ D7",
+      "label_en": "D7 pin",
+      "default": 2
+    },
+    {
+      "name": "row",
+      "kind": "int",
+      "label_fa": "سطر (۰ یا ۱)",
+      "label_en": "Row (0 or 1)",
+      "default": 0,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "col",
+      "kind": "int",
+      "label_fa": "ستون (۰ تا ۱۵)",
+      "label_en": "Column (0 to 15)",
+      "default": 0,
+      "min": 0,
+      "max": 15
+    },
+    {
+      "name": "label",
+      "kind": "string",
+      "label_fa": "برچسب (فقط ASCII)",
+      "label_en": "Label (ASCII only)",
+      "default": "V: "
+    },
+    {
+      "name": "decimals",
+      "kind": "int",
+      "label_fa": "تعداد اعشار (۰ تا ۳)",
+      "label_en": "Decimals (0 to 3)",
+      "default": 2,
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "value_default",
+      "kind": "number",
+      "label_fa": "عدد (وقتی وصل نیست)",
+      "label_en": "Number (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "دورهٔ به‌روزرسانی (ثانیه)",
+      "label_en": "Update period (s)",
+      "default": 0.5,
+      "min": 0.1,
+      "max": 5
+    }
+  ],
+  "boards": [
+    "arduino_uno",
+    "arduino_nano",
+    "arduino_mega",
+    "nucleo_f401re",
+    "esp32_devkit_v1",
+    "esp32s2_devkit",
+    "esp32s3_devkit",
+    "esp32c3_devkit",
+    "esp32c6_devkit",
+    "esp32h2_devkit",
+    "esp8266_nodemcu",
+    "esp8266_d1_mini",
+    "rpipico",
+    "rpipico2",
+    "rpi4",
+    "rpi5",
+    "rpi4_mcp3008",
+    "rpi5_mcp3008",
+    "nano_33_iot"
+  ],
+  "sample_time": 0.5,
+  "code": {
+    "cpp": {
+      "state": [
+        "void {{prefix}}_pulse() { digitalWrite({{en}}, HIGH); delayMicroseconds(50); digitalWrite({{en}}, LOW); delayMicroseconds(50); }",
+        "void {{prefix}}_nib(uint8_t v) { digitalWrite({{d4}}, v & 1); digitalWrite({{d5}}, (v >> 1) & 1); digitalWrite({{d6}}, (v >> 2) & 1); digitalWrite({{d7}}, (v >> 3) & 1); {{prefix}}_pulse(); }",
+        "void {{prefix}}_cmd(uint8_t c, bool data) { digitalWrite({{rs}}, data ? HIGH : LOW); {{prefix}}_nib(c >> 4); {{prefix}}_nib(c & 0x0F); delayMicroseconds(100); }",
+        "void {{prefix}}_init() { digitalWrite({{rs}}, LOW); digitalWrite({{en}}, LOW); delay(50); {{prefix}}_nib(0x03); delay(5); {{prefix}}_nib(0x03); delayMicroseconds(150); {{prefix}}_nib(0x03); delayMicroseconds(150); {{prefix}}_nib(0x02); {{prefix}}_cmd(0x28, false); {{prefix}}_cmd(0x0C, false); {{prefix}}_cmd(0x01, false); delay(2); {{prefix}}_cmd(0x06, false); }",
+        "void {{prefix}}_at(uint8_t row, uint8_t col, const char* s, uint8_t width) { {{prefix}}_cmd(0x80 | ((row ? 0x40 : 0x00) + col), false); uint8_t i = 0; for (; s[i] && i < width; i++) { {{prefix}}_cmd((uint8_t)s[i], true); } for (; i < width; i++) { {{prefix}}_cmd(' ', true); } }"
+      ],
+      "setup": "pinMode({{rs}}, OUTPUT); pinMode({{en}}, OUTPUT); pinMode({{d4}}, OUTPUT); pinMode({{d5}}, OUTPUT); pinMode({{d6}}, OUTPUT); pinMode({{d7}}, OUTPUT); {{prefix}}_init();",
+      "loop": "{ char buf_[12]; char line_[17]; mb_dtostrf({{in_value}}, 1, {{decimals}}, buf_); snprintf(line_, sizeof(line_), \"%s%s\", {{label}}, buf_); {{prefix}}_at({{row}}, {{col}}, line_, (16 - {{col}})); }",
+      "includes": [
+        "#include <stdio.h>",
+        "// Portable float-to-string helper (same output as dtostrf; some cores such as SAMD do not provide dtostrf).",
+        "static char* mb_dtostrf(double v, signed char w, unsigned char d, char* b) { (void)w; char* p = b; if (v < 0) { *p++ = '-'; v = -v; } unsigned long m = 1; for (unsigned char i = 0; i < d; i++) m *= 10; unsigned long s = (unsigned long)(v * (double)m + 0.5); if (d > 0) sprintf(p, \"%lu.%0*lu\", s / m, (int)d, s % m); else sprintf(p, \"%lu\", s); return b; }"
+      ]
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "state": [
+        "def {{prefix}}_pulse():\n    GPIO.output({{en}}, GPIO.HIGH)\n    time.sleep(0.00005)\n    GPIO.output({{en}}, GPIO.LOW)\n    time.sleep(0.00005)",
+        "def {{prefix}}_nib(v):\n    GPIO.output({{d4}}, GPIO.HIGH if v & 1 else GPIO.LOW)\n    GPIO.output({{d5}}, GPIO.HIGH if (v >> 1) & 1 else GPIO.LOW)\n    GPIO.output({{d6}}, GPIO.HIGH if (v >> 2) & 1 else GPIO.LOW)\n    GPIO.output({{d7}}, GPIO.HIGH if (v >> 3) & 1 else GPIO.LOW)\n    {{prefix}}_pulse()",
+        "def {{prefix}}_cmd(c, data):\n    GPIO.output({{rs}}, GPIO.HIGH if data else GPIO.LOW)\n    {{prefix}}_nib(c >> 4)\n    {{prefix}}_nib(c & 0x0F)\n    time.sleep(0.0001)",
+        "def {{prefix}}_init():\n    GPIO.output({{rs}}, GPIO.LOW)\n    GPIO.output({{en}}, GPIO.LOW)\n    time.sleep(0.05)\n    {{prefix}}_nib(0x03)\n    time.sleep(0.005)\n    {{prefix}}_nib(0x03)\n    time.sleep(0.00015)\n    {{prefix}}_nib(0x03)\n    time.sleep(0.00015)\n    {{prefix}}_nib(0x02)\n    {{prefix}}_cmd(0x28, False)\n    {{prefix}}_cmd(0x0C, False)\n    {{prefix}}_cmd(0x01, False)\n    time.sleep(0.002)\n    {{prefix}}_cmd(0x06, False)",
+        "def {{prefix}}_at(row, col, s, width):\n    {{prefix}}_cmd(0x80 | ((0x40 if row else 0x00) + col), False)\n    i = 0\n    while i < len(s) and i < width:\n        {{prefix}}_cmd(ord(s[i]), True)\n        i += 1\n    while i < width:\n        {{prefix}}_cmd(ord(' '), True)\n        i += 1"
+      ],
+      "setup": "GPIO.setup({{rs}}, GPIO.OUT)\nGPIO.setup({{en}}, GPIO.OUT)\nGPIO.setup({{d4}}, GPIO.OUT)\nGPIO.setup({{d5}}, GPIO.OUT)\nGPIO.setup({{d6}}, GPIO.OUT)\nGPIO.setup({{d7}}, GPIO.OUT)\n{{prefix}}_init()",
+      "loop": "buf_ = '%.*f' % ({{decimals}}, float({{in_value}}))\nline_ = ({{label}} + buf_)[:16]\n{{prefix}}_at({{row}}, {{col}}, line_, 16 - {{col}})"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "lcd_num"
+    }
+  },
+  "safety": [
+    {
+      "fa": "LCD ۵ ولت است؛ بسیاری از ماژول‌ها برای خط‌ها مقاومت سری می‌خواهند. کنتراست (V0) را با پتانسیومتر تنظیم کنید.",
+      "en": "The LCD runs at 5 V; many modules need series resistors on the data lines. Set contrast with a potentiometer on V0."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "یک عدد را با یک برچسب روی LCD کاراکتری ۱۶×۲ نشان می‌دهد؛ مثلاً «V: 3.30». برای نمایش وضعیت سنسور یا کنترلر.",
+      "inputs": "value: عدد.",
+      "outputs": "ندارد (نمایشگر است).",
+      "params": "پایه‌های RS، E، D4 تا D7 (حالت ۴ بیتی). row (۰ یا ۱)، col (۰ تا ۱۵)، label (برچسب ASCII)، decimals (تعداد اعشار) و دورهٔ به‌روزرسانی.",
+      "formula": "عدد با dtostrf به متن تبدیل می‌شود، با برچسب ترکیب می‌شود و از ستون تعیین‌شده نوشته می‌شود؛ باقی سطر با فاصله پر می‌شود.",
+      "wiring": "LCD: VSS→GND، VDD→5V، V0→وسط پتانسیومتر، RS/E/D4..D7→پایه‌های انتخابی، RW→GND، A/K→۵ولت و GND از طریق مقاومت (بسته به ماژول).",
+      "example": "label = \"V: \"، decimals = 2 و value = 3.3 روی سطر ۰: «V: 3.30».",
+      "errors": "عدد و برچسب بیشتر از فضای باقی‌مانده کوتاه می‌شوند. برچسب غیر ASCII (مثل فارسی) خطای اعتبارسنجی می‌دهد؛ نمایشگر HD44780 استاندارد فقط حروف لاتین دارد. تست واقعی با نمایشگر انجام نشده است."
+    },
+    "en": {
+      "purpose": "Shows a number with a label on a 16x2 character LCD, for example \"V: 3.30\", to show sensor or controller status.",
+      "inputs": "value: a number.",
+      "outputs": "None (display only).",
+      "params": "RS, E, D4 to D7 pins (4-bit mode). row (0 or 1), col (0 to 15), label (ASCII), decimals and the update period.",
+      "formula": "The number is converted with dtostrf, joined with the label, and written from the chosen column; the rest of the row is padded with spaces.",
+      "wiring": "LCD: VSS→GND, VDD→5V, V0→potentiometer wiper, RS/E/D4..D7→chosen pins, RW→GND, A/K→5V and GND through a resistor (module dependent).",
+      "example": "label = \"V: \", decimals = 2 and value = 3.3 on row 0: \"V: 3.30\".",
+      "errors": "Numbers and labels longer than the free space are cut. A non-ASCII label is a validation error; the standard HD44780 character set has Latin characters only. Not tested with a real display yet."
+    }
+  }
+}

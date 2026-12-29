@@ -1,0 +1,17 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "stepper",
+      "params": {
+        "in1": 2,
+        "in2": 4,
+        "in3": 7,
+        "in4": 8
+      }
+    }
+  ],
+  "wires": []
+}

@@ -1,0 +1,126 @@
+{
+  "id": "window_stats",
+  "name_fa": "آمار پنجره‌ای (میانگین، واریانس، انحراف معیار)",
+  "name_en": "Window statistics (mean, variance, std dev)",
+  "category": "math",
+  "desc_fa": "میانگین، واریانس یا انحراف معیار n نمونهٔ آخر را محاسبه می‌کند.",
+  "desc_en": "Computes the mean, variance or standard deviation of the last n samples.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "نتیجه",
+      "label_en": "Result",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "mode",
+      "kind": "enum",
+      "label_fa": "نوع آمار",
+      "label_en": "Statistic",
+      "default": "mean",
+      "options": [
+        {
+          "value": "mean",
+          "label_fa": "میانگین",
+          "label_en": "Mean",
+          "code": {
+            "cpp": "0",
+            "python": "0"
+          }
+        },
+        {
+          "value": "variance",
+          "label_fa": "واریانس (جامعه)",
+          "label_en": "Variance (population)",
+          "code": {
+            "cpp": "1",
+            "python": "1"
+          }
+        },
+        {
+          "value": "stddev",
+          "label_fa": "انحراف معیار",
+          "label_en": "Std deviation",
+          "code": {
+            "cpp": "2",
+            "python": "2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "window",
+      "kind": "int",
+      "label_fa": "تعداد نمونه (پنجره)",
+      "label_en": "Window (samples)",
+      "default": 8,
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_buf[{{window}}] = {0};",
+        "int {{prefix}}_idx = 0;"
+      ],
+      "loop": "{ {{prefix}}_buf[{{prefix}}_idx] = {{in_in}}; {{prefix}}_idx = ({{prefix}}_idx + 1) % {{window}}; float m_ = 0.0; for (int i_ = 0; i_ < {{window}}; i_++) { m_ += {{prefix}}_buf[i_]; } m_ /= {{window}}.0; float v_ = 0.0; for (int i_ = 0; i_ < {{window}}; i_++) { float d_ = {{prefix}}_buf[i_] - m_; v_ += d_ * d_; } v_ /= {{window}}.0; {{out}} = ({{mode}} == 0) ? m_ : (({{mode}} == 1) ? v_ : sqrt(v_)); }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_buf = [0.0] * {{window}}",
+        "{{prefix}}_idx = 0"
+      ],
+      "loop": "{{prefix}}_buf[{{prefix}}_idx] = {{in_in}}\n{{prefix}}_idx = ({{prefix}}_idx + 1) % {{window}}\nm_ = sum({{prefix}}_buf) / float({{window}})\nv_ = sum((b_ - m_) * (b_ - m_) for b_ in {{prefix}}_buf) / float({{window}})\n{{out}} = m_ if {{mode}} == 0 else (v_ if {{mode}} == 1 else math.sqrt(v_))"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "window_stats"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "میانگین، واریانس یا انحراف معیار چند نمونهٔ آخر را می‌دهد؛ برای دیدن پایداری یا پراکندگی سنسور.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: نتیجهٔ آماری پنجره.",
+      "params": "نوع آمار (میانگین، واریانس، انحراف معیار) و تعداد نمونه از ۱ تا ۶۴.",
+      "formula": "میانگین = Σx ÷ n؛ واریانس = Σ(x − میانگین)² ÷ n؛ انحراف معیار = √واریانس.",
+      "wiring": "سنسور دما → آمار پنجره‌ای (انحراف معیار) → هشدار اگر پراکندگی زیاد شد.",
+      "example": "ورودی‌های ۱، ۲، ۳، ۴ با پنجرهٔ ۴: میانگین ۲٫۵ و واریانس ۱٫۲۵ است.",
+      "errors": "تا پر شدن پنجره، صفرهای اولیه در محاسبه‌اند؛ واریانس جامعه است، نه نمونه (تقسیم بر n)."
+    },
+    "en": {
+      "purpose": "Gives the mean, variance or standard deviation of the last few samples; for checking sensor stability or spread.",
+      "inputs": "Input: a number.",
+      "outputs": "out: the statistic over the window.",
+      "params": "Statistic (mean, variance, std deviation) and window (samples) from 1 to 64.",
+      "formula": "Mean = Σx ÷ n; variance = Σ(x − mean)² ÷ n; std deviation = √variance.",
+      "wiring": "Temperature sensor → window stats (std dev) → alarm when the spread is large.",
+      "example": "Inputs 1, 2, 3, 4 with window 4: mean 2.5 and variance 1.25.",
+      "errors": "Until the window fills, the initial zeros are part of the statistic; variance is the population form (divide by n), not the sample form."
+    }
+  }
+}

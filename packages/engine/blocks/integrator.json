@@ -1,0 +1,118 @@
+{
+  "id": "integrator",
+  "name_fa": "انتگرال‌گیر (ذوزنقه‌ای)",
+  "name_en": "Integrator (trapezoidal)",
+  "category": "math",
+  "desc_fa": "انتگرال ورودی را با روش ذوزنقه‌ای جمع می‌کند؛ مقدار اولیه، حد اشباع و ریست دارد.",
+  "desc_en": "Integrates the input using the trapezoidal rule; has an initial value, saturation limits and reset.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "reset",
+      "label_fa": "ریست (وقتی روشن)",
+      "label_en": "Reset (when on)",
+      "type": "bool",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "انتگرال",
+      "label_en": "Integral",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "init",
+      "kind": "number",
+      "label_fa": "مقدار اولیه",
+      "label_en": "Initial value",
+      "default": 0
+    },
+    {
+      "name": "out_min",
+      "kind": "number",
+      "label_fa": "حداقل (اشباع)",
+      "label_en": "Minimum (saturation)",
+      "default": -1000000
+    },
+    {
+      "name": "out_max",
+      "kind": "number",
+      "label_fa": "حداکثر (اشباع)",
+      "label_en": "Maximum (saturation)",
+      "default": 1000000
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "reset_default",
+      "kind": "bool",
+      "label_fa": "ریست (وقتی وصل نیست)",
+      "label_en": "Reset (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_started = false;",
+        "float {{prefix}}_xp = 0.0;",
+        "float {{prefix}}_y = {{init}};"
+      ],
+      "loop": "{ float x_ = {{in_in}}; float dt_ = {{sample_ms}} / 1000.0; if ({{in_reset}}) { {{prefix}}_y = {{init}}; } else if ({{prefix}}_started) { {{prefix}}_y += 0.5 * ({{prefix}}_xp + x_) * dt_; if ({{prefix}}_y > {{out_max}}) { {{prefix}}_y = {{out_max}}; } if ({{prefix}}_y < {{out_min}}) { {{prefix}}_y = {{out_min}}; } } {{prefix}}_xp = x_; {{prefix}}_started = true; {{out}} = {{prefix}}_y; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_started = False",
+        "{{prefix}}_xp = 0.0",
+        "{{prefix}}_y = {{init}}"
+      ],
+      "loop": "x_ = {{in_in}}\ndt_ = {{sample_ms}} / 1000.0\nif {{in_reset}}:\n    {{prefix}}_y = {{init}}\nelif {{prefix}}_started:\n    {{prefix}}_y += 0.5 * ({{prefix}}_xp + x_) * dt_\n    if {{prefix}}_y > {{out_max}}:\n        {{prefix}}_y = {{out_max}}\n    if {{prefix}}_y < {{out_min}}:\n        {{prefix}}_y = {{out_min}}\n{{prefix}}_xp = x_\n{{prefix}}_started = True\n{{out}} = {{prefix}}_y"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "integrator"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "مساحت زیر منحنی ورودی را در طول زمان جمع می‌کند؛ مثلاً از سرعت به مسافت یا از نرخ جریان به حجم.",
+      "inputs": "ورودی: عدد؛ ریست: بولی (روشن = برگشت به مقدار اولیه).",
+      "outputs": "out: انتگرال جمع‌شده.",
+      "params": "مقدار اولیه، حد پایین و بالا (اشباع) و ورودی پیش‌فرض.",
+      "formula": "y = y + ۰٫۵·(ورودی قبلی + ورودی فعلی)·dt؛ اگر ریست روشن باشد y = مقدار اولیه. اگر y از حد عبور کند، روی حد می‌ماند.",
+      "wiring": "سرعت ثابت ۲ متر بر ثانیه → انتگرال → مسافت طی‌شده.",
+      "example": "ورودی ثابت ۲ با نمونه‌برداری ۱۰ میلی‌ثانیه: بعد از ۱۰۰ نمونه حدود ۱٫۹۸ است (نمونهٔ اول شروع است و جمعی ندارد).",
+      "errors": "انتگرال بدون حد یا ریست می‌تواند با گذشت زمان خیلی بزرگ شود؛ حد اشباع و ریست را تنظیم کنید."
+    },
+    "en": {
+      "purpose": "Adds up the area under the input curve over time; for example speed to distance, or flow rate to volume.",
+      "inputs": "Input: a number. Reset: a boolean (on means return to the initial value).",
+      "outputs": "out: the accumulated integral.",
+      "params": "Initial value, lower and upper limits (saturation), and the default input.",
+      "formula": "y = y + 0.5·(previous input + current input)·dt; if reset is on, y = initial value. If y passes a limit, it stays at the limit.",
+      "wiring": "Steady 2 m/s speed → integrator → distance travelled.",
+      "example": "Constant input 2 with a 10 ms sample: after 100 samples about 1.98 (the first sample only starts the integration).",
+      "errors": "Without limits or reset the integral can grow very large over time; set the limits and reset."
+    }
+  }
+}

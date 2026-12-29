@@ -1,0 +1,117 @@
+{
+  "id": "digital_in",
+  "name_fa": "ورودی دیجیتال",
+  "name_en": "Digital In",
+  "category": "io",
+  "desc_fa": "سطح منطقی یک پایه دیجیتال را می‌خواند (با گزینه pull-up داخلی).",
+  "desc_en": "Reads the logic level of a digital pin (with optional internal pull-up).",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "label_fa": "مقدار",
+      "label_en": "Value",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه",
+      "label_en": "Pin",
+      "default": 2
+    },
+    {
+      "name": "pull",
+      "kind": "enum",
+      "label_fa": "پول‌آپ",
+      "label_en": "Pull",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label_fa": "بدون",
+          "label_en": "None",
+          "code": {
+            "cpp": "INPUT",
+            "python": "GPIO.PUD_OFF"
+          }
+        },
+        {
+          "value": "up",
+          "label_fa": "بالا (UP)",
+          "label_en": "Up",
+          "code": {
+            "cpp": "INPUT_PULLUP",
+            "python": "GPIO.PUD_UP"
+          }
+        },
+        {
+          "value": "down",
+          "label_fa": "پایین (DOWN)",
+          "label_en": "Down",
+          "code": {
+            "cpp": "INPUT",
+            "python": "GPIO.PUD_DOWN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "زمان نمونه‌برداری (ث)",
+      "label_en": "Sample time (s)",
+      "default": 0.01,
+      "min": 0.001,
+      "max": 60,
+      "unit": "s"
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{pin}}, {{pull}});",
+      "loop": "{{out_value}} = (digitalRead({{pin}}) == HIGH);"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "setup": "GPIO.setup({{pin}}, GPIO.IN, pull_up_down={{pull}})",
+      "loop": "{{out_value}} = (GPIO.input({{pin}}) == GPIO.HIGH)"
+    }
+  },
+  "sim": {
+    "type": "io",
+    "params": {
+      "dir": "in",
+      "mode": "digital"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "خواندن کلید، دکمه یا سیگنال دیجیتال (۰ یا ۱).",
+      "inputs": "ندارد.",
+      "outputs": "value: true اگر پایه HIGH باشد.",
+      "params": "pin: پایه ورودی. pull: مقاومت داخلی (برای کلید به GND از up استفاده کنید).",
+      "formula": "value = (digitalRead(pin)==HIGH).",
+      "wiring": "دکمه بین پایه و GND، pull=up.",
+      "example": "خروجی را به ورودی If وصل کنید تا با فشردن دکمه کاری انجام شود.",
+      "errors": "باز بودن پایه بدون pull-up → مقدار نویز؛ pull=up تنظیم کنید."
+    },
+    "en": {
+      "purpose": "Read a switch, button or digital signal (0 or 1).",
+      "inputs": "None.",
+      "outputs": "value: true when pin is HIGH.",
+      "params": "pin: input pin. pull: internal resistor (use up for button-to-GND).",
+      "formula": "value = (digitalRead(pin)==HIGH).",
+      "wiring": "Button between pin and GND, pull=up.",
+      "example": "Wire output into an If to act on a button press.",
+      "errors": "Floating pin without pull-up → noise; set pull=up."
+    }
+  }
+}

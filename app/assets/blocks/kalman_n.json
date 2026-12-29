@@ -1,0 +1,146 @@
+{
+  "id": "kalman_n",
+  "name_fa": "فیلتر کالمن چندحالته (N حالت، یک اندازه‌گیری)",
+  "name_en": "Kalman filter (N states, one measurement)",
+  "category": "control",
+  "desc_fa": "با مدل خطی (A، B، C)، نویز فرایند Q و نویز اندازه‌گیری R، حالت‌ها را از اندازه‌گیری نویزی تخمین می‌زند و خروجی فیلترشده را می‌دهد.",
+  "desc_en": "Using a linear model (A, B, C), process noise Q and measurement noise R, estimates the states from a noisy measurement and outputs the filtered value.",
+  "inputs": [
+    {
+      "name": "u",
+      "label_fa": "ورودی سیستم u",
+      "label_en": "System input u",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "y",
+      "label_fa": "اندازه‌گیری نویزی y",
+      "label_en": "Noisy measurement y",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی فیلترشده",
+      "label_en": "Filtered output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "a",
+      "kind": "list",
+      "label_fa": "ماتریس A (N×N، سطر به سطر)",
+      "label_en": "Matrix A (N×N, row by row)",
+      "default": "1"
+    },
+    {
+      "name": "b",
+      "kind": "list",
+      "label_fa": "بردار B (N عدد؛ تعداد حالت‌ها)",
+      "label_en": "Vector B (N numbers; sets the state count)",
+      "default": "0"
+    },
+    {
+      "name": "c",
+      "kind": "list",
+      "label_fa": "بردار C (N عدد)",
+      "label_en": "Vector C (N numbers)",
+      "default": "1"
+    },
+    {
+      "name": "q",
+      "kind": "list",
+      "label_fa": "قطر Q، نویز فرایند (N عدد)",
+      "label_en": "Diagonal of Q, process noise (N numbers)",
+      "default": "0.01"
+    },
+    {
+      "name": "r",
+      "kind": "number",
+      "label_fa": "R، نویز اندازه‌گیری (> ۰)",
+      "label_en": "R, measurement noise (> 0)",
+      "default": 1,
+      "min": 1e-06
+    },
+    {
+      "name": "p0",
+      "kind": "list",
+      "label_fa": "P₀، کوواریانس اولیه (N×N، سطر به سطر)",
+      "label_en": "P0, initial covariance (N×N, row by row)",
+      "default": "1"
+    },
+    {
+      "name": "u_default",
+      "kind": "number",
+      "label_fa": "u (وقتی وصل نیست)",
+      "label_en": "u (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "y_default",
+      "kind": "number",
+      "label_fa": "y (وقتی وصل نیست)",
+      "label_en": "y (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_x[{{b_n}}] = {0};",
+        "float {{prefix}}_P[{{b_n}} * {{b_n}}] = {{p0}};",
+        "const float {{prefix}}_A[] = {{a}};",
+        "const float {{prefix}}_B[] = {{b}};",
+        "const float {{prefix}}_C[] = {{c}};",
+        "const float {{prefix}}_Q[] = {{q}};"
+      ],
+      "loop": "{ const int N_ = (int)(sizeof({{prefix}}_B) / sizeof({{prefix}}_B[0])); float u_ = {{in_u}}; float y_ = {{in_y}}; float xp_[8]; for (int i_ = 0; i_ < N_; i_++) { float s_ = {{prefix}}_B[i_] * u_; for (int j_ = 0; j_ < N_; j_++) { s_ += {{prefix}}_A[i_ * N_ + j_] * {{prefix}}_x[j_]; } xp_[i_] = s_; } float t_[64]; for (int i_ = 0; i_ < N_; i_++) { for (int j_ = 0; j_ < N_; j_++) { float s_ = 0.0; for (int k_ = 0; k_ < N_; k_++) { s_ += {{prefix}}_A[i_ * N_ + k_] * {{prefix}}_P[k_ * N_ + j_]; } t_[i_ * N_ + j_] = s_; } } float pp_[64]; for (int i_ = 0; i_ < N_; i_++) { for (int j_ = 0; j_ < N_; j_++) { float s_ = 0.0; for (int k_ = 0; k_ < N_; k_++) { s_ += t_[i_ * N_ + k_] * {{prefix}}_A[j_ * N_ + k_]; } pp_[i_ * N_ + j_] = s_ + (i_ == j_ ? {{prefix}}_Q[i_] : 0.0); } } float yp_ = 0.0; for (int i_ = 0; i_ < N_; i_++) { yp_ += {{prefix}}_C[i_] * xp_[i_]; } float pc_[8]; for (int i_ = 0; i_ < N_; i_++) { float s_ = 0.0; for (int j_ = 0; j_ < N_; j_++) { s_ += pp_[i_ * N_ + j_] * {{prefix}}_C[j_]; } pc_[i_] = s_; } float s_n = {{r}}; for (int i_ = 0; i_ < N_; i_++) { s_n += {{prefix}}_C[i_] * pc_[i_]; } float kg_[8]; for (int i_ = 0; i_ < N_; i_++) { kg_[i_] = pc_[i_] / s_n; } float e_ = y_ - yp_; for (int i_ = 0; i_ < N_; i_++) { {{prefix}}_x[i_] = xp_[i_] + kg_[i_] * e_; } for (int i_ = 0; i_ < N_; i_++) { for (int j_ = 0; j_ < N_; j_++) { {{prefix}}_P[i_ * N_ + j_] = pp_[i_ * N_ + j_] - kg_[i_] * pc_[j_]; } } float o_ = 0.0; for (int i_ = 0; i_ < N_; i_++) { o_ += {{prefix}}_C[i_] * {{prefix}}_x[i_]; } {{out}} = o_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_x = [0.0] * {{b_n}}",
+        "{{prefix}}_P = {{p0}}",
+        "{{prefix}}_A = {{a}}",
+        "{{prefix}}_B = {{b}}",
+        "{{prefix}}_C = {{c}}",
+        "{{prefix}}_Q = {{q}}"
+      ],
+      "loop": "N_ = len({{prefix}}_B)\nu_ = {{in_u}}\ny_ = {{in_y}}\nxp_ = [0.0] * N_\nfor i_ in range(N_):\n    s_ = {{prefix}}_B[i_] * u_\n    for j_ in range(N_):\n        s_ += {{prefix}}_A[i_ * N_ + j_] * {{prefix}}_x[j_]\n    xp_[i_] = s_\nt_ = [0.0] * (N_ * N_)\nfor i_ in range(N_):\n    for j_ in range(N_):\n        s_ = 0.0\n        for k_ in range(N_):\n            s_ += {{prefix}}_A[i_ * N_ + k_] * {{prefix}}_P[k_ * N_ + j_]\n        t_[i_ * N_ + j_] = s_\npp_ = [0.0] * (N_ * N_)\nfor i_ in range(N_):\n    for j_ in range(N_):\n        s_ = 0.0\n        for k_ in range(N_):\n            s_ += t_[i_ * N_ + k_] * {{prefix}}_A[j_ * N_ + k_]\n        pp_[i_ * N_ + j_] = s_ + ({{prefix}}_Q[i_] if i_ == j_ else 0.0)\nyp_ = 0.0\nfor i_ in range(N_):\n    yp_ += {{prefix}}_C[i_] * xp_[i_]\npc_ = [0.0] * N_\nfor i_ in range(N_):\n    s_ = 0.0\n    for j_ in range(N_):\n        s_ += pp_[i_ * N_ + j_] * {{prefix}}_C[j_]\n    pc_[i_] = s_\ns_n = {{r}}\nfor i_ in range(N_):\n    s_n += {{prefix}}_C[i_] * pc_[i_]\nkg_ = [pc_[i_] / s_n for i_ in range(N_)]\ne_ = y_ - yp_\nfor i_ in range(N_):\n    {{prefix}}_x[i_] = xp_[i_] + kg_[i_] * e_\nfor i_ in range(N_):\n    for j_ in range(N_):\n        {{prefix}}_P[i_ * N_ + j_] = pp_[i_ * N_ + j_] - kg_[i_] * pc_[j_]\no_ = 0.0\nfor i_ in range(N_):\n    o_ += {{prefix}}_C[i_] * {{prefix}}_x[i_]\n{{out}} = o_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "kalman_n"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "یک فیلتر کالمن برای تخمین حالت‌ها از اندازه‌گیری نویزی. برای یک سیستم تک‌حالته مثل مقدار ثابت یا سیگنال آرام، و برای سیستم چندحالته با یک سنسور.",
+      "inputs": "u: ورودی سیستم (اختیاری). y: اندازه‌گیری نویزی.",
+      "outputs": "out: خروجی فیلترشده (C·x بعد از به‌روزرسانی با y همین نمونه).",
+      "params": "a، b، c: مدل (N از طول b). q: قطر Q (هرچه بزرگ‌تر، فیلتر چابک‌تر و نویزی‌تر). r: نویز اندازه‌گیری (هرچه بزرگ‌تر، فیلتر آرام‌تر). p0: کوواریانس اولیه (N×N).",
+      "formula": "پیش‌بینی: x⁻ = A·x + B·u، P⁻ = A·P·Aᵀ + Q. به‌روزرسانی: S = C·P⁻·Cᵀ + R، K = P⁻·Cᵀ ÷ S، x = x⁻ + K·(y − C·x⁻)، P = P⁻ − K·C·P⁻.",
+      "wiring": "سنسور نویزی → y → kalman_n → out. برای سیستمی با دو حالت (مثلاً موقعیت و سرعت)، A و C و Q را به‌صورت N×N و N وارد کنید.",
+      "example": "A = 1، B = 0، C = 1، Q = 0.01، R = 1، P₀ = 1: با اندازه‌گیری ثابت ۲ خروجی به ۲ همگرا می‌شود و نوسان نویز کاهش می‌یابد.",
+      "errors": "اگر طول‌ها با N نخواند، N بین ۱ و ۸ نباشد، یا R ≤ ۰ باشد، اعتبارسنجی خطا می‌دهد. Q و R باید بر اساس نویز واقعی سنسور انتخاب شوند؛ حدس بد باعث پاسخ کند یا نویزی می‌شود."
+    },
+    "en": {
+      "purpose": "A Kalman filter that estimates states from a noisy measurement; for a single-state signal such as a slow value, and for a multi-state system with one sensor.",
+      "inputs": "u: system input (optional). y: noisy measurement.",
+      "outputs": "out: filtered output (C·x after the update with this sample's y).",
+      "params": "a, b, c: the model (N is the length of b). q: diagonal of Q (larger means more agile and more noisy). r: measurement noise (larger means smoother). p0: initial covariance (N×N).",
+      "formula": "Predict: x⁻ = A·x + B·u, P⁻ = A·P·Aᵀ + Q. Update: S = C·P⁻·Cᵀ + R, K = P⁻·Cᵀ ÷ S, x = x⁻ + K·(y − C·x⁻), P = P⁻ − K·C·P⁻.",
+      "wiring": "noisy sensor → y → kalman_n → out. For a two-state system (for example position and velocity), enter A and P0 as N×N and C and Q as N.",
+      "example": "A = 1, B = 0, C = 1, Q = 0.01, R = 1, P0 = 1: with a constant measurement of 2 the output converges to 2 and the noise ripple shrinks.",
+      "errors": "Validation reports an error if lengths do not match N, N is not between 1 and 8, or R ≤ 0. Q and R should be chosen from the real sensor noise; a poor guess gives a slow or noisy response."
+    }
+  }
+}

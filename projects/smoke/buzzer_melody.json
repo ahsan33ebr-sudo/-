@@ -1,0 +1,14 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "buzzer_melody",
+      "params": {
+        "pin": 2
+      }
+    }
+  ],
+  "wires": []
+}

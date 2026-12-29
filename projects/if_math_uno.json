@@ -1,0 +1,52 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "btn",
+      "block": "digital_in",
+      "params": {
+        "pin": 2,
+        "pull": "up"
+      }
+    },
+    {
+      "id": "sel",
+      "block": "if",
+      "params": {
+        "then_default": 5,
+        "else_default": 2
+      }
+    },
+    {
+      "id": "scale",
+      "block": "math",
+      "params": {
+        "op": "mul",
+        "b_default": 1.5
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": [
+        "btn",
+        "value"
+      ],
+      "to": [
+        "sel",
+        "cond"
+      ]
+    },
+    {
+      "from": [
+        "sel",
+        "out"
+      ],
+      "to": [
+        "scale",
+        "a"
+      ]
+    }
+  ]
+}

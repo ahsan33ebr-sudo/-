@@ -1,0 +1,194 @@
+{
+  "id": "mpc_1",
+  "name_fa": "کنترل پیش‌بین خطی (MPC، دو حالت، یک ورودی)",
+  "name_en": "Linear model predictive control (2 states, 1 input)",
+  "category": "control",
+  "desc_fa": "یک مدل خطی گسسته با دو حالت را در افق کوتاه پیش‌بینی می‌کند و دنبالهٔ فرمان را با گرادیان تصویری طوری حساب می‌کند که خطای مرجع و تلاش کنترلی کم شود. فقط اولین فرمان اعمال می‌شود.",
+  "desc_en": "Predicts a discrete linear model with 2 states over a short horizon and computes the input sequence by projected gradient so that the tracking error and the control effort are small. Only the first move is applied.",
+  "inputs": [
+    {
+      "name": "x0",
+      "label_fa": "حالت ۱ (اندازه‌گیری یا تخمین)",
+      "label_en": "State 1 (measured or estimated)",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "x1",
+      "label_fa": "حالت ۲ (اندازه‌گیری یا تخمین)",
+      "label_en": "State 2 (measured or estimated)",
+      "type": "float",
+      "required": true
+    },
+    {
+      "name": "ref",
+      "label_fa": "مرجع خروجی",
+      "label_en": "Output reference",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "فرمان کنترلی",
+      "label_en": "Control command",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "a",
+      "kind": "list",
+      "label_fa": "ماتریس A (۲×۲، سطری)",
+      "label_en": "Matrix A (2×2, row-major)",
+      "default": "0.9, 0, 0, 0.5"
+    },
+    {
+      "name": "b",
+      "kind": "list",
+      "label_fa": "بردار B (۲)",
+      "label_en": "Vector B (2)",
+      "default": "0.1, 0"
+    },
+    {
+      "name": "c",
+      "kind": "list",
+      "label_fa": "بردار C (۲)",
+      "label_en": "Vector C (2)",
+      "default": "1, 0"
+    },
+    {
+      "name": "horizon",
+      "kind": "int",
+      "label_fa": "افق پیش‌بینی (۱ تا ۲۰)",
+      "label_en": "Prediction horizon (1 to 20)",
+      "default": 5,
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "wq",
+      "kind": "number",
+      "label_fa": "وزن خطا (wq)",
+      "label_en": "Error weight (wq)",
+      "default": 1,
+      "min": 0
+    },
+    {
+      "name": "wr",
+      "kind": "number",
+      "label_fa": "وزن فرمان (wr)",
+      "label_en": "Effort weight (wr)",
+      "default": 0.01,
+      "min": 0
+    },
+    {
+      "name": "umin",
+      "kind": "number",
+      "label_fa": "حد پایین فرمان",
+      "label_en": "Lower command limit",
+      "default": -10
+    },
+    {
+      "name": "umax",
+      "kind": "number",
+      "label_fa": "حد بالای فرمان",
+      "label_en": "Upper command limit",
+      "default": 10
+    },
+    {
+      "name": "iters",
+      "kind": "int",
+      "label_fa": "تعداد تکرار گرادیان (۱ تا ۲۰۰)",
+      "label_en": "Gradient iterations (1 to 200)",
+      "default": 30,
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "x0_default",
+      "kind": "number",
+      "label_fa": "حالت ۱ (وقتی وصل نیست)",
+      "label_en": "State 1 (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "x1_default",
+      "kind": "number",
+      "label_fa": "حالت ۲ (وقتی وصل نیست)",
+      "label_en": "State 2 (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "ref_default",
+      "kind": "number",
+      "label_fa": "مرجع (وقتی وصل نیست)",
+      "label_en": "Reference (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "دورهٔ کنترل (ثانیه)",
+      "label_en": "Control period (s)",
+      "default": 0.01,
+      "min": 0.001,
+      "max": 1
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "const float {{prefix}}_a[] = {{a}};",
+        "const float {{prefix}}_b[] = {{b}};",
+        "const float {{prefix}}_c[] = {{c}};"
+      ],
+      "loop": "{ float x0_ = {{in_x0}}; float x1_ = {{in_x1}}; float r_ = {{in_ref}}; float g_[{{horizon}}]; float fr_[{{horizon}}]; float u_[{{horizon}}]; float vb0_ = {{prefix}}_b[0]; float vb1_ = {{prefix}}_b[1]; for (int m_ = 0; m_ < {{horizon}}; m_++) { g_[m_] = {{prefix}}_c[0] * vb0_ + {{prefix}}_c[1] * vb1_; float n0_ = {{prefix}}_a[0] * vb0_ + {{prefix}}_a[1] * vb1_; float n1_ = {{prefix}}_a[2] * vb0_ + {{prefix}}_a[3] * vb1_; vb0_ = n0_; vb1_ = n1_; } float f0_ = x0_; float f1_ = x1_; for (int k_ = 0; k_ < {{horizon}}; k_++) { float n0_ = {{prefix}}_a[0] * f0_ + {{prefix}}_a[1] * f1_; float n1_ = {{prefix}}_a[2] * f0_ + {{prefix}}_a[3] * f1_; f0_ = n0_; f1_ = n1_; fr_[k_] = {{prefix}}_c[0] * f0_ + {{prefix}}_c[1] * f1_; } float sumsq_ = 0.0; for (int m_ = 1; m_ <= {{horizon}}; m_++) { sumsq_ += ({{horizon}} - m_ + 1) * g_[m_ - 1] * g_[m_ - 1]; } float lip_ = 2.0 * ({{wq}} * sumsq_ + {{wr}}); float step_ = lip_ > 0 ? 1.0 / lip_ : 0.0; for (int j_ = 0; j_ < {{horizon}}; j_++) { u_[j_] = 0.0; } for (int it_ = 0; it_ < {{iters}}; it_++) { float e_[{{horizon}}]; for (int k_ = 0; k_ < {{horizon}}; k_++) { float y_ = fr_[k_]; for (int j_ = 0; j_ <= k_; j_++) { y_ += g_[k_ - j_] * u_[j_]; } e_[k_] = y_ - r_; } for (int j_ = 0; j_ < {{horizon}}; j_++) { float gr_ = 0.0; for (int k_ = j_; k_ < {{horizon}}; k_++) { gr_ += g_[k_ - j_] * e_[k_]; } gr_ = 2.0 * {{wq}} * gr_ + 2.0 * {{wr}} * u_[j_]; float nu_ = u_[j_] - step_ * gr_; if (nu_ < {{umin}}) { nu_ = {{umin}}; } if (nu_ > {{umax}}) { nu_ = {{umax}}; } u_[j_] = nu_; } } {{out}} = u_[0]; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_a = {{a}}",
+        "{{prefix}}_b = {{b}}",
+        "{{prefix}}_c = {{c}}"
+      ],
+      "loop": "x0_ = {{in_x0}}\nx1_ = {{in_x1}}\nr_ = {{in_ref}}\nH_ = {{horizon}}\ng_ = [0.0] * H_\nfr_ = [0.0] * H_\nu_ = [0.0] * H_\nvb0_ = {{prefix}}_b[0]\nvb1_ = {{prefix}}_b[1]\nfor m_ in range(H_):\n    g_[m_] = {{prefix}}_c[0] * vb0_ + {{prefix}}_c[1] * vb1_\n    n0_ = {{prefix}}_a[0] * vb0_ + {{prefix}}_a[1] * vb1_\n    n1_ = {{prefix}}_a[2] * vb0_ + {{prefix}}_a[3] * vb1_\n    vb0_ = n0_\n    vb1_ = n1_\nf0_ = x0_\nf1_ = x1_\nfor k_ in range(H_):\n    n0_ = {{prefix}}_a[0] * f0_ + {{prefix}}_a[1] * f1_\n    n1_ = {{prefix}}_a[2] * f0_ + {{prefix}}_a[3] * f1_\n    f0_ = n0_\n    f1_ = n1_\n    fr_[k_] = {{prefix}}_c[0] * f0_ + {{prefix}}_c[1] * f1_\nsumsq_ = 0.0\nfor m_ in range(1, H_ + 1):\n    sumsq_ += (H_ - m_ + 1) * g_[m_ - 1] * g_[m_ - 1]\nlip_ = 2.0 * ({{wq}} * sumsq_ + {{wr}})\nstep_ = 1.0 / lip_ if lip_ > 0 else 0.0\nfor it_ in range({{iters}}):\n    e_ = [0.0] * H_\n    for k_ in range(H_):\n        y_ = fr_[k_]\n        for j_ in range(k_ + 1):\n            y_ += g_[k_ - j_] * u_[j_]\n        e_[k_] = y_ - r_\n    for j_ in range(H_):\n        gr_ = 0.0\n        for k_ in range(j_, H_):\n            gr_ += g_[k_ - j_] * e_[k_]\n        gr_ = 2.0 * {{wq}} * gr_ + 2.0 * {{wr}} * u_[j_]\n        nu_ = u_[j_] - step_ * gr_\n        if nu_ < {{umin}}:\n            nu_ = {{umin}}\n        if nu_ > {{umax}}:\n            nu_ = {{umax}}\n        u_[j_] = nu_\n{{out}} = u_[0]"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "mpc_1"
+    }
+  },
+  "safety": [
+    {
+      "fa": "MPC فقط فرمان را پیشنهاد می‌دهد؛ محدودیت‌های ایمنی سخت‌افزاری (قطع‌کن، حد جریان) را جداگانه نگه دارید.",
+      "en": "MPC only proposes a command; keep hardware safety limits (cut-off, current limit) in a separate stage."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "یک کنترل پیش‌بین خطی برای سیستمی با دو حالت و یک ورودی. هر دوره، آینده را در افق کوتاه پیش‌بینی می‌کند و فرمان بهینه (با محدودیت) را می‌دهد.",
+      "inputs": "x0، x1: دو حالت سیستم (اندازه‌گیری یا تخمین، مثلاً از observer_n). ref: مرجع خروجی.",
+      "outputs": "out: اولین فرمان دنبالهٔ بهینه.",
+      "params": "a (۴ عدد، سطری)، b (۲ عدد)، c (۲ عدد): مدل گسسته x' = Ax + Bu، y = Cx. horizon (۱ تا ۲۰)، wq و wr (وزن خطا و فرمان)، umin و umax (حدود فرمان)، iters (تعداد تکرار گرادیان)، و مقادیر پیش‌فرض ورودی‌ها.",
+      "formula": "y_k = C A^k x0 + Σ_j C A^(k−1−j) B u_j. هزینه Σ wq(y_k − r)² + wr u_k² با گرادیان تصویری حل می‌شود: u ← clamp(u − (1/L)∇J)، L = 2(wq‖G‖²_F + wr). فقط u_0 خروجی است.",
+      "wiring": "حالت‌ها را از سنسورها یا از یک observer بگیرید. مرجع را از یک بلوک ثابت یا تابع گام بدهید. خروجی out را به ورودی فرمان گیت یا عملگر وصل کنید.",
+      "example": "مدل پیش‌فرض: A = [0.9 0; 0 0.5]، B = [0.1; 0]، C = [1 0]، افق ۵، wq = 1، wr = 0.01 و حد ±10. با ref = 0.5 و حالت‌های صفر، فرمان نزدیک 5 است.",
+      "errors": "اگر wq و wr هر دو صفر باشند یا umin ≥ umax باشد، خطای اعتبارسنجی داده می‌شود. مدل ناپایدار را بلوک بررسی نمی‌کند. تعداد تکرار کم ممکن است به جواب کامل نرسد (حد آن بسته به مقدار L). تست با سخت‌افزار انجام نشده است."
+    },
+    "en": {
+      "purpose": "A linear model predictive controller for a two-state, one-input system. Each period it predicts the short-horizon future and gives the best constrained command.",
+      "inputs": "x0, x1: the two system states (measured or estimated, for example from observer_n). ref: output reference.",
+      "outputs": "out: first move of the optimal sequence.",
+      "params": "a (4 numbers, row-major), b (2), c (2): discrete model x' = Ax + Bu, y = Cx. horizon (1 to 20), wq and wr (error and effort weights), umin and umax (command limits), iters (gradient iterations), and the default input values.",
+      "formula": "y_k = C A^k x0 + Σ_j C A^(k−1−j) B u_j. The cost Σ wq(y_k − r)² + wr u_k² is solved by projected gradient: u ← clamp(u − (1/L)∇J), L = 2(wq‖G‖²_F + wr). Only u_0 is output.",
+      "wiring": "Take the states from sensors or from an observer. Feed the reference from a constant or a function block. Connect out to the command input of a gate or actuator.",
+      "example": "Default model: A = [0.9 0; 0 0.5], B = [0.1; 0], C = [1 0], horizon 5, wq = 1, wr = 0.01, limits ±10. With ref = 0.5 and zero states the command is about 5.",
+      "errors": "If wq and wr are both zero, or umin ≥ umax, a validation error is shown. The block does not check whether the model is stable. Too few iterations may not reach the optimum (the required number depends on L). Not tested with hardware."
+    }
+  }
+}

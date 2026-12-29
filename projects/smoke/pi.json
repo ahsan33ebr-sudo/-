@@ -1,0 +1,47 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "pi",
+      "params": {}
+    },
+    {
+      "id": "src_pv",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    },
+    {
+      "id": "src_sp",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": [
+        "src_pv",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "pv"
+      ]
+    },
+    {
+      "from": [
+        "src_sp",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "sp"
+      ]
+    }
+  ]
+}

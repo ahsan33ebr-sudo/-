@@ -1,0 +1,64 @@
+{
+  "id": "text_const",
+  "name_fa": "متن ثابت",
+  "name_en": "Text constant",
+  "category": "io",
+  "desc_fa": "یک متن ثابت را به خروجی متنی می‌دهد. برای فرمان‌های لینک چندبرده.",
+  "desc_en": "Outputs a fixed text. Use it to send commands over a multi-board link.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "label_fa": "متن",
+      "label_en": "Text",
+      "type": "string"
+    }
+  ],
+  "params": [
+    {
+      "name": "text",
+      "kind": "string",
+      "label_fa": "متن",
+      "label_en": "Text",
+      "default": "RUN"
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "setup": "{{out}} = {{text}};"
+    },
+    "python": {
+      "setup": "{{out}} = {{text}}"
+    }
+  },
+  "sim": {
+    "type": "text_const",
+    "params": {
+      "text": "text"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "یک متن ثابت مانند فرمان «RUN» تولید می‌کند.",
+      "inputs": "ندارد.",
+      "outputs": "value: متن ثابت.",
+      "params": "value/text: مقدار متنی.",
+      "formula": "مقایسهٔ دقیق متن (حساس به بزرگی و کوچکی حروف).",
+      "wiring": "خروجی را به ورودی بلوک بعدی وصل کنید.",
+      "example": "متن «RUN» را به لینک cmd_tx وصل کنید.",
+      "errors": "ورودی متنی باید به خروجی متنی وصل شود."
+    },
+    "en": {
+      "purpose": "Produces a fixed text such as the command \"RUN\".",
+      "inputs": "None.",
+      "outputs": "value: the fixed text.",
+      "params": "value/text: string value.",
+      "formula": "Exact string comparison (case sensitive).",
+      "wiring": "Connect the output to the next block input.",
+      "example": "Connect the text \"RUN\" to a link_cmd_tx block.",
+      "errors": "The text input must be connected to a text output."
+    }
+  }
+}

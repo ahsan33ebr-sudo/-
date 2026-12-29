@@ -1,0 +1,18 @@
+name: microblock_engine
+description: Core engine for the MicroBlock block-based microcontroller programming app (block model, IR, code generators, simulator, validation, boards).
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  # pure-dart, no Flutter dependency so the engine is unit-testable headless.
+  collection: ^1.18.0
+
+dev_dependencies:
+  test: ^1.24.0
+
+# Block definitions live as JSON files (one per block) under `blocks/`.
+# They are the single source of truth and are loaded at runtime by both the
+# engine (tests) and the Flutter app (assets).

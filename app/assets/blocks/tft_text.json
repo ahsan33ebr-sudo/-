@@ -1,0 +1,179 @@
+{
+  "id": "tft_text",
+  "name_fa": "نمایشگر TFT ۱۲۸×۱۶۰ (ST7735، SPI، با کتابخانهٔ Adafruit)",
+  "name_en": "TFT 128×160 display (ST7735, SPI, Adafruit library)",
+  "category": "actuators",
+  "desc_fa": "یک خط متن شامل برچسب و عدد را روی TFT رنگی ST7735 (SPI) می‌نویسد. اندازهٔ متن ۲؛ ۱۰ ستون و ۱۰ سطر.",
+  "desc_en": "Writes one text line with a label and a number on an ST7735 colour TFT (SPI). Text size 2: 10 columns and 10 rows.",
+  "inputs": [
+    {
+      "name": "value",
+      "label_fa": "عدد",
+      "label_en": "Number",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "cs",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ CS",
+      "label_en": "CS pin",
+      "default": 10
+    },
+    {
+      "name": "dc",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ DC",
+      "label_en": "DC pin",
+      "default": 9
+    },
+    {
+      "name": "rst",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ RST",
+      "label_en": "RST pin",
+      "default": 8
+    },
+    {
+      "name": "row",
+      "kind": "int",
+      "label_fa": "سطر (۰ تا ۹)",
+      "label_en": "Row (0 to 9)",
+      "default": 0,
+      "min": 0,
+      "max": 9
+    },
+    {
+      "name": "col",
+      "kind": "int",
+      "label_fa": "ستون (۰ تا ۹)",
+      "label_en": "Column (0 to 9)",
+      "default": 0,
+      "min": 0,
+      "max": 9
+    },
+    {
+      "name": "label",
+      "kind": "string",
+      "label_fa": "برچسب (فقط ASCII)",
+      "label_en": "Label (ASCII only)",
+      "default": "T="
+    },
+    {
+      "name": "decimals",
+      "kind": "int",
+      "label_fa": "تعداد اعشار (۰ تا ۶)",
+      "label_en": "Decimals (0 to 6)",
+      "default": 1,
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "value_default",
+      "kind": "number",
+      "label_fa": "عدد (وقتی وصل نیست)",
+      "label_en": "Number (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "دورهٔ به‌روزرسانی (ثانیه)",
+      "label_en": "Update period (s)",
+      "default": 0.5,
+      "min": 0.05,
+      "max": 5
+    }
+  ],
+  "boards": [
+    "arduino_uno",
+    "arduino_nano",
+    "arduino_mega",
+    "esp32_devkit_v1",
+    "esp32s2_devkit",
+    "esp32s3_devkit",
+    "esp32c3_devkit",
+    "esp32c6_devkit",
+    "esp32h2_devkit",
+    "esp8266_nodemcu",
+    "esp8266_d1_mini",
+    "rpipico",
+    "rpipico2",
+    "rpi4",
+    "rpi5",
+    "rpi4_mcp3008",
+    "rpi5_mcp3008",
+    "nano_33_iot"
+  ],
+  "sample_time": 0.5,
+  "code": {
+    "cpp": {
+      "state": [
+        "Adafruit_ST7735 {{prefix}}_tft({{cs}}, {{dc}}, {{rst}});"
+      ],
+      "setup": "{{prefix}}_tft.initR(INITR_BLACKTAB); {{prefix}}_tft.fillScreen(ST77XX_BLACK); {{prefix}}_tft.setTextSize(2); {{prefix}}_tft.setTextColor(ST77XX_WHITE, ST77XX_BLACK); {{prefix}}_tft.setTextWrap(false);",
+      "loop": "{ char buf_[16]; char line_[32]; mb_dtostrf({{in_value}}, 1, {{decimals}}, buf_); snprintf(line_, sizeof(line_), \"%s%s\", {{label}}, buf_); {{prefix}}_tft.fillRect({{col}} * 12, {{row}} * 16, 128 - {{col}} * 12, 16, ST77XX_BLACK); {{prefix}}_tft.setCursor({{col}} * 12, {{row}} * 16); {{prefix}}_tft.print(line_); }",
+      "includes": [
+        "#include <stdio.h>",
+        "// Portable float-to-string helper (same output as dtostrf; some cores such as SAMD do not provide dtostrf).",
+        "static char* mb_dtostrf(double v, signed char w, unsigned char d, char* b) { (void)w; char* p = b; if (v < 0) { *p++ = '-'; v = -v; } unsigned long m = 1; for (unsigned char i = 0; i < d; i++) m *= 10; unsigned long s = (unsigned long)(v * (double)m + 0.5); if (d > 0) sprintf(p, \"%lu.%0*lu\", s / m, (int)d, s % m); else sprintf(p, \"%lu\", s); return b; }",
+        "#include <Adafruit_GFX.h>",
+        "#include <Adafruit_ST7735.h>"
+      ]
+    },
+    "python": {
+      "includes": [
+        "from luma.core.interface.serial import gpio_cs_spi",
+        "from luma.lcd.device import st7735",
+        "from PIL import Image, ImageDraw"
+      ],
+      "state": [
+        "{{prefix}}_dev = None",
+        "{{prefix}}_img = None",
+        "{{prefix}}_draw = None"
+      ],
+      "setup": "{{prefix}}_dev = st7735(gpio_cs_spi(port=0, device=0, gpio_DC={{dc}}, gpio_RST={{rst}}, gpio_CS={{cs}}, bus_speed_hz=16000000), width=128, height=160)\n{{prefix}}_img = Image.new('RGB', (128, 160), (0, 0, 0))\n{{prefix}}_draw = ImageDraw.Draw({{prefix}}_img)\n{{prefix}}_dev.display({{prefix}}_img)",
+      "loop": "line_ = {{label}} + ('%.*f' % ({{decimals}}, float({{in_value}})))\n{{prefix}}_draw.rectangle(({{col}} * 12, {{row}} * 16, 127, {{row}} * 16 + 15), fill=(0, 0, 0))\n{{prefix}}_draw.text(({{col}} * 12, {{row}} * 16), line_, fill=(255, 255, 255))\n{{prefix}}_dev.display({{prefix}}_img)"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "tft_text"
+    }
+  },
+  "safety": [
+    {
+      "fa": "TFT را با منبع ۳٫۳ ولت یا طبق برچسب ماژول تغذیه کنید؛ بعضی ماژول‌ها ۵ ولت را تحمل نمی‌کنند.",
+      "en": "Power the TFT at the voltage on the module label; some modules do not tolerate 5 V."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "یک خط برچسب و عدد را روی TFT رنگی ST7735 با متن اندازهٔ ۲ می‌نویسد.",
+      "inputs": "value: عدد.",
+      "outputs": "ندارد (نمایشگر است).",
+      "params": "cs، dc، rst: پایه‌های کنترل SPI. row: ۰ تا ۹. col: ۰ تا ۹. label: برچسب ASCII. decimals: اعشار.",
+      "formula": "عدد به متن تبدیل و با برچسب جمع می‌شود؛ بقیهٔ سطر با سیاه پاک می‌شود. هر نویسه ۱۲ × ۱۶ پیکسل است.",
+      "wiring": "SCK → ۱۳، MOSI (SDA) → ۱۱ روی Uno؛ CS، DC، RST به پایه‌های انتخابی؛ VCC و GND طبق ماژول.",
+      "example": "label = \"T=\"، decimals = 1، value = 25 روی سطر ۰: «T=25.0».",
+      "errors": "متن بیشتر از ۱۰ نویسه (از ستون ۰) بریده می‌شود. برچسب فارسی مجاز نیست. تست با TFT واقعی انجام نشده است."
+    },
+    "en": {
+      "purpose": "Writes a label and number line on an ST7735 colour TFT in text size 2.",
+      "inputs": "value: a number.",
+      "outputs": "None (display only).",
+      "params": "cs, dc, rst: SPI control pins. row: 0 to 9. col: 0 to 9. label: ASCII. decimals.",
+      "formula": "The number becomes text, is joined with the label, and the rest of the row is cleared to black. Each character is 12 × 16 pixels.",
+      "wiring": "SCK → 13, MOSI (SDA) → 11 on the Uno; CS, DC, RST to the chosen pins; VCC and GND per module.",
+      "example": "label = \"T=\", decimals = 1, value = 25 on row 0: \"T=25.0\".",
+      "errors": "Text beyond 10 characters (from column 0) is cut. A Persian label is not allowed. Not tested with a real TFT."
+    }
+  }
+}

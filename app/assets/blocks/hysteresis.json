@@ -1,0 +1,115 @@
+{
+  "id": "hysteresis",
+  "name_fa": "کنترل روشن/خاموش با هیسترزیس",
+  "name_en": "On/off control with hysteresis",
+  "category": "control",
+  "desc_fa": "یک خروجی بولی با دو آستانهٔ جدا (هیسترزیس) تولید می‌کند تا از لرزش خروجی جلوگیری شود. حالت گرمایش یا سرمایش.",
+  "desc_en": "Produces a boolean output with two thresholds (hysteresis) to avoid chattering. Heat or cool mode.",
+  "inputs": [
+    {
+      "name": "value",
+      "label_fa": "مقدار اندازه‌گیری‌شده",
+      "label_en": "Measured value",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Out",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "setpoint",
+      "kind": "number",
+      "label_fa": "نقطهٔ تنظیم",
+      "label_en": "Setpoint",
+      "default": 25
+    },
+    {
+      "name": "band",
+      "kind": "number",
+      "label_fa": "پهنای هیسترزیس",
+      "label_en": "Hysteresis width",
+      "default": 2,
+      "min": 0
+    },
+    {
+      "name": "mode",
+      "kind": "enum",
+      "label_fa": "حالت",
+      "label_en": "Mode",
+      "default": "heat",
+      "options": [
+        {
+          "value": "heat",
+          "label_fa": "گرمایش (روشن زیر حد پایین)",
+          "label_en": "Heat (on below low limit)",
+          "code": {
+            "cpp": "1",
+            "python": "1"
+          }
+        },
+        {
+          "value": "cool",
+          "label_fa": "سرمایش (روشن بالای حد بالا)",
+          "label_en": "Cool (on above high limit)",
+          "code": {
+            "cpp": "0",
+            "python": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "value_default",
+      "kind": "number",
+      "label_fa": "مقدار (وقتی وصل نیست)",
+      "label_en": "Value (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.1,
+  "code": {
+    "cpp": {
+      "loop": "if ({{in_value}} < ({{setpoint}}) - ({{band}}) / 2.0) { {{out}} = ({{mode}} == 1); } else if ({{in_value}} > ({{setpoint}}) + ({{band}}) / 2.0) { {{out}} = ({{mode}} == 0); }"
+    },
+    "python": {
+      "loop": "if {{in_value}} < ({{setpoint}}) - ({{band}}) / 2.0:\n    {{out}} = ({{mode}} == 1)\nelif {{in_value}} > ({{setpoint}}) + ({{band}}) / 2.0:\n    {{out}} = ({{mode}} == 0)"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "hysteresis"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "خروجی را فقط وقتی عوض می‌کند که مقدار از یک آستانهٔ مشخص رد شود؛ مناسب کنترل دما با رله یا فن.",
+      "inputs": "مقدار اندازه‌گیری‌شده (مثلاً دما از LM35).",
+      "outputs": "out: وضعیت روشن/خاموش.",
+      "params": "نقطهٔ تنظیم، پهنای هیسترزیس و حالت (گرمایش یا سرمایش).",
+      "formula": "گرمایش: روشن اگر مقدار < تنظیم − پهنا/۲، خاموش اگر مقدار > تنظیم + پهنا/۲.",
+      "wiring": "LM35 → این بلاک → رله (یا پایه) برای فن یا بخاری.",
+      "example": "نقطهٔ ۲۵، پهنا ۲، گرمایش: زیر ۲۴ روشن و بالای ۲۶ خاموش.",
+      "errors": "با پهنای صفر خروجی می‌تواند سریع تغییر کند؛ پهنای مناسب انتخاب کنید."
+    },
+    "en": {
+      "purpose": "Changes its output only when the value crosses a clear threshold; suitable for thermostat-style control with a relay or fan.",
+      "inputs": "Measured value (for example temperature from an LM35).",
+      "outputs": "out: on/off state.",
+      "params": "Setpoint, hysteresis width and mode (heat or cool).",
+      "formula": "Heat: on if value < setpoint − width/2, off if value > setpoint + width/2.",
+      "wiring": "LM35 → this block → relay (or pin) for a fan or heater.",
+      "example": "Setpoint 25, width 2, heat: on below 24, off above 26.",
+      "errors": "With zero width the output can switch rapidly; choose a suitable width."
+    }
+  }
+}

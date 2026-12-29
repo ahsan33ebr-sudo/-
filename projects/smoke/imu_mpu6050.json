@@ -1,0 +1,12 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "imu_mpu6050",
+      "params": {}
+    }
+  ],
+  "wires": []
+}

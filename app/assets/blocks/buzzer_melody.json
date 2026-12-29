@@ -1,0 +1,130 @@
+{
+  "id": "buzzer_melody",
+  "name_fa": "ملودی بوق (پخش فهرست نت)",
+  "name_en": "Buzzer melody (note list)",
+  "category": "actuators",
+  "desc_fa": "یک فهرست نت (فرکانس و مدت) را با بوق پخش می‌کند. با لبهٔ صعودی ورودی play شروع می‌شود؛ نت صفر یعنی سکوت. کتابخانه لازم ندارد.",
+  "desc_en": "Plays a list of notes (frequency and duration) on a buzzer. Starts on a rising edge of play; a note of 0 Hz is a rest. No library needed.",
+  "inputs": [
+    {
+      "name": "play",
+      "label_fa": "پخش (لبهٔ صعودی شروع می‌کند)",
+      "label_en": "Play (rising edge starts)",
+      "type": "bool",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "playing",
+      "label_fa": "در حال پخش",
+      "label_en": "Playing",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایه",
+      "label_en": "Pin",
+      "default": 8
+    },
+    {
+      "name": "notes",
+      "kind": "list",
+      "label_fa": "نت‌ها (هرتز، ۰ = سکوت، با کاما)",
+      "label_en": "Notes (Hz, 0 = rest, comma-separated)",
+      "default": "523, 659, 784, 1047"
+    },
+    {
+      "name": "durations",
+      "kind": "list",
+      "label_fa": "مدت هر نت (میلی‌ثانیه، با کاما)",
+      "label_en": "Duration of each note (ms, comma-separated)",
+      "default": "150, 150, 150, 300"
+    },
+    {
+      "name": "repeat",
+      "kind": "bool",
+      "label_fa": "تکرار",
+      "label_en": "Repeat",
+      "default": false
+    },
+    {
+      "name": "play_default",
+      "kind": "bool",
+      "label_fa": "پخش (وقتی وصل نیست)",
+      "label_en": "Play (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_prev = false;",
+        "int {{prefix}}_idx = -1;",
+        "int {{prefix}}_last = -2;",
+        "unsigned long {{prefix}}_st = 0;",
+        "const float {{prefix}}_f[] = {{notes}};",
+        "const float {{prefix}}_d[] = {{durations}};"
+      ],
+      "setup": "pinMode({{pin}}, OUTPUT);",
+      "loop": "{ int n_ = (int)(sizeof({{prefix}}_f) / sizeof({{prefix}}_f[0])); bool p_ = ({{in_play}}); unsigned long now_ = millis(); if (p_ && !{{prefix}}_prev) { {{prefix}}_idx = 0; {{prefix}}_st = now_; } {{prefix}}_prev = p_; if ({{prefix}}_idx >= 0 && (now_ - {{prefix}}_st) >= (unsigned long){{prefix}}_d[{{prefix}}_idx]) { {{prefix}}_idx++; {{prefix}}_st = now_; if ({{prefix}}_idx >= n_) { {{prefix}}_idx = {{repeat}} ? 0 : -1; } } if ({{prefix}}_idx != {{prefix}}_last) { {{prefix}}_last = {{prefix}}_idx; if ({{prefix}}_idx >= 0 && {{prefix}}_f[{{prefix}}_idx] > 0.0) { tone({{pin}}, (unsigned int){{prefix}}_f[{{prefix}}_idx]); } else { noTone({{pin}}); } } {{out_playing}} = {{prefix}}_idx >= 0; }"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "state": [
+        "{{prefix}}_prev = False",
+        "{{prefix}}_idx = -1",
+        "{{prefix}}_last = -2",
+        "{{prefix}}_st = 0",
+        "{{prefix}}_f = {{notes}}",
+        "{{prefix}}_d = {{durations}}",
+        "{{prefix}}_pwm = None"
+      ],
+      "setup": "GPIO.setup({{pin}}, GPIO.OUT)\n{{prefix}}_pwm = GPIO.PWM({{pin}}, 440)",
+      "loop": "n_ = len({{prefix}}_f)\np_ = bool({{in_play}})\nnow_ = _ms()\nif p_ and not {{prefix}}_prev:\n    {{prefix}}_idx = 0\n    {{prefix}}_st = now_\n{{prefix}}_prev = p_\nif {{prefix}}_idx >= 0 and (now_ - {{prefix}}_st) >= {{prefix}}_d[{{prefix}}_idx]:\n    {{prefix}}_idx += 1\n    {{prefix}}_st = now_\n    if {{prefix}}_idx >= n_:\n        {{prefix}}_idx = 0 if {{repeat}} else -1\nif {{prefix}}_idx != {{prefix}}_last:\n    {{prefix}}_last = {{prefix}}_idx\n    if {{prefix}}_idx >= 0 and {{prefix}}_f[{{prefix}}_idx] > 0.0:\n        {{prefix}}_pwm.ChangeFrequency({{prefix}}_f[{{prefix}}_idx])\n        {{prefix}}_pwm.start(50)\n    else:\n        {{prefix}}_pwm.stop()\n{{out_playing}} = {{prefix}}_idx >= 0"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "buzzer_melody",
+      "pin": "pin"
+    }
+  },
+  "safety": [
+    {
+      "fa": "بوق را مستقیم به پایهٔ برد وصل کنید فقط اگر بوق کم‌مصرف و فعال یا پیزوست؛ برای بوق بزرگ‌تر از ترانزیستور استفاده کنید.",
+      "en": "Connect a small active or piezo buzzer directly to the pin; use a transistor for larger buzzers."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "یک ملودی کوتاه (فهرست نت و مدت) را روی بوق پخش می‌کند؛ برای هشدار یا نشانهٔ وضعیت.",
+      "inputs": "play: با لبهٔ صعودی پخش را از اول شروع می‌کند.",
+      "outputs": "playing: درست وقتی که پخش در جریان است.",
+      "params": "pin: پایهٔ بوق. notes: فرکانس‌ها بر حسب هرتز (۰ = سکوت). durations: مدت هر نت بر حسب میلی‌ثانیه (همان طول notes). repeat: تکرار پس از پایان.",
+      "formula": "هر نت به مدت durations[i] پخش می‌شود؛ سپس نت بعدی. نت صفر سکوت است.",
+      "wiring": "دکمه یا شرط → play؛ پایه → بوق (فعال یا پیزو). playing را می‌توانید به LED نشان بدهید.",
+      "example": "notes = 523, 659, 784, 1047 و durations = 150, 150, 150, 300: یک آرپژ کوتاه.",
+      "errors": "اگر طول notes و durations برابر نباشد، یا مدت صفر یا منفی باشد، اعتبارسنجی خطا می‌دهد. پخش در حین اجرای قبلی دوباره از اول شروع می‌شود."
+    },
+    "en": {
+      "purpose": "Plays a short melody (a list of notes and durations) on a buzzer, for an alert or a status tone.",
+      "inputs": "play: a rising edge restarts the melody from the beginning.",
+      "outputs": "playing: true while the melody runs.",
+      "params": "pin: buzzer pin. notes: frequencies in Hz (0 = rest). durations: length of each note in ms (same length as notes). repeat: start again after the end.",
+      "formula": "Each note plays for durations[i] ms, then the next. A note of 0 Hz is silence.",
+      "wiring": "button or condition → play; pin → buzzer (active or piezo). Show playing on an LED if you like.",
+      "example": "notes = 523, 659, 784, 1047 and durations = 150, 150, 150, 300: a short arpeggio.",
+      "errors": "Validation reports an error if notes and durations have different lengths or a duration is 0 or negative. A rising edge during playback restarts it from the beginning."
+    }
+  }
+}

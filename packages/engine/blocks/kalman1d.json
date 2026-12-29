@@ -1,0 +1,99 @@
+{
+  "id": "kalman1d",
+  "name_fa": "فیلتر کالمن یک‌بعدی",
+  "name_en": "1-D Kalman filter",
+  "category": "control",
+  "desc_fa": "سنسور نویزی را با مدل ساده‌ای از تغییرات و نویز اندازه‌گیری هموار می‌کند؛ اندازهٔ گام یادگیری خودکار است.",
+  "desc_en": "Smooths a noisy sensor using a simple model of change and measurement noise; the gain adapts automatically.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "اندازه‌گیری",
+      "label_en": "Measurement",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "تخمین",
+      "label_en": "Estimate",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "q",
+      "kind": "number",
+      "label_fa": "نویز فرایند Q (تغییر واقعی)",
+      "label_en": "Process noise Q (real change)",
+      "default": 0.01,
+      "min": 0
+    },
+    {
+      "name": "r",
+      "kind": "number",
+      "label_fa": "نویز اندازه‌گیری R",
+      "label_en": "Measurement noise R",
+      "default": 0.1,
+      "min": 1e-06
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_init = false;",
+        "float {{prefix}}_x = 0.0;",
+        "float {{prefix}}_p = 1.0;"
+      ],
+      "loop": "{ float z_ = {{in_in}}; if (!{{prefix}}_init) { {{prefix}}_init = true; {{prefix}}_x = z_; {{prefix}}_p = 1.0; } else { {{prefix}}_p += {{q}}; float k_ = {{prefix}}_p / ({{prefix}}_p + {{r}}); {{prefix}}_x += k_ * (z_ - {{prefix}}_x); {{prefix}}_p = (1.0 - k_) * {{prefix}}_p; } {{out}} = {{prefix}}_x; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_init = False",
+        "{{prefix}}_x = 0.0",
+        "{{prefix}}_p = 1.0"
+      ],
+      "loop": "z_ = {{in_in}}\nif not {{prefix}}_init:\n    {{prefix}}_init = True\n    {{prefix}}_x = z_\n    {{prefix}}_p = 1.0\nelse:\n    {{prefix}}_p += {{q}}\n    k_ = {{prefix}}_p / ({{prefix}}_p + {{r}})\n    {{prefix}}_x += k_ * (z_ - {{prefix}}_x)\n    {{prefix}}_p = (1.0 - k_) * {{prefix}}_p\n{{out}} = {{prefix}}_x"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "kalman1d"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "سنسور نویزی را هموار می‌کند بدون اینکه تغییرهای واقعی را خیلی دیر نشان دهد؛ مثلاً دمای ناپایدار یا فاصله‌سنج لرزان.",
+      "inputs": "اندازه‌گیری: عدد خام سنسور.",
+      "outputs": "out: تخمین هموار شده.",
+      "params": "Q: هرچه بزرگ‌تر، فیلتر به اندازه‌گیری‌ها بیشتر اعتماد می‌کند و سریع‌تر دنبال تغییر می‌رود. R: هرچه بزرگ‌تر، فیلتر نویز بیشتری حذف می‌کند ولی کندتر است.",
+      "formula": "پیش‌بینی: P = P + Q؛ بهره: K = P ÷ (P + R)؛ به‌روزرسانی: x = x + K·(z − x)؛ P = (1 − K)·P.",
+      "wiring": "سنسور فاصله → کالمن → نمایش یا آستانه.",
+      "example": "با Q = 0٫۰۱ و R = 0٫۱ و ورودی ثابت ۰ سپس ۱: تخمین بعد از نمونهٔ دوم حدود ۰٫۹۱ است.",
+      "errors": "اگر Q و R هر دو صفر یا منفی باشند، نتیجه نامعتبر است؛ R باید مثبت باشد. اولین نمونه مستقیم به‌عنوان تخمین اولیه گرفته می‌شود."
+    },
+    "en": {
+      "purpose": "Smooths a noisy sensor without reacting too late to real changes; for example an unstable temperature or a jittery distance sensor.",
+      "inputs": "Measurement: the raw sensor value.",
+      "outputs": "out: the smoothed estimate.",
+      "params": "Q: larger means the filter trusts measurements more and follows changes faster. R: larger means more noise is removed but the response is slower.",
+      "formula": "Predict: P = P + Q; gain: K = P ÷ (P + R); update: x = x + K·(z − x); P = (1 − K)·P.",
+      "wiring": "Distance sensor → Kalman → display or threshold.",
+      "example": "With Q = 0.01 and R = 0.1 and input 0 then 1: the estimate after the second sample is about 0.91.",
+      "errors": "R must be positive. The first sample is taken directly as the initial estimate."
+    }
+  }
+}

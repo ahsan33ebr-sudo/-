@@ -1,0 +1,16 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "blink1",
+      "block": "blink",
+      "params": {
+        "pin": 13,
+        "frequency": 1,
+        "duty": 50
+      }
+    }
+  ],
+  "wires": []
+}

@@ -1,0 +1,341 @@
+{
+  "id": "rpi5_mcp3008",
+  "name_fa": "Raspberry Pi 5 + MCP3008 ADC",
+  "name_en": "Raspberry Pi 5 + MCP3008 ADC",
+  "family": "sbc_raspberry_pi",
+  "mcu": "Broadcom BCM2712 (quad Cortex-A76, 2.4 GHz)",
+  "voltage": 3.3,
+  "flash_bytes": null,
+  "ram_bytes": null,
+  "led_pin": null,
+  "memory_note_en": "Program storage is the SD card, so no flash limit applies. RAM depends on the model: 4, 8 or 16 GB. Check the model you have. External MCP3008 10-bit SPI ADC on SPI0 (CE0). Channels CH0-CH7 are analogIn pins. Wire VDD and Vref to 3.3 V: the Raspberry Pi GPIO are 3.3 V only and must not see 5 V. Do not select the 1.1 V internal reference; the MCP3008 has none. Needs spidev and SPI enabled.",
+  "memory_note_fa": "حافظهٔ برنامه کارت SD است، پس حد فلش ندارد. RAM به مدل بستگی دارد: 4، 8 یا 16 گیگابایت. مدل خود را بررسی کنید. مبدل آنالوگ-به-دیجیتال خارجی MCP3008 (ده بیتی، SPI) روی SPI0 با CE0. کانال‌های CH0 تا CH7 پایهٔ analogIn هستند. VDD و Vref را روی ۳٫۳ ولت بگذارید: پایه‌های GPIO رزبری پای ۳٫۳ ولت هستند و نباید ۵ ولت ببینند. مرجع ۱٫۱ ولت داخلی را انتخاب نکنید؛ MCP3008 آن را ندارد. spidev و SPI لازم است.",
+  "pins": [
+    {
+      "name": "GPIO2",
+      "code": 2,
+      "physical": 3,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "i2c"
+      ]
+    },
+    {
+      "name": "GPIO3",
+      "code": 3,
+      "physical": 5,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "i2c"
+      ]
+    },
+    {
+      "name": "GPIO4",
+      "code": 4,
+      "physical": 7,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO14",
+      "code": 14,
+      "physical": 8,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "uart"
+      ]
+    },
+    {
+      "name": "GPIO15",
+      "code": 15,
+      "physical": 10,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "uart"
+      ]
+    },
+    {
+      "name": "GPIO17",
+      "code": 17,
+      "physical": 11,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO18",
+      "code": 18,
+      "physical": 12,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO27",
+      "code": 27,
+      "physical": 13,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO22",
+      "code": 22,
+      "physical": 15,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO23",
+      "code": 23,
+      "physical": 16,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO24",
+      "code": 24,
+      "physical": 18,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO10",
+      "code": 10,
+      "physical": 19,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO9",
+      "code": 9,
+      "physical": 21,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO25",
+      "code": 25,
+      "physical": 22,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO11",
+      "code": 11,
+      "physical": 23,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO8",
+      "code": 8,
+      "physical": 24,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO7",
+      "code": 7,
+      "physical": 26,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "spi"
+      ]
+    },
+    {
+      "name": "GPIO5",
+      "code": 5,
+      "physical": 29,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO6",
+      "code": 6,
+      "physical": 31,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO12",
+      "code": 12,
+      "physical": 32,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO13",
+      "code": 13,
+      "physical": 33,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO19",
+      "code": 19,
+      "physical": 35,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GPIO16",
+      "code": 16,
+      "physical": 36,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO26",
+      "code": 26,
+      "physical": 37,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO20",
+      "code": 20,
+      "physical": 38,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "GPIO21",
+      "code": 21,
+      "physical": 40,
+      "kinds": [
+        "digital",
+        "interrupt"
+      ]
+    },
+    {
+      "name": "CH0",
+      "code": 0,
+      "physical": null,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "CH1",
+      "code": 1,
+      "physical": null,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "CH2",
+      "code": 2,
+      "physical": null,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "CH3",
+      "code": 3,
+      "physical": null,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "CH4",
+      "code": 4,
+      "physical": null,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "CH5",
+      "code": 5,
+      "physical": null,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "CH6",
+      "code": 6,
+      "physical": null,
+      "kinds": [
+        "analogIn"
+      ]
+    },
+    {
+      "name": "CH7",
+      "code": 7,
+      "physical": null,
+      "kinds": [
+        "analogIn"
+      ]
+    }
+  ],
+  "runtime": "python3",
+  "upload": {
+    "method": "ssh",
+    "tool": "scp over SSH, then python3 on the board",
+    "programmer": "ssh",
+    "phone_uploadable": false,
+    "phone_note_en": "Upload needs an SSH connection to the board on the same network. A phone can do this only with an SSH app and a network that reaches the board. The program is copied as a .py file and run with python3.",
+    "phone_note_fa": "آپلود به برد با SSH و روی همان شبکه انجام می‌شود. برای گوشی باید یک برنامهٔ SSH و شبکه‌ای داشته باشید که برد را ببیند. برنامه به‌صورت فایل .py کپی و با python3 اجرا می‌شود."
+  },
+  "compiler": {
+    "fqbn": null,
+    "runtime": "python3",
+    "note": "No compile step. Block code is generated as Python 3 and checked with python3 -m py_compile on the board."
+  },
+  "static_status": "Package written with an external MCP3008 ADC. Analog channels are analogIn pins. Not hardware-tested."
+}

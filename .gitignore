@@ -1,0 +1,15 @@
+# Flutter / Dart build and cache output
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+# Python caches
+__pycache__/
+*.pyc
+# Generated output
+out/
+node_modules/
+.arena/

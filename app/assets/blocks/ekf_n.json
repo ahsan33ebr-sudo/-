@@ -1,0 +1,160 @@
+{
+  "id": "ekf_n",
+  "name_fa": "فیلتر کالمن توسعه‌یافته (EKF، مدل غیرخطی، تا ۴ حالت)",
+  "name_en": "Extended Kalman filter (nonlinear model, up to 4 states)",
+  "category": "control",
+  "desc_fa": "یک مدل غیرخطی را با عبارت‌های امن (مثل sin و sqrt) می‌گیرد و حالت‌ها را از اندازه‌گیری نویزی تخمین می‌زند. ژاکوبین‌ها به‌صورت عددی حساب می‌شوند.",
+  "desc_en": "Takes a nonlinear model written as safe expressions (such as sin and sqrt) and estimates the states from a noisy measurement. Jacobians are computed numerically.",
+  "inputs": [
+    {
+      "name": "u",
+      "label_fa": "ورودی سیستم u",
+      "label_en": "System input u",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "y",
+      "label_fa": "اندازه‌گیری نویزی y",
+      "label_en": "Noisy measurement y",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی تخمینی h(x)",
+      "label_en": "Estimated output h(x)",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "f",
+      "kind": "exprlist",
+      "label_fa": "مدل حالت f (عبارت‌ها با ; جدا؛ هر کدام x_i بعدی)",
+      "label_en": "State model f (expressions separated by ;, one per state)",
+      "default": "x0 + p0 * x1; x1"
+    },
+    {
+      "name": "h",
+      "kind": "expr",
+      "label_fa": "اندازه‌گیری h(x)",
+      "label_en": "Measurement h(x)",
+      "default": "x0"
+    },
+    {
+      "name": "p",
+      "kind": "list",
+      "label_fa": "ثابت‌ها p0..p7 (با کاما)",
+      "label_en": "Constants p0..p7 (comma-separated)",
+      "default": "0.01"
+    },
+    {
+      "name": "q",
+      "kind": "list",
+      "label_fa": "قطر Q، نویز فرایند (N عدد)",
+      "label_en": "Diagonal of Q, process noise (N numbers)",
+      "default": "0.0001, 0.01"
+    },
+    {
+      "name": "r",
+      "kind": "number",
+      "label_fa": "R، نویز اندازه‌گیری (> ۰)",
+      "label_en": "R, measurement noise (> 0)",
+      "default": 0.5,
+      "min": 1e-06
+    },
+    {
+      "name": "xinit",
+      "kind": "list",
+      "label_fa": "حالت اولیه x₀ (N عدد)",
+      "label_en": "Initial state x0 (N numbers)",
+      "default": "0, 0"
+    },
+    {
+      "name": "pinit",
+      "kind": "list",
+      "label_fa": "P₀ (N×N، سطر به سطر)",
+      "label_en": "P0 (N×N, row by row)",
+      "default": "1, 0, 0, 1"
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "دورهٔ نمونه‌برداری (ثانیه)",
+      "label_en": "Sample period (s)",
+      "default": 0.01,
+      "min": 0.002,
+      "max": 0.5
+    },
+    {
+      "name": "u_default",
+      "kind": "number",
+      "label_fa": "u (وقتی وصل نیست)",
+      "label_en": "u (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "y_default",
+      "kind": "number",
+      "label_fa": "y (وقتی وصل نیست)",
+      "label_en": "y (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_x[{{f_n}}] = {{xinit}};",
+        "float {{prefix}}_P[{{f_n}} * {{f_n}}] = {{pinit}};",
+        "const float {{prefix}}_Q[] = {{q}};",
+        "float {{prefix}}_fp(int i, const float x[], float u) { switch (i) { case 0: return {{f_0}}; case 1: return {{f_1}}; case 2: return {{f_2}}; case 3: return {{f_3}}; default: return 0.0; } }",
+        "float {{prefix}}_hm(const float x[], float u) { return {{h}}; }"
+      ],
+      "loop": "{ const int N_ = (int)(sizeof({{prefix}}_x) / sizeof({{prefix}}_x[0])); float u_ = {{in_u}}; float y_ = {{in_y}}; const float dl_ = 0.001; float F_[16]; float H_[4]; float xa_[4]; float xb_[4]; float xp_[4]; float Pp_[16]; float t_[16]; float PH_[4]; float K_[4]; for (int i_ = 0; i_ < N_; i_++) { xp_[i_] = {{prefix}}_fp(i_, {{prefix}}_x, u_); } for (int i_ = 0; i_ < N_; i_++) { for (int j_ = 0; j_ < N_; j_++) { for (int k_ = 0; k_ < N_; k_++) { xa_[k_] = {{prefix}}_x[k_]; xb_[k_] = {{prefix}}_x[k_]; } xa_[j_] += dl_; xb_[j_] -= dl_; F_[i_ * N_ + j_] = ({{prefix}}_fp(i_, xa_, u_) - {{prefix}}_fp(i_, xb_, u_)) / (2.0 * dl_); } } for (int i_ = 0; i_ < N_; i_++) { for (int j_ = 0; j_ < N_; j_++) { float s_ = 0.0; for (int k_ = 0; k_ < N_; k_++) { s_ += F_[i_ * N_ + k_] * {{prefix}}_P[k_ * N_ + j_]; } t_[i_ * N_ + j_] = s_; } } for (int i_ = 0; i_ < N_; i_++) { for (int j_ = 0; j_ < N_; j_++) { float s_ = 0.0; for (int k_ = 0; k_ < N_; k_++) { s_ += t_[i_ * N_ + k_] * F_[j_ * N_ + k_]; } Pp_[i_ * N_ + j_] = s_ + (i_ == j_ ? {{prefix}}_Q[i_] : 0.0); } } for (int j_ = 0; j_ < N_; j_++) { for (int k_ = 0; k_ < N_; k_++) { xa_[k_] = xp_[k_]; xb_[k_] = xp_[k_]; } xa_[j_] += dl_; xb_[j_] -= dl_; H_[j_] = ({{prefix}}_hm(xa_, u_) - {{prefix}}_hm(xb_, u_)) / (2.0 * dl_); } float yh_ = {{prefix}}_hm(xp_, u_); for (int i_ = 0; i_ < N_; i_++) { float s_ = 0.0; for (int j_ = 0; j_ < N_; j_++) { s_ += Pp_[i_ * N_ + j_] * H_[j_]; } PH_[i_] = s_; } float S_ = {{r}}; for (int i_ = 0; i_ < N_; i_++) { S_ += H_[i_] * PH_[i_]; } for (int i_ = 0; i_ < N_; i_++) { K_[i_] = PH_[i_] / S_; } float e_ = y_ - yh_; for (int i_ = 0; i_ < N_; i_++) { {{prefix}}_x[i_] = xp_[i_] + K_[i_] * e_; } for (int i_ = 0; i_ < N_; i_++) { for (int j_ = 0; j_ < N_; j_++) { {{prefix}}_P[i_ * N_ + j_] = Pp_[i_ * N_ + j_] - K_[i_] * PH_[j_]; } } {{out}} = {{prefix}}_hm({{prefix}}_x, u_); }"
+    },
+    "python": {
+      "state": [
+        "def {{prefix}}_fp(i, x, u):\n    fs_ = [{{f_0}}, {{f_1}}, {{f_2}}, {{f_3}}]\n    return fs_[i]",
+        "def {{prefix}}_hm(x, u):\n    return {{h}}",
+        "{{prefix}}_x = {{xinit}}",
+        "{{prefix}}_P = {{pinit}}",
+        "{{prefix}}_Q = {{q}}"
+      ],
+      "loop": "N_ = len({{prefix}}_x)\nu_ = {{in_u}}\ny_ = {{in_y}}\ndl_ = 0.001\nxp_ = [0.0] * N_\nfor i_ in range(N_):\n    xp_[i_] = {{prefix}}_fp(i_, {{prefix}}_x, u_)\nF_ = [0.0] * (N_ * N_)\nfor i_ in range(N_):\n    for j_ in range(N_):\n        xa_ = list({{prefix}}_x)\n        xb_ = list({{prefix}}_x)\n        xa_[j_] += dl_\n        xb_[j_] -= dl_\n        F_[i_ * N_ + j_] = ({{prefix}}_fp(i_, xa_, u_) - {{prefix}}_fp(i_, xb_, u_)) / (2.0 * dl_)\nt_ = [0.0] * (N_ * N_)\nfor i_ in range(N_):\n    for j_ in range(N_):\n        s_ = 0.0\n        for k_ in range(N_):\n            s_ += F_[i_ * N_ + k_] * {{prefix}}_P[k_ * N_ + j_]\n        t_[i_ * N_ + j_] = s_\nPp_ = [0.0] * (N_ * N_)\nfor i_ in range(N_):\n    for j_ in range(N_):\n        s_ = 0.0\n        for k_ in range(N_):\n            s_ += t_[i_ * N_ + k_] * F_[j_ * N_ + k_]\n        Pp_[i_ * N_ + j_] = s_ + ({{prefix}}_Q[i_] if i_ == j_ else 0.0)\nH_ = [0.0] * N_\nfor j_ in range(N_):\n    xa_ = list(xp_)\n    xb_ = list(xp_)\n    xa_[j_] += dl_\n    xb_[j_] -= dl_\n    H_[j_] = ({{prefix}}_hm(xa_, u_) - {{prefix}}_hm(xb_, u_)) / (2.0 * dl_)\nyh_ = {{prefix}}_hm(xp_, u_)\nPH_ = [0.0] * N_\nfor i_ in range(N_):\n    s_ = 0.0\n    for j_ in range(N_):\n        s_ += Pp_[i_ * N_ + j_] * H_[j_]\n    PH_[i_] = s_\nS_ = {{r}}\nfor i_ in range(N_):\n    S_ += H_[i_] * PH_[i_]\nK_ = [PH_[i_] / S_ for i_ in range(N_)]\ne_ = y_ - yh_\nfor i_ in range(N_):\n    {{prefix}}_x[i_] = xp_[i_] + K_[i_] * e_\nfor i_ in range(N_):\n    for j_ in range(N_):\n        {{prefix}}_P[i_ * N_ + j_] = Pp_[i_ * N_ + j_] - K_[i_] * PH_[j_]\n{{out}} = {{prefix}}_hm({{prefix}}_x, u_)"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "ekf_n"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "تخمین حالت‌های یک سیستم غیرخطی از اندازه‌گیری نویزی. مدل را با عبارت‌های ساده می‌نویسید؛ مثلاً مدل آونگ یا موتور.",
+      "inputs": "u: ورودی سیستم (اختیاری). y: اندازه‌گیری نویزی.",
+      "outputs": "out: خروجی تخمینی h(x) پس از به‌روزرسانی.",
+      "params": "f: مدل حالت، یک عبارت برای هر حالت، با ; جدا (x0، x1، ... و u و p0، p1، ...). h: اندازه‌گیری (یک عبارت). p: ثابت‌ها. q: قطر Q. r: نویز اندازه‌گیری. xinit و pinit: حالت و کوواریانس اولیه.",
+      "formula": "x⁻ = f(x, u)؛ F = ∂f/∂x (تفاضل مرکزی)؛ P⁻ = F·P·Fᵀ + Q؛ H = ∂h/∂x؛ S = H·P⁻·Hᵀ + R؛ K = P⁻·Hᵀ ÷ S؛ x = x⁻ + K·(y − h(x⁻)).",
+      "wiring": "سنسور نویزی → y؛ ورودی سیستم (در صورت وجود) → u؛ خروجی → نمایش یا کنترل.",
+      "example": "پیش‌فرض: مدل سرعت ثابت با p0 = زمان نمونه (۰٫۰۱). مدل آونگ (تقریبی): f = x0 + p0*x1; x1 - p0*p1*sin(x0) با p = 0.01, 9.81 و h = x0. برای آونگ، q و r را کوچک انتخاب کنید.",
+      "errors": "عبارت ناشناخته، x بیشتر از تعداد حالت، p بیشتر از تعداد ثابت‌ها، یا علائم مجاز نبودن (مثل ; داخل h) خطای عبارت می‌دهد. توابع مجاز: sin، cos، sqrt، abs، exp و ثابت pi. تقسیم بر صفر یا sqrt از عدد منفی نتیجهٔ نامعتبر می‌دهد؛ مدل را طوری بنویسید که این حالت پیش نیاید."
+    },
+    "en": {
+      "purpose": "Estimates the states of a nonlinear system from a noisy measurement. You write the model as simple expressions, for example a pendulum or a motor.",
+      "inputs": "u: system input (optional). y: noisy measurement.",
+      "outputs": "out: estimated output h(x) after the update.",
+      "params": "f: state model, one expression per state, separated by ; (x0, x1, ..., u, and p0, p1, ...). h: measurement (one expression). p: constants. q: diagonal of Q. r: measurement noise. xinit and pinit: initial state and covariance.",
+      "formula": "x⁻ = f(x, u); F = ∂f/∂x (central differences); P⁻ = F·P·Fᵀ + Q; H = ∂h/∂x; S = H·P⁻·Hᵀ + R; K = P⁻·Hᵀ ÷ S; x = x⁻ + K·(y − h(x⁻)).",
+      "wiring": "noisy sensor → y; system input (if any) → u; output → display or control.",
+      "example": "Default: constant-velocity model with p0 = sample time (0.01). Pendulum (approximate): f = x0 + p0*x1; x1 - p0*p1*sin(x0) with p = 0.01, 9.81 and h = x0. DC motor speed: f = x0 + p0*(p1*u - p2*x0) with p = 0.01, 0.5, 0.2 and h = x0. Keep q and r small for these.",
+      "errors": "An unknown name, x beyond the state count, p beyond the constant count, or a character not allowed (such as ; inside h) gives an expression error. Allowed functions: sin, cos, sqrt, abs, exp and the constant pi. Division by zero or sqrt of a negative number gives an invalid result; write the model so that this does not happen."
+    }
+  }
+}

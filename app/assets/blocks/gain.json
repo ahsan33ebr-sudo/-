@@ -1,0 +1,72 @@
+{
+  "id": "gain",
+  "name_fa": "ضریب (Gain)",
+  "name_en": "Gain",
+  "category": "math",
+  "desc_fa": "ورودی را در یک ضریب ثابت ضرب می‌کند.",
+  "desc_en": "Multiplies the input by a constant factor.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "In",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Out",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "k",
+      "kind": "number",
+      "label_fa": "ضریب",
+      "label_en": "Factor",
+      "default": 1
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = ({{in_in}}) * {{k}};"
+    },
+    "python": {
+      "loop": "{{out}} = ({{in_in}}) * {{k}}"
+    }
+  },
+  "sim": {
+    "type": "math",
+    "params": {
+      "op": "gain"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "ورودی را ضرب در یک عدد می‌کند (مثلاً تبدیل واحد).",
+      "inputs": "in: عدد.",
+      "outputs": "out: ورودی × ضریب.",
+      "params": "k: ضریب.",
+      "formula": "out = in × k",
+      "wiring": "ورودی را به یک سنسور وصل کنید.",
+      "example": "LM35 × ۱.۸ = دما بر حسب تفاوت فارنهایت (قبل از جمع ۳۲).",
+      "errors": "ورودی وصل نشده → خطا."
+    },
+    "en": {
+      "purpose": "Multiplies the input by a number (e.g. unit conversion).",
+      "inputs": "in: number.",
+      "outputs": "out: input × factor.",
+      "params": "k: factor.",
+      "formula": "out = in × k",
+      "wiring": "Connect a sensor to the input.",
+      "example": "LM35 × 1.8 (before adding 32 for Fahrenheit).",
+      "errors": "Unconnected input → error."
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "id": "iir",
+  "name_fa": "فیلتر IIR (بای‌کواد)",
+  "name_en": "IIR filter (biquad)",
+  "category": "control",
+  "desc_fa": "فیلتر بازگشتی درجه ۲ (بای‌کواد) با ضرایب دلخواه؛ برای پایین‌گذر، بالاگذر یا میان‌گذر با ضرایب محاسبه‌شده.",
+  "desc_en": "Second-order recursive (biquad) filter with custom coefficients; for low-pass, high-pass or band-pass with computed coefficients.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی فیلتر",
+      "label_en": "Filter output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "b0",
+      "kind": "number",
+      "label_fa": "b0",
+      "label_en": "b0",
+      "default": 1
+    },
+    {
+      "name": "b1",
+      "kind": "number",
+      "label_fa": "b1",
+      "label_en": "b1",
+      "default": 0
+    },
+    {
+      "name": "b2",
+      "kind": "number",
+      "label_fa": "b2",
+      "label_en": "b2",
+      "default": 0
+    },
+    {
+      "name": "a1",
+      "kind": "number",
+      "label_fa": "a1",
+      "label_en": "a1",
+      "default": 0
+    },
+    {
+      "name": "a2",
+      "kind": "number",
+      "label_fa": "a2",
+      "label_en": "a2",
+      "default": 0
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_x1 = 0.0;",
+        "float {{prefix}}_x2 = 0.0;",
+        "float {{prefix}}_y1 = 0.0;",
+        "float {{prefix}}_y2 = 0.0;"
+      ],
+      "loop": "{ float x_ = {{in_in}}; float y_ = {{b0}} * x_ + {{b1}} * {{prefix}}_x1 + {{b2}} * {{prefix}}_x2 - {{a1}} * {{prefix}}_y1 - {{a2}} * {{prefix}}_y2; {{prefix}}_x2 = {{prefix}}_x1; {{prefix}}_x1 = x_; {{prefix}}_y2 = {{prefix}}_y1; {{prefix}}_y1 = y_; {{out}} = y_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_x1 = 0.0",
+        "{{prefix}}_x2 = 0.0",
+        "{{prefix}}_y1 = 0.0",
+        "{{prefix}}_y2 = 0.0"
+      ],
+      "loop": "x_ = {{in_in}}\ny_ = {{b0}} * x_ + {{b1}} * {{prefix}}_x1 + {{b2}} * {{prefix}}_x2 - {{a1}} * {{prefix}}_y1 - {{a2}} * {{prefix}}_y2\n{{prefix}}_x2 = {{prefix}}_x1\n{{prefix}}_x1 = x_\n{{prefix}}_y2 = {{prefix}}_y1\n{{prefix}}_y1 = y_\n{{out}} = y_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "iir"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "فیلتر دیجیتال درجه ۲ با ضرایب دلخواه؛ با انتخاب درست ضرایب می‌توان پایین‌گذر، بالاگذر یا میان‌گذر ساخت.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: خروجی فیلتر.",
+      "params": "b0، b1، b2 ضرایب ورودی و a1، a2 ضرایب بازگشتی (a0 = 1 فرض می‌شود).",
+      "formula": "y = b0·x + b1·x₋₁ + b2·x₋₂ − a1·y₋₁ − a2·y₋₂ (هر نمونه).",
+      "wiring": "سنسور → IIR → نمایش یا آستانه؛ ضرایب را از بیرون (مثلاً جدول طراحی فیلتر) وارد کنید.",
+      "example": "b0=1 و بقیه صفر: خروجی برابر ورودی است. b0=b1=0.5: میانگین دو نمونه.",
+      "errors": "ضرایب ناپایدار (قطب‌ها بیرون دایرهٔ واحد) خروجی را بی‌نهایت می‌کنند؛ بلاک هشداری نمی‌دهد."
+    },
+    "en": {
+      "purpose": "A second-order digital filter with custom coefficients; choosing the right coefficients gives a low-pass, high-pass or band-pass filter.",
+      "inputs": "Input: a number.",
+      "outputs": "out: the filter output.",
+      "params": "b0, b1, b2 are input coefficients and a1, a2 are feedback coefficients (a0 = 1 is assumed).",
+      "formula": "y = b0·x + b1·x₋₁ + b2·x₋₂ − a1·y₋₁ − a2·y₋₂ (each sample).",
+      "wiring": "Sensor → IIR → display or threshold; compute the coefficients elsewhere (for example a filter design table) and enter them.",
+      "example": "b0=1 and the rest zero: output equals input. b0=b1=0.5: average of two samples.",
+      "errors": "Unstable coefficients (poles outside the unit circle) make the output grow without limit; the block does not warn."
+    }
+  }
+}

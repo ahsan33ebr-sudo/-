@@ -1,0 +1,87 @@
+{
+  "id": "peak_hold",
+  "name_fa": "نگهدارنده قله",
+  "name_en": "Peak hold",
+  "category": "math",
+  "desc_fa": "بیشترین مقدار ورودی را نگه می‌دارد و با سرعت مشخص کاهش می‌دهد. برای نمایش قلهٔ سیگنال.",
+  "desc_en": "Holds the highest input value and lets it fall at a set rate. For displaying signal peaks.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "قلهٔ نگه‌داشته‌شده",
+      "label_en": "Held peak",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "decay",
+      "kind": "number",
+      "label_fa": "سرعت کاهش (واحد در ثانیه)",
+      "label_en": "Fall rate (units per second)",
+      "default": 0.5,
+      "min": 0
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.05,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_pk = 0.0;"
+      ],
+      "loop": "{ float x_ = {{in_in}}; float q_ = {{prefix}}_pk - {{decay}} * {{sample_ms}} / 1000.0; {{prefix}}_pk = (x_ > q_) ? x_ : q_; {{out}} = {{prefix}}_pk; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_pk = 0.0"
+      ],
+      "loop": "x_ = {{in_in}}\nq_ = {{prefix}}_pk - {{decay}} * {{sample_ms}} / 1000.0\n{{prefix}}_pk = x_ if x_ > q_ else q_\n{{out}} = {{prefix}}_pk"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "peak_hold"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "قلهٔ سیگنال را نگه می‌دارد تا بعد از رسیدن به اوج، به‌آرامی پایین بیاید؛ مثلاً برای نمایش بیشترین ولتاژ.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: بیشینهٔ نگه‌داشته‌شده.",
+      "params": "سرعت کاهش: چند واحد در ثانیه خروجی پایین می‌آید.",
+      "formula": "خروجی = max(ورودی، خروجی قبلی − سرعت×دورهٔ نمونه).",
+      "wiring": "سنسور → نگهدارنده قله → نمایش یا هشدار.",
+      "example": "سرعت کاهش ۰٫۵ با نمونه‌برداری ۵۰ میلی‌ثانیه: در هر نمونه ۰٫۰۲۵ کم می‌شود.",
+      "errors": "سرعت کاهش صفر یعنی قله تا ابد نگه داشته می‌شود تا بلاک ریست شود."
+    },
+    "en": {
+      "purpose": "Holds the peak of a signal and then lets it drop slowly; for example to show the maximum voltage.",
+      "inputs": "Input: a number.",
+      "outputs": "out: the held peak.",
+      "params": "Fall rate: how many units per second the output drops.",
+      "formula": "Output = max(input, previous output − rate × sample period).",
+      "wiring": "Sensor → peak hold → display or alarm.",
+      "example": "Fall rate 0.5 with a 50 ms sample: drops by 0.025 each sample.",
+      "errors": "A fall rate of zero holds the peak forever; this block has no reset input yet."
+    }
+  }
+}

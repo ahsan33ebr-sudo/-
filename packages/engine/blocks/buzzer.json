@@ -1,0 +1,102 @@
+{
+  "id": "buzzer",
+  "name_fa": "بوزر (بوق)",
+  "name_en": "Buzzer",
+  "category": "actuators",
+  "desc_fa": "با ورودی روشن/خاموش یک تُن با فرکانس مشخص پخش می‌کند؛ از تابع tone() خود Arduino استفاده می‌کند.",
+  "desc_en": "Plays a tone at a set frequency when on; uses Arduino's own tone() function, no library.",
+  "inputs": [
+    {
+      "name": "on",
+      "label_fa": "روشن",
+      "label_en": "On",
+      "type": "bool",
+      "required": true
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "label_fa": "پایه",
+      "label_en": "Pin",
+      "default": 8
+    },
+    {
+      "name": "frequency",
+      "kind": "int",
+      "label_fa": "فرکانس (هرتز)",
+      "label_en": "Frequency (Hz)",
+      "default": 1000,
+      "min": 50,
+      "max": 10000,
+      "unit": "Hz"
+    },
+    {
+      "name": "on_default",
+      "kind": "bool",
+      "label_fa": "روشن (وقتی وصل نیست)",
+      "label_en": "On (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_prev = false;"
+      ],
+      "setup": "pinMode({{pin}}, OUTPUT);",
+      "loop": "{ bool on_ = ({{in_on}}); if (on_ != {{prefix}}_prev) { {{prefix}}_prev = on_; if (on_) { tone({{pin}}, {{frequency}}); } else { noTone({{pin}}); } } }"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "state": [
+        "{{prefix}}_prev = False",
+        "{{prefix}}_pwm = None"
+      ],
+      "setup": "GPIO.setup({{pin}}, GPIO.OUT)\n{{prefix}}_pwm = GPIO.PWM({{pin}}, {{frequency}})",
+      "loop": "on_ = bool({{in_on}})\nif on_ != {{prefix}}_prev:\n    {{prefix}}_prev = on_\n    if on_:\n        {{prefix}}_pwm.start(50)\n    else:\n        {{prefix}}_pwm.stop()"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "buzzer",
+      "pin": "pin",
+      "frequency": "frequency"
+    }
+  },
+  "safety": [
+    {
+      "fa": "بوزر فعال (با مدار داخلی) یا غیرفعال (پیزو) فرق دارد؛ برای بوزر پیزو از tone() استفاده کنید، برای بوزر فعال فرکانس را تغییر ندهید.",
+      "en": "Active buzzers have their own oscillator; passive (piezo) buzzers need tone(). Do not change the frequency of an active buzzer."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "یک بوق صوتی را روشن و خاموش می‌کند؛ برای هشدار یا تأیید عمل.",
+      "inputs": "روشن: وقتی درست است بوق روشن می‌شود.",
+      "outputs": "بدون خروجی.",
+      "params": "پایه، فرکانس تُن (هرتز) و مقدار پیش‌فرض روشن بودن.",
+      "formula": "وقتی ورودی عوض شود: tone(پایه، فرکانس) یا noTone(پایه).",
+      "wiring": "مقایسه → بوزر: وقتی دما بالا رفت بوق بزند.",
+      "example": "فرکانس ۱۰۰۰ هرتز یک تُن واضح است.",
+      "errors": "ملودی (چند نُت پشت‌سرهم) در این بلاک نیست؛ برای آن یک بلاک جدا لازم است."
+    },
+    "en": {
+      "purpose": "Turns an audio buzzer on and off; for an alarm or a confirmation beep.",
+      "inputs": "On: the buzzer sounds when this input is true.",
+      "outputs": "No output.",
+      "params": "Pin, tone frequency in Hz, and the default on/off state when unconnected.",
+      "formula": "When the input changes: tone(pin, frequency) or noTone(pin).",
+      "wiring": "Comparison → buzzer: sound an alarm when the temperature is high.",
+      "example": "A frequency of 1000 Hz gives a clear tone.",
+      "errors": "Melodies (a sequence of notes) are not in this block; they need a separate block."
+    }
+  }
+}

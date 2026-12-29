@@ -1,0 +1,178 @@
+{
+  "id": "esc_servo",
+  "name_fa": "ESC موتور بدون جاروبک (پالس سروو با آماده‌سازی)",
+  "name_en": "ESC for brushless motors (servo pulse with arming)",
+  "category": "actuators",
+  "desc_fa": "یک ESC را با پالس ۱۰۰۰ تا ۲۰۰۰ میکروثانیه (با کتابخانهٔ Servo) راه می‌اندازد. پس از فعال‌شدن، مدت آماده‌سازی با گاز صفر می‌گذرد؛ اگر فعال نباشد، پالس حداقل (توقف) فرستاده می‌شود.",
+  "desc_en": "Drives an ESC with a 1000 to 2000 µs pulse (using the Servo library). After enabling, the arming time is spent at minimum throttle; when not enabled the minimum (stop) pulse is sent.",
+  "inputs": [
+    {
+      "name": "throttle",
+      "label_fa": "گاز (۰ تا ۱)",
+      "label_en": "Throttle (0 to 1)",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "enable",
+      "label_fa": "فعال",
+      "label_en": "Enable",
+      "type": "bool",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pulse_us",
+      "label_fa": "پهنای پالس (میکروثانیه)",
+      "label_en": "Pulse width (µs)",
+      "type": "float"
+    },
+    {
+      "name": "armed",
+      "label_fa": "آماده (گاز آزاد)",
+      "label_en": "Armed (throttle live)",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pinType": "digital",
+      "label_fa": "پایهٔ سیگنال ESC",
+      "label_en": "ESC signal pin",
+      "default": 9
+    },
+    {
+      "name": "min_us",
+      "kind": "number",
+      "label_fa": "پالس حداقل (میکروثانیه)",
+      "label_en": "Minimum pulse (µs)",
+      "default": 1000,
+      "min": 500
+    },
+    {
+      "name": "max_us",
+      "kind": "number",
+      "label_fa": "پالس حداکثر (میکروثانیه)",
+      "label_en": "Maximum pulse (µs)",
+      "default": 2000,
+      "max": 2500
+    },
+    {
+      "name": "arm_ms",
+      "kind": "number",
+      "label_fa": "مدت آماده‌سازی (میلی‌ثانیه)",
+      "label_en": "Arming time (ms)",
+      "default": 2000,
+      "min": 0
+    },
+    {
+      "name": "throttle_default",
+      "kind": "number",
+      "label_fa": "گاز (وقتی وصل نیست)",
+      "label_en": "Throttle (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "enable_default",
+      "kind": "bool",
+      "label_fa": "فعال (وقتی وصل نیست)",
+      "label_en": "Enable (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [
+    "arduino_uno",
+    "arduino_nano",
+    "arduino_mega",
+    "nucleo_f401re",
+    "nano_33_iot",
+    "esp8266_nodemcu",
+    "esp8266_d1_mini",
+    "rpipico",
+    "rpipico2",
+    "rpi4",
+    "rpi5",
+    "rpi4_mcp3008",
+    "rpi5_mcp3008",
+    "esp32_devkit_v1",
+    "esp32s2_devkit",
+    "esp32s3_devkit",
+    "esp32c3_devkit",
+    "esp32c6_devkit",
+    "esp32h2_devkit"
+  ],
+  "sample_time": 0.0,
+  "code": {
+    "cpp": {
+      "includes": [
+        "#if defined(ARDUINO_ARCH_ESP32)",
+        "#include <ESP32Servo.h>",
+        "#else",
+        "#include <Servo.h>",
+        "#endif"
+      ],
+      "state": [
+        "Servo {{prefix}}_srv;",
+        "bool {{prefix}}_ok = false;",
+        "unsigned long {{prefix}}_t_en = 0;",
+        "bool {{prefix}}_was = false;"
+      ],
+      "setup": "{{prefix}}_srv.attach({{pin}}, (int)({{min_us}}), (int)({{max_us}})); {{prefix}}_srv.writeMicroseconds((int)({{min_us}}));",
+      "loop": "{ bool en_ = {{in_enable}}; float th_ = {{in_throttle}}; if (th_ < 0.0) { th_ = 0.0; } if (th_ > 1.0) { th_ = 1.0; } unsigned long now_ = millis(); float pw_ = {{min_us}}; if (!en_) { {{prefix}}_was = false; {{prefix}}_ok = false; } else { if (!{{prefix}}_was) { {{prefix}}_was = true; {{prefix}}_t_en = now_; {{prefix}}_ok = false; } if (!{{prefix}}_ok && now_ - {{prefix}}_t_en >= {{arm_ms}}) { {{prefix}}_ok = true; } if ({{prefix}}_ok) { pw_ = {{min_us}} + th_ * ({{max_us}} - {{min_us}}); } } {{prefix}}_srv.writeMicroseconds((int)(pw_ + 0.5)); {{out_pulse_us}} = pw_; {{out_armed}} = {{prefix}}_ok; }"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "state": [
+        "{{prefix}}_pwm = None",
+        "{{prefix}}_ok = False",
+        "{{prefix}}_t_en = 0",
+        "{{prefix}}_was = False"
+      ],
+      "setup": "GPIO.setup({{pin}}, GPIO.OUT)\n{{prefix}}_pwm = GPIO.PWM({{pin}}, 50)\n{{prefix}}_pwm.start({{min_us}} / 20000.0 * 100.0)",
+      "loop": "en_ = bool({{in_enable}})\nth_ = min(1.0, max(0.0, float({{in_throttle}})))\nnow_ = _ms()\npw_ = float({{min_us}})\nif not en_:\n    {{prefix}}_was = False\n    {{prefix}}_ok = False\nelse:\n    if not {{prefix}}_was:\n        {{prefix}}_was = True\n        {{prefix}}_t_en = now_\n        {{prefix}}_ok = False\n    if not {{prefix}}_ok and now_ - {{prefix}}_t_en >= {{arm_ms}}:\n        {{prefix}}_ok = True\n    if {{prefix}}_ok:\n        pw_ = {{min_us}} + th_ * ({{max_us}} - {{min_us}})\n{{prefix}}_pwm.ChangeDutyCycle(pw_ / 20000.0 * 100.0)\n{{out_pulse_us}} = pw_\n{{out_armed}} = {{prefix}}_ok"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "esc_servo"
+    }
+  },
+  "safety": [
+    {
+      "fa": "ملخ را قبل از آماده‌سازی و تست بدون بار برنده کنید؛ موتور را فقط پس از اطمینان از امنیت محیط روشن کنید.",
+      "en": "Remove the propeller for the first tests; power the motor only after the area is safe."
+    },
+    {
+      "fa": "ESC و Uno باید زمین مشترک داشته باشند. تغذیهٔ موتور را از پایهٔ ۵ ولت Uno نگیرید؛ از باتری یا منبع جداگانهٔ مناسب استفاده کنید.",
+      "en": "The ESC and the Uno must share ground. Do not power the motor from the Uno 5 V pin; use a battery or a suitable separate supply."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "راه‌اندازی یک ESC موتور بدون جاروبک (مثل موتور پروانه) با پالس سروو. با آماده‌سازی ایمن: پس از فعال‌شدن، ESC اول با گاز صفر آماده می‌شود و بعد گاز آزاد می‌شود.",
+      "inputs": "throttle: گاز بین ۰ و ۱. enable: فعال‌سازی؛ وقتی false است پالس حداقل (توقف) فرستاده می‌شود.",
+      "outputs": "pulse_us: پهنای پالس فعلی. armed: true وقتی گاز زنده است.",
+      "params": "pin: پایهٔ سیگنال. min_us و max_us: پالس حداقل و حداکثر (معمولاً ۱۰۰۰ و ۲۰۰۰). arm_ms: مدت آماده‌سازی.",
+      "formula": "پالس = min + گاز × (max − min) وقتی آماده است؛ در غیر این صورت پالس = min.",
+      "wiring": "سیگنال ESC → پایهٔ انتخابی؛ زمین ESC → زمین Uno؛ تغذیهٔ ESC از باتری جداگانه (نه از Uno).",
+      "example": "min = 1000، max = 2000، arm = 2000 ms. با گاز 0.5 پالس 1500 µs می‌شود، پس از آماده‌سازی.",
+      "errors": "min و max باید ۵۰۰ ≤ min < max ≤ ۲۵۰۰ باشند. Servo.h کتابخانهٔ داخلی Arduino است. تست با ESC و موتور واقعی انجام نشده است؛ وضعیت سخت‌افزار در انتظار است."
+    },
+    "en": {
+      "purpose": "Drives a brushless ESC (for example a propeller motor) with a servo pulse, with a safe arming sequence: after enabling, the ESC is armed at zero throttle, then the throttle becomes live.",
+      "inputs": "throttle: 0 to 1. enable: when false the minimum (stop) pulse is sent.",
+      "outputs": "pulse_us: current pulse width. armed: true when the throttle is live.",
+      "params": "pin: signal pin. min_us and max_us: minimum and maximum pulse (typically 1000 and 2000). arm_ms: arming time.",
+      "formula": "Pulse = min + throttle × (max − min) when armed; otherwise pulse = min.",
+      "wiring": "ESC signal → chosen pin; ESC ground → Uno ground; ESC power from a separate battery (not from the Uno).",
+      "example": "min = 1000, max = 2000, arm = 2000 ms. Throttle 0.5 gives a 1500 µs pulse after arming.",
+      "errors": "min and max must satisfy 500 ≤ min < max ≤ 2500. Servo.h is a built-in Arduino library. Not tested with a real ESC or motor; hardware status is pending."
+    }
+  }
+}

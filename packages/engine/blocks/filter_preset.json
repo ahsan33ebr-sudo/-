@@ -1,0 +1,160 @@
+{
+  "id": "filter_preset",
+  "name_fa": "فیلتر آماده (پایین/بالا/میان‌گذر، ناچ)",
+  "name_en": "Preset filter (low/high/band-pass, notch)",
+  "category": "control",
+  "desc_fa": "فیلتر دوم‌درجه با نوع و فرکانس قطع و Q تنظیم‌شدنی؛ ضرایب خودکار محاسبه می‌شوند.",
+  "desc_en": "Second-order filter with selectable type, cutoff frequency and Q; coefficients are computed automatically.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی فیلتر",
+      "label_en": "Filter output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "ftype",
+      "kind": "enum",
+      "label_fa": "نوع فیلتر",
+      "label_en": "Filter type",
+      "default": "lowpass",
+      "options": [
+        {
+          "value": "lowpass",
+          "label_fa": "پایین‌گذر",
+          "label_en": "Low-pass",
+          "code": {
+            "cpp": "0",
+            "python": "0"
+          }
+        },
+        {
+          "value": "highpass",
+          "label_fa": "بالاگذر",
+          "label_en": "High-pass",
+          "code": {
+            "cpp": "1",
+            "python": "1"
+          }
+        },
+        {
+          "value": "bandpass",
+          "label_fa": "میان‌گذر",
+          "label_en": "Band-pass",
+          "code": {
+            "cpp": "2",
+            "python": "2"
+          }
+        },
+        {
+          "value": "notch",
+          "label_fa": "ناچ (حذف باند)",
+          "label_en": "Notch",
+          "code": {
+            "cpp": "3",
+            "python": "3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cutoff",
+      "kind": "number",
+      "label_fa": "فرکانس قطع / مرکز (هرتز)",
+      "label_en": "Cutoff / centre (Hz)",
+      "default": 5,
+      "min": 0.01,
+      "unit": "Hz"
+    },
+    {
+      "name": "q",
+      "kind": "number",
+      "label_fa": "Q (کیفیت)",
+      "label_en": "Q (quality)",
+      "default": 0.707,
+      "min": 0.1,
+      "max": 20
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_ok = false;",
+        "float {{prefix}}_b0 = 0.0;",
+        "float {{prefix}}_b1 = 0.0;",
+        "float {{prefix}}_b2 = 0.0;",
+        "float {{prefix}}_a1 = 0.0;",
+        "float {{prefix}}_a2 = 0.0;",
+        "float {{prefix}}_x1 = 0.0;",
+        "float {{prefix}}_x2 = 0.0;",
+        "float {{prefix}}_y1 = 0.0;",
+        "float {{prefix}}_y2 = 0.0;"
+      ],
+      "loop": "{ if (!{{prefix}}_ok) { {{prefix}}_ok = true; float fs_ = 1000.0 / {{sample_ms}}; float f_ = fmin({{cutoff}}, 0.49 * fs_); float w_ = 2.0 * PI * f_ / fs_; float c_ = cos(w_); float al_ = sin(w_) / (2.0 * {{q}}); float b0_; float b1_; float b2_; if (({{ftype}}) == 0) { b0_ = (1.0 - c_) / 2.0; b1_ = 1.0 - c_; b2_ = (1.0 - c_) / 2.0; } else if (({{ftype}}) == 1) { b0_ = (1.0 + c_) / 2.0; b1_ = -(1.0 + c_); b2_ = (1.0 + c_) / 2.0; } else if (({{ftype}}) == 2) { b0_ = al_; b1_ = 0.0; b2_ = -al_; } else { b0_ = 1.0; b1_ = -2.0 * c_; b2_ = 1.0; } float a0_ = 1.0 + al_; {{prefix}}_b0 = b0_ / a0_; {{prefix}}_b1 = b1_ / a0_; {{prefix}}_b2 = b2_ / a0_; {{prefix}}_a1 = (-2.0 * c_) / a0_; {{prefix}}_a2 = (1.0 - al_) / a0_; } float x_ = {{in_in}}; float y_ = {{prefix}}_b0 * x_ + {{prefix}}_b1 * {{prefix}}_x1 + {{prefix}}_b2 * {{prefix}}_x2 - {{prefix}}_a1 * {{prefix}}_y1 - {{prefix}}_a2 * {{prefix}}_y2; {{prefix}}_x2 = {{prefix}}_x1; {{prefix}}_x1 = x_; {{prefix}}_y2 = {{prefix}}_y1; {{prefix}}_y1 = y_; {{out}} = y_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_ok = False",
+        "{{prefix}}_b0 = 0.0",
+        "{{prefix}}_b1 = 0.0",
+        "{{prefix}}_b2 = 0.0",
+        "{{prefix}}_a1 = 0.0",
+        "{{prefix}}_a2 = 0.0",
+        "{{prefix}}_x1 = 0.0",
+        "{{prefix}}_x2 = 0.0",
+        "{{prefix}}_y1 = 0.0",
+        "{{prefix}}_y2 = 0.0"
+      ],
+      "loop": "if not {{prefix}}_ok:\n    {{prefix}}_ok = True\n    fs_ = 1000.0 / {{sample_ms}}\n    f_ = min({{cutoff}}, 0.49 * fs_)\n    w_ = 2.0 * math.pi * f_ / fs_\n    c_ = math.cos(w_)\n    al_ = math.sin(w_) / (2.0 * {{q}})\n    if ({{ftype}}) == 0:\n        b0_ = (1.0 - c_) / 2.0\n        b1_ = 1.0 - c_\n        b2_ = (1.0 - c_) / 2.0\n    elif ({{ftype}}) == 1:\n        b0_ = (1.0 + c_) / 2.0\n        b1_ = -(1.0 + c_)\n        b2_ = (1.0 + c_) / 2.0\n    elif ({{ftype}}) == 2:\n        b0_ = al_\n        b1_ = 0.0\n        b2_ = -al_\n    else:\n        b0_ = 1.0\n        b1_ = -2.0 * c_\n        b2_ = 1.0\n    a0_ = 1.0 + al_\n    {{prefix}}_b0 = b0_ / a0_\n    {{prefix}}_b1 = b1_ / a0_\n    {{prefix}}_b2 = b2_ / a0_\n    {{prefix}}_a1 = (-2.0 * c_) / a0_\n    {{prefix}}_a2 = (1.0 - al_) / a0_\nx_ = {{in_in}}\ny_ = {{prefix}}_b0 * x_ + {{prefix}}_b1 * {{prefix}}_x1 + {{prefix}}_b2 * {{prefix}}_x2 - {{prefix}}_a1 * {{prefix}}_y1 - {{prefix}}_a2 * {{prefix}}_y2\n{{prefix}}_x2 = {{prefix}}_x1\n{{prefix}}_x1 = x_\n{{prefix}}_y2 = {{prefix}}_y1\n{{prefix}}_y1 = y_\n{{out}} = y_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "filter_preset"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "فیلتر دوم‌درجه با نوع دلخواه: پایین‌گذر (نویز بالا را می‌گیرد)، بالاگذر (روند آهسته را حذف می‌کند)، میان‌گذر (فقط یک باند) یا ناچ (یک فرکانس مزاحم را حذف می‌کند).",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: خروجی فیلتر.",
+      "params": "نوع فیلتر، فرکانس قطع (یا مرکز) به هرتز و Q. Q بالاتر یعنی باند باریک‌تر.",
+      "formula": "ضرایب طبق فرمول RBJ از فرکانس، Q و دورهٔ نمونه‌برداری محاسبه می‌شوند؛ فقط یک‌بار در نمونهٔ اول. فرکانس بالاتر از ۰٫۴۹ نرخ نمونه‌برداری محدود می‌شود.",
+      "wiring": "سنسور → فیلتر پایین‌گذر (۲ هرتز) → نمایش، یا حذف ۵۰ هرتز برق با ناچ.",
+      "example": "پایین‌گذر با قطع ۵ هرتز و نمونه‌برداری ۱۰۰ هرتز: ورودی ثابت ۱ پس از چند ده نمونه به ۱ می‌رسد.",
+      "errors": "نرخ نمونه‌برداری این بلاک ۱۰ میلی‌ثانیه است؛ فرکانس‌های بالاتر از ۵۰ هرتز قابل نمایش نیستند (قانون نایکوئیست)."
+    },
+    "en": {
+      "purpose": "A second-order filter with a selectable type: low-pass (removes high-frequency noise), high-pass (removes slow drift), band-pass (passes one band) or notch (removes one unwanted frequency).",
+      "inputs": "Input: a number.",
+      "outputs": "out: the filter output.",
+      "params": "Filter type, cutoff (or centre) frequency in Hz, and Q. A higher Q gives a narrower band.",
+      "formula": "Coefficients follow the RBJ formulas from frequency, Q and the sample period; computed once, on the first sample. Frequencies above 0.49 × sample rate are clamped.",
+      "wiring": "Sensor → low-pass at 2 Hz → display; or a notch at 50 Hz to remove mains hum.",
+      "example": "Low-pass with cutoff 5 Hz at 100 Hz sampling: a constant input of 1 settles at 1 after a few dozen samples.",
+      "errors": "This block samples every 10 ms, so frequencies above 50 Hz cannot be represented (Nyquist limit)."
+    }
+  }
+}

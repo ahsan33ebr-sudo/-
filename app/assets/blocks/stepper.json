@@ -1,0 +1,133 @@
+{
+  "id": "stepper",
+  "name_fa": "موتور گام‌به‌گام (۴ سیمه)",
+  "name_en": "Stepper motor (4-wire)",
+  "category": "actuators",
+  "desc_fa": "یک موتور گام‌به‌گام ۴ سیمه (مثل 28BYJ-48 با درایور ULN2003) را با دنبالهٔ نیم‌گام به یک موقعیت هدف می‌برد.",
+  "desc_en": "Moves a 4-wire stepper motor (such as a 28BYJ-48 with a ULN2003 driver) to a target position using half-steps.",
+  "inputs": [
+    {
+      "name": "target",
+      "label_fa": "موقعیت هدف (گام)",
+      "label_en": "Target position (steps)",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pos",
+      "label_fa": "موقعیت فعلی (گام)",
+      "label_en": "Current position (steps)",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "in1",
+      "kind": "pin",
+      "label_fa": "پایهٔ IN1",
+      "label_en": "Pin IN1",
+      "default": 8
+    },
+    {
+      "name": "in2",
+      "kind": "pin",
+      "label_fa": "پایهٔ IN2",
+      "label_en": "Pin IN2",
+      "default": 9
+    },
+    {
+      "name": "in3",
+      "kind": "pin",
+      "label_fa": "پایهٔ IN3",
+      "label_en": "Pin IN3",
+      "default": 10
+    },
+    {
+      "name": "in4",
+      "kind": "pin",
+      "label_fa": "پایهٔ IN4",
+      "label_en": "Pin IN4",
+      "default": 11
+    },
+    {
+      "name": "target_default",
+      "kind": "number",
+      "label_fa": "هدف (وقتی وصل نیست)",
+      "label_en": "Target (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "دورهٔ هر گام (ثانیه)",
+      "label_en": "Time per step (s)",
+      "default": 0.01,
+      "min": 0.002,
+      "max": 0.5
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "long {{prefix}}_st = 0;",
+        "int {{prefix}}_ph = 0;"
+      ],
+      "setup": "pinMode({{in1}}, OUTPUT); pinMode({{in2}}, OUTPUT); pinMode({{in3}}, OUTPUT); pinMode({{in4}}, OUTPUT);",
+      "loop": "{ const uint8_t p_[8][4] = {{1,0,0,0},{1,1,0,0},{0,1,0,0},{0,1,1,0},{0,0,1,0},{0,0,1,1},{0,0,0,1},{1,0,0,1}}; long tg_ = (long)floor({{in_target}} + 0.5); if (tg_ != {{prefix}}_st) { int dir_ = (tg_ > {{prefix}}_st) ? 1 : -1; {{prefix}}_st += dir_; {{prefix}}_ph = ({{prefix}}_ph + dir_ + 8) % 8; digitalWrite({{in1}}, p_[{{prefix}}_ph][0]); digitalWrite({{in2}}, p_[{{prefix}}_ph][1]); digitalWrite({{in3}}, p_[{{prefix}}_ph][2]); digitalWrite({{in4}}, p_[{{prefix}}_ph][3]); } {{out}} = (float){{prefix}}_st; }"
+    },
+    "python": {
+      "includes": [
+        "import RPi.GPIO as GPIO"
+      ],
+      "state": [
+        "{{prefix}}_st = 0",
+        "{{prefix}}_ph = 0",
+        "{{prefix}}_seq = [[1, 0, 0, 0], [1, 1, 0, 0], [0, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 0], [0, 0, 1, 1], [0, 0, 0, 1], [1, 0, 0, 1]]"
+      ],
+      "setup": "GPIO.setup({{in1}}, GPIO.OUT)\nGPIO.setup({{in2}}, GPIO.OUT)\nGPIO.setup({{in3}}, GPIO.OUT)\nGPIO.setup({{in4}}, GPIO.OUT)",
+      "loop": "tg_ = int(math.floor({{in_target}} + 0.5))\nif tg_ != {{prefix}}_st:\n    dir_ = 1 if tg_ > {{prefix}}_st else -1\n    {{prefix}}_st += dir_\n    {{prefix}}_ph = ({{prefix}}_ph + dir_ + 8) % 8\n    GPIO.output({{in1}}, GPIO.HIGH if {{prefix}}_seq[{{prefix}}_ph][0] else GPIO.LOW)\n    GPIO.output({{in2}}, GPIO.HIGH if {{prefix}}_seq[{{prefix}}_ph][1] else GPIO.LOW)\n    GPIO.output({{in3}}, GPIO.HIGH if {{prefix}}_seq[{{prefix}}_ph][2] else GPIO.LOW)\n    GPIO.output({{in4}}, GPIO.HIGH if {{prefix}}_seq[{{prefix}}_ph][3] else GPIO.LOW)\n{{out}} = float({{prefix}}_st)"
+    }
+  },
+  "sim": {
+    "type": "actuator",
+    "params": {
+      "kind": "stepper",
+      "in1": "in1",
+      "in2": "in2",
+      "in3": "in3",
+      "in4": "in4"
+    }
+  },
+  "safety": [
+    {
+      "fa": "موتور گام‌به‌گام جریان زیادی می‌کشد؛ آن را از پایه‌های برد با درایور ULN2003 یا مشابه تغذیه کنید، نه مستقیم.",
+      "en": "A stepper draws significant current; drive it through a ULN2003 or similar driver, not directly from the board pins."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "موتور را گام‌به‌گام به یک موقعیت می‌برد؛ هر گام زاویهٔ کوچک ثابتی دارد و موقعیت دقیق است (بدون سنسور).",
+      "inputs": "موقعیت هدف (تعداد گام)؛ مثبت یعنی یک جهت و منفی یعنی جهت دیگر.",
+      "outputs": "pos: موقعیت فعلی به گام.",
+      "params": "چهار پایهٔ IN1 تا IN4 و مقدار پیش‌فرض هدف و دورهٔ هر گام.",
+      "formula": "در هر نمونه، اگر موقعیت با هدف فرق کند، یک نیم‌گام در جهت هدف برداشته می‌شود و الگوی هشت‌مرحله‌ای پایه‌ها عوض می‌شود.",
+      "wiring": "هدف 200 با دورهٔ 10 میلی‌ثانیه: موتور حدود ۲ ثانیه می‌چرخد و در موقعیت ۲۰۰ می‌ایستد.",
+      "example": "سرعت با دورهٔ هر گام تعیین می‌شود؛ گام‌های خیلی سریع ممکن است موتور را از کار بیندازند یا گام از دست برود.",
+      "errors": "بدون سنسور موقعیت، اگر موتور بار زیاد بگیرد گام از دست می‌رود و pos با موقعیت واقعی یکی نیست."
+    },
+    "en": {
+      "purpose": "Moves the motor step by step to a position; each step is a fixed small angle, so position is exact without a sensor.",
+      "inputs": "Target position (number of steps); positive is one direction and negative is the other.",
+      "outputs": "pos: the current position in steps.",
+      "params": "Pins IN1 to IN4, the default target, and the time per step.",
+      "formula": "Each sample, if the position differs from the target, one half-step is taken towards it and the eight-phase pin pattern advances.",
+      "wiring": "Target 200 with a 10 ms step time: the motor turns for about 2 seconds and stops at 200.",
+      "example": "The speed is set by the time per step; very fast steps can stall the motor or lose steps.",
+      "errors": "Without a position sensor, if the load is too high steps are lost and pos no longer matches the real position."
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "id": "lookup_table",
+  "name_fa": "جدول جست‌وجو (خطی تکه‌ای)",
+  "name_en": "Lookup table (piecewise linear)",
+  "category": "math",
+  "desc_fa": "یک جدول از نقاط (x، y) را نگه می‌دارد و برای هر ورودی، خروجی را بین دو نقطهٔ همسایه به‌صورت خطی به دست می‌آورد؛ برای منحنی‌های غیرخطی سنسور.",
+  "desc_en": "Holds a table of (x, y) points and returns the output by linear interpolation between the neighbouring points; for non-linear sensor curves.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "xs",
+      "kind": "list",
+      "label_fa": "نقاط x (ورودی، صعودی، با کاما)",
+      "label_en": "x points (input, increasing, comma-separated)",
+      "default": "0, 512, 1023"
+    },
+    {
+      "name": "ys",
+      "kind": "list",
+      "label_fa": "نقاط y (خروجی، با کاما)",
+      "label_en": "y points (output, comma-separated)",
+      "default": "0, 25, 100"
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "const float {{prefix}}_xs[] = {{xs}};",
+        "const float {{prefix}}_ys[] = {{ys}};"
+      ],
+      "loop": "{ int n_ = (int)(sizeof({{prefix}}_xs) / sizeof({{prefix}}_xs[0])); float x_ = {{in_in}}; float r_ = {{prefix}}_ys[n_ - 1]; if (x_ <= {{prefix}}_xs[0]) { r_ = {{prefix}}_ys[0]; } else { for (int i_ = 0; i_ < n_ - 1; i_++) { if (x_ <= {{prefix}}_xs[i_ + 1]) { float t_ = (x_ - {{prefix}}_xs[i_]) / ({{prefix}}_xs[i_ + 1] - {{prefix}}_xs[i_]); r_ = {{prefix}}_ys[i_] + t_ * ({{prefix}}_ys[i_ + 1] - {{prefix}}_ys[i_]); break; } } } {{out}} = r_; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_xs = {{xs}}",
+        "{{prefix}}_ys = {{ys}}"
+      ],
+      "loop": "n_ = len({{prefix}}_xs)\nx_ = {{in_in}}\nr_ = {{prefix}}_ys[n_ - 1]\nif x_ <= {{prefix}}_xs[0]:\n    r_ = {{prefix}}_ys[0]\nelse:\n    for i_ in range(n_ - 1):\n        if x_ <= {{prefix}}_xs[i_ + 1]:\n            t_ = (x_ - {{prefix}}_xs[i_]) / ({{prefix}}_xs[i_ + 1] - {{prefix}}_xs[i_])\n            r_ = {{prefix}}_ys[i_] + t_ * ({{prefix}}_ys[i_ + 1] - {{prefix}}_ys[i_])\n            break\n{{out}} = r_"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "lookup"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "جدول نقاط مرجع را نگه می‌دارد و برای ورودی‌های بین آن‌ها خروجی خطی تکه‌ای می‌دهد؛ مناسب منحنی‌های غیرخطی مثل ترموکوپل یا سنسور گاز.",
+      "inputs": "in: عدد.",
+      "outputs": "out: مقدار نگاشت‌شده.",
+      "params": "xs: نقاط ورودی (حداقل ۲ عدد، اکیداً صعودی، با کاما). ys: خروجی متناظر (همان طول). در خارج از بازه، خروجی در ابتدا یا انتهای جدول ثابت می‌ماند.",
+      "formula": "برای x بین xi و xi+1: y = yi + (x − xi) × (yi+1 − yi) ÷ (xi+1 − xi).",
+      "wiring": "ADC → lookup_table → نمایش یا کنترل. جدول را از روی داده‌های کالیبراسیون سنسور وارد کنید.",
+      "example": "xs = 0, 512, 1023 و ys = 0, 25, 100: ورودی ۲۵۶ خروجی ۱۲٫۵ می‌دهد.",
+      "errors": "اگر xs صعودی نباشد، طول xs و ys برابر نباشد یا کمتر از ۲ نقطه باشد، اعتبارسنجی خطا می‌دهد."
+    },
+    "en": {
+      "purpose": "Holds a table of reference points and gives a piecewise-linear output between them; suited to non-linear curves such as thermocouples or gas sensors.",
+      "inputs": "in: a number.",
+      "outputs": "out: the mapped value.",
+      "params": "xs: input points (at least 2 numbers, strictly increasing, comma-separated). ys: matching outputs (same length). Outside the table the output stays at the first or last value.",
+      "formula": "For x between xi and xi+1: y = yi + (x − xi) × (yi+1 − yi) ÷ (xi+1 − xi).",
+      "wiring": "ADC → lookup_table → display or control. Enter the table from your sensor calibration data.",
+      "example": "xs = 0, 512, 1023 and ys = 0, 25, 100: input 256 gives 12.5.",
+      "errors": "Validation reports an error if xs is not strictly increasing, xs and ys have different lengths, or there are fewer than 2 points."
+    }
+  }
+}

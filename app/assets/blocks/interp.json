@@ -1,0 +1,128 @@
+{
+  "id": "interp",
+  "name_fa": "درون‌یابی خطی دو نقطه‌ای",
+  "name_en": "Two-point linear interpolation",
+  "category": "math",
+  "desc_fa": "یک خط بین دو نقطهٔ مرجع می‌کشد و ورودی را به خروجی تبدیل می‌کند؛ مثلاً مقدار ADC را به دما.",
+  "desc_en": "Draws a line between two reference points and maps the input to the output; for example ADC counts to temperature.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی نگاشت‌شده",
+      "label_en": "Mapped output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "x0",
+      "kind": "number",
+      "label_fa": "x0 (ورودی نقطهٔ اول)",
+      "label_en": "x0 (input, point 1)",
+      "default": 0
+    },
+    {
+      "name": "y0",
+      "kind": "number",
+      "label_fa": "y0 (خروجی نقطهٔ اول)",
+      "label_en": "y0 (output, point 1)",
+      "default": 0
+    },
+    {
+      "name": "x1",
+      "kind": "number",
+      "label_fa": "x1 (ورودی نقطهٔ دوم)",
+      "label_en": "x1 (input, point 2)",
+      "default": 1023
+    },
+    {
+      "name": "y1",
+      "kind": "number",
+      "label_fa": "y1 (خروجی نقطهٔ دوم)",
+      "label_en": "y1 (output, point 2)",
+      "default": 100
+    },
+    {
+      "name": "range",
+      "kind": "enum",
+      "label_fa": "خارج از بازه",
+      "label_en": "Outside the range",
+      "default": "clamp",
+      "options": [
+        {
+          "value": "clamp",
+          "label_fa": "محدود به بازه",
+          "label_en": "Clamp to range",
+          "code": {
+            "cpp": "1",
+            "python": "1"
+          }
+        },
+        {
+          "value": "extrapolate",
+          "label_fa": "ادامهٔ خط",
+          "label_en": "Extend the line",
+          "code": {
+            "cpp": "0",
+            "python": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{ float d_ = {{x1}} - {{x0}}; if (fabs(d_) < 1e-9) { {{out}} = {{y0}}; } else { float t_ = ({{in_in}} - {{x0}}) / d_; if (({{range}}) == 1) { if (t_ < 0.0) { t_ = 0.0; } if (t_ > 1.0) { t_ = 1.0; } } {{out}} = {{y0}} + t_ * ({{y1}} - {{y0}}); } }"
+    },
+    "python": {
+      "loop": "d_ = {{x1}} - {{x0}}\nif abs(d_) < 1e-9:\n    {{out}} = {{y0}}\nelse:\n    t_ = ({{in_in}} - {{x0}}) / d_\n    if ({{range}}) == 1:\n        t_ = min(max(t_, 0.0), 1.0)\n    {{out}} = {{y0}} + t_ * ({{y1}} - {{y0}})"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "interp"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "دو نقطهٔ مرجع (مثلاً ADC صفر و ADC ۱۰۲۳) را به دو مقدار واقعی (مثلاً ۰ و ۱۰۰ درجه) وصل می‌کند و هر ورودی را روی خط بین آن‌ها می‌گذارد.",
+      "inputs": "ورودی: عدد.",
+      "outputs": "out: مقدار نگاشت‌شده.",
+      "params": "x0، y0، x1، y1 و خارج از بازه (محدود یا ادامهٔ خط).",
+      "formula": "out = y0 + (ورودی − x0) × (y1 − y0) ÷ (x1 − x0)؛ اگر x1 = x0 باشد، خروجی y0 است.",
+      "wiring": "ADC → interp → نمایش دما؛ برای سنسوری که رابطهٔ خطی دارد (مثل LM35 با کالیبراسیون دو نقطه‌ای).",
+      "example": "x0=0، y0=0، x1=1023، y1=100 و ورودی ۵۱۱٫۵: خروجی ۵۰ است.",
+      "errors": "اگر ورودی خارج از بازهٔ x0 تا x1 باشد و حالت «محدود» انتخاب شده باشد، خروجی در y0 یا y1 می‌ماند."
+    },
+    "en": {
+      "purpose": "Draws a line through two reference points (for example ADC 0 and ADC 1023) and places each input on that line.",
+      "inputs": "Input: a number.",
+      "outputs": "out: the mapped value.",
+      "params": "x0, y0, x1, y1 and the behaviour outside the range (clamp or extend the line).",
+      "formula": "out = y0 + (input − x0) × (y1 − y0) ÷ (x1 − x0); if x1 = x0 the output is y0.",
+      "wiring": "ADC → interp → temperature display; for a sensor with a linear response (such as an LM35 with two-point calibration).",
+      "example": "x0=0, y0=0, x1=1023, y1=100 and input 511.5: output 50.",
+      "errors": "If the input is outside x0 to x1 and clamp is selected, the output stays at y0 or y1."
+    }
+  }
+}

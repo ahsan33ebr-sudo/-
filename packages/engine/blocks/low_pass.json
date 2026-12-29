@@ -1,0 +1,90 @@
+{
+  "id": "low_pass",
+  "name_fa": "فیلتر پایین‌گذر",
+  "name_en": "Low-pass filter",
+  "category": "control",
+  "desc_fa": "فیلتر مرتبهٔ اول (نمایی) که نوسانات سریع سیگنال را کم می‌کند. ضریب آلفا بین ۰ و ۱.",
+  "desc_en": "First-order (exponential) filter that attenuates fast changes. Alpha between 0 and 1.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی (فیلترشده)",
+      "label_en": "Output (filtered)",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "alpha",
+      "kind": "number",
+      "label_fa": "آلفا (۰ تا ۱)",
+      "label_en": "Alpha (0 to 1)",
+      "default": 0.2,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.05,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_y = 0.0;",
+        "bool {{prefix}}_init = false;"
+      ],
+      "loop": "{ if (!{{prefix}}_init) { {{prefix}}_y = {{in_in}}; {{prefix}}_init = true; } {{prefix}}_y = {{prefix}}_y + {{alpha}} * ({{in_in}} - {{prefix}}_y); {{out}} = {{prefix}}_y; }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_y = 0.0",
+        "{{prefix}}_init = False"
+      ],
+      "loop": "if not {{prefix}}_init:\n    {{prefix}}_y = {{in_in}}\n    {{prefix}}_init = True\n{{prefix}}_y = {{prefix}}_y + {{alpha}} * ({{in_in}} - {{prefix}}_y)\n{{out}} = {{prefix}}_y"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "low_pass"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "نویز سریع سنسور را کم می‌کند و مقدار را هموارتر می‌کند؛ مناسب سیگنال‌های آنالوگ.",
+      "inputs": "ورودی: عدد (مثلاً ولتاژ یا دما).",
+      "outputs": "out: خروجی فیلترشده.",
+      "params": "آلفا: هرچه کوچک‌تر، خروجی هموارتر و کندتر است (۰ تا ۱).",
+      "formula": "y ← y + α·(ورودی − y) در هر نمونه؛ مقدار اولیه برابر اولین ورودی است.",
+      "wiring": "سنسور → پایین‌گذر → منطق کنترل.",
+      "example": "α = ۰٫۲ با نمونه‌برداری ۵۰ میلی‌ثانیه: حدود ۰٫۲۵ ثانیه برای رسیدن به ۶۳٪ تغییر پله.",
+      "errors": "اگر α صفر باشد خروجی تغییر نمی‌کند؛ اگر یک باشد فیلتری انجام نمی‌شود."
+    },
+    "en": {
+      "purpose": "Smooths fast noise on a sensor signal; suitable for analogue values.",
+      "inputs": "Input: a number (for example a voltage or temperature).",
+      "outputs": "out: filtered output.",
+      "params": "Alpha: smaller means smoother and slower output (0 to 1).",
+      "formula": "y ← y + α·(input − y) every sample; the first input is the initial value.",
+      "wiring": "Sensor → low-pass → control logic.",
+      "example": "α = 0.2 sampled every 50 ms: about 0.25 s to reach 63% of a step change.",
+      "errors": "Alpha 0 never changes the output; alpha 1 applies no filtering."
+    }
+  }
+}

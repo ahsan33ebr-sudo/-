@@ -1,0 +1,92 @@
+{
+  "id": "rms",
+  "name_fa": "RMS (مقدار مؤثر)",
+  "name_en": "RMS (root mean square)",
+  "category": "math",
+  "desc_fa": "مقدار مؤثر n نمونهٔ آخر را محاسبه می‌کند؛ مناسب سیگنال‌های متناوب و اندازه‌گیری دامنهٔ موج.",
+  "desc_en": "Root mean square of the last n samples; useful for alternating signals and amplitude measurement.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "RMS",
+      "label_en": "RMS",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "window",
+      "kind": "int",
+      "label_fa": "تعداد نمونه (پنجره)",
+      "label_en": "Window (samples)",
+      "default": 8,
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "float {{prefix}}_buf[{{window}}] = {0};",
+        "int {{prefix}}_idx = 0;",
+        "float {{prefix}}_sumsq = 0.0;"
+      ],
+      "loop": "{ float x_ = {{in_in}}; {{prefix}}_sumsq -= {{prefix}}_buf[{{prefix}}_idx] * {{prefix}}_buf[{{prefix}}_idx]; {{prefix}}_buf[{{prefix}}_idx] = x_; {{prefix}}_sumsq += x_ * x_; if ({{prefix}}_sumsq < 0.0) { {{prefix}}_sumsq = 0.0; } {{prefix}}_idx = ({{prefix}}_idx + 1) % {{window}}; {{out}} = sqrt({{prefix}}_sumsq / {{window}}.0); }"
+    },
+    "python": {
+      "state": [
+        "{{prefix}}_buf = [0.0] * {{window}}",
+        "{{prefix}}_idx = 0",
+        "{{prefix}}_sumsq = 0.0"
+      ],
+      "loop": "x_ = {{in_in}}\n{{prefix}}_sumsq -= {{prefix}}_buf[{{prefix}}_idx] * {{prefix}}_buf[{{prefix}}_idx]\n{{prefix}}_buf[{{prefix}}_idx] = x_\n{{prefix}}_sumsq += x_ * x_\nif {{prefix}}_sumsq < 0.0:\n    {{prefix}}_sumsq = 0.0\n{{prefix}}_idx = ({{prefix}}_idx + 1) % {{window}}\n{{out}} = ({{prefix}}_sumsq / {{window}}) ** 0.5"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "rms"
+    }
+  },
+  "safety": [],
+  "guide": {
+    "fa": {
+      "purpose": "مقدار مؤثر (RMS) سیگنال را در پنجرهٔ زمانی می‌دهد؛ برای اندازه‌گیری دامنهٔ سیگنال متناوب یا جریان AC.",
+      "inputs": "ورودی: عدد (مثلاً ولتاژ یا جریان).",
+      "outputs": "out: RMS نمونه‌های پنجره.",
+      "params": "تعداد نمونه (پنجره) از ۱ تا ۶۴.",
+      "formula": "RMS = √( مجموع مربع‌های پنجره ÷ n ) ؛ پنجره حلقوی به‌روز می‌شود.",
+      "wiring": "سنسور جریان/ولتاژ → RMS → نمایش یا آستانه.",
+      "example": "ورودی ثابت ۳ با پنجرهٔ ۴: پس از پر شدن پنجره، RMS برابر ۳ است.",
+      "errors": "تا پر شدن پنجره، صفرهای اولیه کم‌تر از مقدار واقعی نشان داده می‌شوند."
+    },
+    "en": {
+      "purpose": "Gives the root mean square of a signal over a window; for measuring the amplitude of an AC signal or current.",
+      "inputs": "Input: a number (for example voltage or current).",
+      "outputs": "out: RMS of the samples in the window.",
+      "params": "Window (samples) from 1 to 64.",
+      "formula": "RMS = √( sum of squares in the window ÷ n ); the window is a ring buffer.",
+      "wiring": "Current or voltage sensor → RMS → display or threshold.",
+      "example": "Constant input 3 with window 4: once the window is full, RMS is 3.",
+      "errors": "Until the window fills, the initial zeros make the value lower than the true RMS."
+    }
+  }
+}

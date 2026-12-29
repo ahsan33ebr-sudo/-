@@ -1,0 +1,148 @@
+{
+  "id": "imu_mpu6050",
+  "name_fa": "IMU (MPU-6050 با I2C، بدون کتابخانه)",
+  "name_en": "IMU (MPU-6050 over I2C, no library)",
+  "category": "sensors",
+  "desc_fa": "شتاب‌سنج و ژیروسکوپ MPU-6050 را از طریق I2C (Wire.h داخلی Arduino) می‌خواند و شتاب بر حسب g و چرخش بر حسب درجه بر ثانیه می‌دهد. خروجی به بلوک‌های Mahony و Madgwick وصل می‌شود.",
+  "desc_en": "Reads an MPU-6050 accelerometer and gyroscope over I2C (the built-in Wire.h) and outputs acceleration in g and rotation in degrees per second. Connects to the Mahony and Madgwick blocks.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "ax",
+      "label_fa": "شتاب X (g)",
+      "label_en": "Accel X (g)",
+      "type": "float"
+    },
+    {
+      "name": "ay",
+      "label_fa": "شتاب Y (g)",
+      "label_en": "Accel Y (g)",
+      "type": "float"
+    },
+    {
+      "name": "az",
+      "label_fa": "شتاب Z (g)",
+      "label_en": "Accel Z (g)",
+      "type": "float"
+    },
+    {
+      "name": "gx",
+      "label_fa": "چرخش X (°/s)",
+      "label_en": "Gyro X (°/s)",
+      "type": "float"
+    },
+    {
+      "name": "gy",
+      "label_fa": "چرخش Y (°/s)",
+      "label_en": "Gyro Y (°/s)",
+      "type": "float"
+    },
+    {
+      "name": "gz",
+      "label_fa": "چرخش Z (°/s)",
+      "label_en": "Gyro Z (°/s)",
+      "type": "float"
+    },
+    {
+      "name": "ok",
+      "label_fa": "خواندن موفق",
+      "label_en": "Read OK",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "addr",
+      "kind": "int",
+      "label_fa": "آدرس I2C (۱۰۴ یا ۱۰۵)",
+      "label_en": "I2C address (104 or 105)",
+      "default": 104,
+      "min": 104,
+      "max": 105
+    },
+    {
+      "name": "accel_g",
+      "kind": "number",
+      "label_fa": "محدوده شتاب (۲، ۴، ۸ یا ۱۶ g)",
+      "label_en": "Accel range (2, 4, 8 or 16 g)",
+      "default": 2
+    },
+    {
+      "name": "gyro_dps",
+      "kind": "number",
+      "label_fa": "محدوده ژیروسکوپ (۲۵۰ تا ۲۰۰۰ °/s)",
+      "label_en": "Gyro range (250 to 2000 °/s)",
+      "default": 500
+    },
+    {
+      "name": "sample_time",
+      "kind": "number",
+      "label_fa": "دورهٔ خواندن (ثانیه)",
+      "label_en": "Read period (s)",
+      "default": 0.01,
+      "min": 0.002,
+      "max": 1
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "includes": [
+        "#include <Wire.h>"
+      ],
+      "state": [
+        "float {{prefix}}_v[6] = {0.0, 0.0, 1.0, 0.0, 0.0, 0.0};",
+        "bool {{prefix}}_okf = false;"
+      ],
+      "setup": "Wire.begin(); Wire.beginTransmission({{addr}}); Wire.write(0x6B); Wire.write(0x00); Wire.endTransmission(true); Wire.beginTransmission({{addr}}); Wire.write(0x1C); Wire.write(({{accel_g}} >= 16 ? 0x18 : ({{accel_g}} >= 8 ? 0x10 : ({{accel_g}} >= 4 ? 0x08 : 0x00)))); Wire.endTransmission(true); Wire.beginTransmission({{addr}}); Wire.write(0x1B); Wire.write(({{gyro_dps}} >= 2000 ? 0x18 : ({{gyro_dps}} >= 1000 ? 0x10 : ({{gyro_dps}} >= 500 ? 0x08 : 0x00)))); Wire.endTransmission(true);",
+      "loop": "{ Wire.beginTransmission({{addr}}); Wire.write(0x3B); if (Wire.endTransmission(false) == 0 && Wire.requestFrom((int){{addr}}, 14) == 14) { int16_t r_[7]; for (int i_ = 0; i_ < 7; i_++) { int hi_ = Wire.read(); int lo_ = Wire.read(); r_[i_] = (int16_t)((hi_ << 8) | lo_); } float al_ = 32768.0 / {{accel_g}}; float gl_ = 32768.0 / {{gyro_dps}}; {{prefix}}_v[0] = r_[0] / al_; {{prefix}}_v[1] = r_[1] / al_; {{prefix}}_v[2] = r_[2] / al_; {{prefix}}_v[3] = r_[4] / gl_; {{prefix}}_v[4] = r_[5] / gl_; {{prefix}}_v[5] = r_[6] / gl_; {{prefix}}_okf = true; } else { {{prefix}}_okf = false; } {{out_ax}} = {{prefix}}_v[0]; {{out_ay}} = {{prefix}}_v[1]; {{out_az}} = {{prefix}}_v[2]; {{out_gx}} = {{prefix}}_v[3]; {{out_gy}} = {{prefix}}_v[4]; {{out_gz}} = {{prefix}}_v[5]; {{out_ok}} = {{prefix}}_okf; }"
+    },
+    "python": {
+      "includes": [
+        "import smbus2"
+      ],
+      "state": [
+        "{{prefix}}_bus = None",
+        "{{prefix}}_v = [0.0, 0.0, 1.0, 0.0, 0.0, 0.0]",
+        "{{prefix}}_okf = False"
+      ],
+      "setup": "{{prefix}}_bus = smbus2.SMBus(1)\n{{prefix}}_bus.write_byte_data({{addr}}, 0x6B, 0x00)\n{{prefix}}_bus.write_byte_data({{addr}}, 0x1C, 0x18 if {{accel_g}} >= 16 else (0x10 if {{accel_g}} >= 8 else (0x08 if {{accel_g}} >= 4 else 0x00)))\n{{prefix}}_bus.write_byte_data({{addr}}, 0x1B, 0x18 if {{gyro_dps}} >= 2000 else (0x10 if {{gyro_dps}} >= 1000 else (0x08 if {{gyro_dps}} >= 500 else 0x00)))",
+      "loop": "try:\n    raw_ = {{prefix}}_bus.read_i2c_block_data({{addr}}, 0x3B, 14)\n    r_ = []\n    for i_ in range(7):\n        v_ = (raw_[2 * i_] << 8) | raw_[2 * i_ + 1]\n        if v_ >= 32768:\n            v_ -= 65536\n        r_.append(v_)\n    al_ = 32768.0 / {{accel_g}}\n    gl_ = 32768.0 / {{gyro_dps}}\n    {{prefix}}_v[0] = r_[0] / al_\n    {{prefix}}_v[1] = r_[1] / al_\n    {{prefix}}_v[2] = r_[2] / al_\n    {{prefix}}_v[3] = r_[4] / gl_\n    {{prefix}}_v[4] = r_[5] / gl_\n    {{prefix}}_v[5] = r_[6] / gl_\n    {{prefix}}_okf = True\nexcept OSError:\n    {{prefix}}_okf = False\n{{out_ax}} = {{prefix}}_v[0]\n{{out_ay}} = {{prefix}}_v[1]\n{{out_az}} = {{prefix}}_v[2]\n{{out_gx}} = {{prefix}}_v[3]\n{{out_gy}} = {{prefix}}_v[4]\n{{out_gz}} = {{prefix}}_v[5]\n{{out_ok}} = {{prefix}}_okf"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "imu_mpu6050"
+    }
+  },
+  "safety": [
+    {
+      "fa": "این سنسور فقط اندازه‌گیری می‌دهد؛ برای ایمنی، وضعیت «ok» را بررسی کنید و در خطا سیستم را در حالت امن نگه دارید.",
+      "en": "This sensor only measures; check the ok output and hold the system in a safe state on a read error."
+    }
+  ],
+  "guide": {
+    "fa": {
+      "purpose": "اندازه‌گیری شتاب و چرخش یک MPU-6050 (شتاب‌سنج و ژیروسکوپ ۶ محوره) برای تخمین وضعیت (زاویهٔ roll و pitch) با Mahony یا Madgwick.",
+      "inputs": "ندارد. سنسور را با I2C به Uno وصل کنید.",
+      "outputs": "ax، ay، az: شتاب بر حسب g. gx، gy، gz: چرخش بر حسب °/s. ok: true اگر خواندن I2C موفق بود.",
+      "params": "addr: ۱۰۴ (0x68) یا ۱۰۵ (0x69) بسته به پایهٔ AD0. accel_g: ۲، ۴، ۸ یا ۱۶ g. gyro_dps: ۲۵۰، ۵۰۰، ۱۰۰۰ یا ۲۰۰۰ °/s. sample_time: دورهٔ خواندن.",
+      "formula": "داده‌های ۱۶ بیتی با LSB = 32768 ÷ محدوده تبدیل می‌شوند: شتاب = raw ÷ (32768 ÷ accel_g)، چرخش = raw ÷ (32768 ÷ gyro_dps).",
+      "wiring": "VCC → ۵ ولت یا ۳٫۳ ولت (طبق ماژول)، GND → GND، SDA → A4، SCL → A5 روی Uno. اگر ماژول مقاومت کشش ندارد، مقاومت ۴٫۷ کیلواهم به SDA و SCL و VCC بکشید.",
+      "example": "addr = 104، accel_g = 2، gyro_dps = 500. خروجی ax، ay، az به ورودی‌های Mahony وصل می‌شود؛ در حالت ساکن az ≈ 1 g.",
+      "errors": "آدرس، محدوده شتاب و محدوده ژیروسکوپ فقط مقادیر مجاز را می‌پذیرند. اگر خواندن I2C شکست بخورد، خروجی‌ها آخرین مقدار خوب را نگه می‌دارند و ok = false می‌شود. دمای داخلی سنسور خوانده نمی‌شود. تست با سخت‌افزار انجام نشده است؛ وضعیت سخت‌افزار در انتظار است."
+    },
+    "en": {
+      "purpose": "Measures acceleration and rotation from an MPU-6050 (6-axis accelerometer and gyroscope) to estimate attitude (roll and pitch) with Mahony or Madgwick.",
+      "inputs": "None. Connect the sensor to the Uno over I2C.",
+      "outputs": "ax, ay, az: acceleration in g. gx, gy, gz: rotation in °/s. ok: true when the I2C read succeeded.",
+      "params": "addr: 104 (0x68) or 105 (0x69), depending on the AD0 pin. accel_g: 2, 4, 8 or 16 g. gyro_dps: 250, 500, 1000 or 2000 °/s. sample_time: read period.",
+      "formula": "16-bit data are converted with LSB = 32768 ÷ range: acceleration = raw ÷ (32768 ÷ accel_g), rotation = raw ÷ (32768 ÷ gyro_dps).",
+      "wiring": "VCC → 5 V or 3.3 V (per module), GND → GND, SDA → A4, SCL → A5 on the Uno. If the module has no pull-ups, add 4.7 kΩ from SDA and SCL to VCC.",
+      "example": "addr = 104, accel_g = 2, gyro_dps = 500. Connect ax, ay, az to the Mahony inputs; at rest az ≈ 1 g.",
+      "errors": "The address, accelerometer range and gyro range accept only the allowed values. If an I2C read fails, the outputs keep the last good values and ok = false. The internal temperature is not read. Not tested with hardware; hardware status is pending."
+    }
+  }
+}

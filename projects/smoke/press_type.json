@@ -1,0 +1,30 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "press_type",
+      "params": {}
+    },
+    {
+      "id": "src_in",
+      "block": "digital_in",
+      "params": {
+        "pin": 2
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": [
+        "src_in",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "in"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "id": "rpipico",
+  "name_fa": "Raspberry Pi Pico (RP2040)",
+  "name_en": "Raspberry Pi Pico (RP2040)",
+  "family": "rp2040",
+  "mcu": "RP2040 (dual Cortex-M0+, 133 MHz)",
+  "voltage": 3.3,
+  "flash_bytes": 2093056,
+  "ram_bytes": 270336,
+  "led_pin": 25,
+  "pins": [
+    {
+      "name": "GP0",
+      "code": 0,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "GP1",
+      "code": 1,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "GP2",
+      "code": 2,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GP3",
+      "code": 3,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GP4",
+      "code": 4,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "i2c"
+      ]
+    },
+    {
+      "name": "GP5",
+      "code": 5,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "i2c"
+      ]
+    },
+    {
+      "name": "GP6",
+      "code": 6,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GP7",
+      "code": 7,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GP8",
+      "code": 8,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "GP9",
+      "code": 9,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "uart"
+      ]
+    },
+    {
+      "name": "GP10",
+      "code": 10,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GP11",
+      "code": 11,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GP12",
+      "code": 12,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GP13",
+      "code": 13,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GP14",
+      "code": 14,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GP15",
+      "code": 15,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GP16",
+      "code": 16,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GP17",
+      "code": 17,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GP18",
+      "code": 18,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GP19",
+      "code": 19,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "spi"
+      ]
+    },
+    {
+      "name": "GP20",
+      "code": 20,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GP21",
+      "code": 21,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GP22",
+      "code": 22,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GP25 (LED)",
+      "code": 25,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm"
+      ]
+    },
+    {
+      "name": "GP26 (A0)",
+      "code": 26,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "analogIn",
+        "i2c"
+      ]
+    },
+    {
+      "name": "GP27 (A1)",
+      "code": 27,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "analogIn",
+        "i2c"
+      ]
+    },
+    {
+      "name": "GP28 (A2)",
+      "code": 28,
+      "kinds": [
+        "digital",
+        "interrupt",
+        "pwm",
+        "analogIn"
+      ]
+    }
+  ],
+  "upload": {
+    "method": "uf2",
+    "tool": "UF2 mass storage (hold BOOTSEL, copy .uf2) or picotool",
+    "programmer": "picotool",
+    "baud": 0,
+    "phone_uploadable": false,
+    "phone_note_fa": "آپلود مستقیم از گوشی انجام نمی‌شود. فایل .uf2 را در کامپیوتر دانلود کنید؛ دکمهٔ BOOTSEL را نگه دارید، برد را با USB وصل کنید و فایل را روی درایو RPI-RP2 کپی کنید. یا با picotool یا Arduino IDE آپلود کنید.",
+    "phone_note_en": "Direct phone upload is not possible. Download the .uf2 file on a computer, hold BOOTSEL, connect the board by USB and copy the file to the RPI-RP2 drive. Or upload with picotool or Arduino IDE."
+  },
+  "compiler": {
+    "fqbn": "rp2040:rp2040:rpipico"
+  }
+}

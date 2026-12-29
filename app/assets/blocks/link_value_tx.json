@@ -1,0 +1,116 @@
+{
+  "id": "link_value_tx",
+  "name_fa": "ارسال عدد به برد دیگر",
+  "name_en": "Send number to another board",
+  "category": "io",
+  "desc_fa": "ارسال عدد به برد دیگر در یک پروژه چندبرده.",
+  "desc_en": "Sends a number to another board in a multi-board project.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "In",
+      "type": "float"
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "channel",
+      "kind": "string",
+      "label_fa": "نام کانال (A-Z، ۰-۹، حداکثر ۸)",
+      "label_en": "Channel name (A-Z, 0-9, max 8)",
+      "default": "VAL"
+    },
+    {
+      "name": "transport",
+      "kind": "enum",
+      "label_fa": "مسیر ارتباط",
+      "label_en": "Transport",
+      "default": "uart",
+      "options": [
+        {
+          "value": "uart",
+          "label_fa": "UART (سریال)",
+          "label_en": "UART (serial)",
+          "code": {
+            "cpp": "uart",
+            "python": "uart"
+          }
+        },
+        {
+          "value": "i2c",
+          "label_fa": "I2C",
+          "label_en": "I2C",
+          "code": {
+            "cpp": "i2c",
+            "python": "i2c"
+          }
+        }
+      ]
+    },
+    {
+      "name": "address",
+      "kind": "int",
+      "label_fa": "آدرس I2C (فقط I2C)",
+      "label_en": "I2C address (I2C only)",
+      "default": 8,
+      "min": 1,
+      "max": 127
+    },
+    {
+      "name": "period_ms",
+      "kind": "int",
+      "label_fa": "دوره ارسال (ms)",
+      "label_en": "Send period (ms)",
+      "default": 100,
+      "min": 10,
+      "max": 60000
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{ if ((millis() - {{prefix}}_t) >= (unsigned long){{period_ms}}) { {{prefix}}_t = millis(); mb_tx_{{transport}}({{channel}}, String({{in_in}}), {{address}}); } }",
+      "meta": {
+        "timing": "self"
+      }
+    },
+    "python": {
+      "loop": "if (_ms() - {{prefix}}_t) >= {{period_ms}}:\n    {{prefix}}_t = _ms()\n    mb_tx_{{transport}}({{channel}}, str({{in_in}}), {{address}})",
+      "meta": {
+        "timing": "self"
+      }
+    }
+  },
+  "sim": {
+    "type": "link",
+    "params": {
+      "role": "tx",
+      "kind": "num"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "ارسال عدد به برد دیگر در یک پروژه چندبرده.",
+      "inputs": "ورودی: عددی که فرستاده می‌شود.",
+      "outputs": "ندارد.",
+      "params": "channel: نام کانال؛ transport: مسیر؛ address: آدرس I2C در گیرنده.",
+      "formula": "هر پیام: «کانال|مقدار» و پایان خط.",
+      "wiring": "کانال را روی هر دو برد یکسان بگذارید. مسیر (UART یا I2C) هم باید در هر دو بلوک یکسان باشد. پیام‌ها خطی و به شکل «کانال|مقدار» هستند.",
+      "example": "",
+      "errors": "هر کانال باید دقیقاً یک فرستنده و حداقل یک گیرنده روی برد دیگر داشته باشد."
+    },
+    "en": {
+      "purpose": "Sends a number to another board in a multi-board project.",
+      "inputs": "In: the number to send.",
+      "outputs": "None.",
+      "params": "channel: link name; transport: UART or I2C; address: I2C address of the receiver.",
+      "formula": "Each message: \"channel|value\" and a line end.",
+      "wiring": "Use the same channel name and transport on both boards. Messages are lines of the form \"channel|value\".",
+      "example": "",
+      "errors": "Each channel needs exactly one sender and at least one receiver on another board."
+    }
+  }
+}

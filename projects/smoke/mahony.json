@@ -1,0 +1,115 @@
+{
+  "board": "arduino_uno",
+  "lang": "cpp",
+  "nodes": [
+    {
+      "id": "under_test",
+      "block": "mahony",
+      "params": {}
+    },
+    {
+      "id": "src_ax",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    },
+    {
+      "id": "src_ay",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    },
+    {
+      "id": "src_az",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    },
+    {
+      "id": "src_gx",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    },
+    {
+      "id": "src_gy",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    },
+    {
+      "id": "src_gz",
+      "block": "constant",
+      "params": {
+        "value": 2.5
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": [
+        "src_ax",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "ax"
+      ]
+    },
+    {
+      "from": [
+        "src_ay",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "ay"
+      ]
+    },
+    {
+      "from": [
+        "src_az",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "az"
+      ]
+    },
+    {
+      "from": [
+        "src_gx",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "gx"
+      ]
+    },
+    {
+      "from": [
+        "src_gy",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "gy"
+      ]
+    },
+    {
+      "from": [
+        "src_gz",
+        "value"
+      ],
+      "to": [
+        "under_test",
+        "gz"
+      ]
+    }
+  ]
+}

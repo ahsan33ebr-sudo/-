@@ -1,0 +1,101 @@
+{
+  "id": "link_cmd_rx",
+  "name_fa": "دریافت فرمان از برد دیگر",
+  "name_en": "Receive command from another board",
+  "category": "io",
+  "desc_fa": "دریافت آخرین فرمان یا متن از برد دیگر.",
+  "desc_en": "Outputs the latest command or text from another board.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "label_fa": "مقدار",
+      "label_en": "Value",
+      "type": "string"
+    }
+  ],
+  "params": [
+    {
+      "name": "channel",
+      "kind": "string",
+      "label_fa": "نام کانال (A-Z، ۰-۹، حداکثر ۸)",
+      "label_en": "Channel name (A-Z, 0-9, max 8)",
+      "default": "VAL"
+    },
+    {
+      "name": "transport",
+      "kind": "enum",
+      "label_fa": "مسیر ارتباط",
+      "label_en": "Transport",
+      "default": "uart",
+      "options": [
+        {
+          "value": "uart",
+          "label_fa": "UART (سریال)",
+          "label_en": "UART (serial)",
+          "code": {
+            "cpp": "uart",
+            "python": "uart"
+          }
+        },
+        {
+          "value": "i2c",
+          "label_fa": "I2C",
+          "label_en": "I2C",
+          "code": {
+            "cpp": "i2c",
+            "python": "i2c"
+          }
+        }
+      ]
+    },
+    {
+      "name": "address",
+      "kind": "int",
+      "label_fa": "آدرس I2C (فقط I2C)",
+      "label_en": "I2C address (I2C only)",
+      "default": 8,
+      "min": 1,
+      "max": 127
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out_value}} = mb_rx_str({{channel}});"
+    },
+    "python": {
+      "loop": "{{out_value}} = mb_rx_str({{channel}})"
+    }
+  },
+  "sim": {
+    "type": "link",
+    "params": {
+      "role": "rx",
+      "kind": "str"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "دریافت آخرین فرمان یا متن از برد دیگر.",
+      "inputs": "ندارد.",
+      "outputs": "value: آخرین متن دریافت‌شده (پیش‌فرض خالی).",
+      "params": "channel: نام کانال؛ transport: مسیر؛ address: آدرس I2C در گیرنده.",
+      "formula": "هر پیام: «کانال|مقدار» و پایان خط.",
+      "wiring": "کانال را روی هر دو برد یکسان بگذارید. مسیر (UART یا I2C) هم باید در هر دو بلوک یکسان باشد. پیام‌ها خطی و به شکل «کانال|مقدار» هستند.",
+      "example": "",
+      "errors": "هر کانال باید دقیقاً یک فرستنده و حداقل یک گیرنده روی برد دیگر داشته باشد."
+    },
+    "en": {
+      "purpose": "Outputs the latest command or text from another board.",
+      "inputs": "None.",
+      "outputs": "value: latest received text (default empty).",
+      "params": "channel: link name; transport: UART or I2C; address: I2C address of the receiver.",
+      "formula": "Each message: \"channel|value\" and a line end.",
+      "wiring": "Use the same channel name and transport on both boards. Messages are lines of the form \"channel|value\".",
+      "example": "",
+      "errors": "Each channel needs exactly one sender and at least one receiver on another board."
+    }
+  }
+}
