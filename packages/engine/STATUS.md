@@ -131,3 +131,13 @@
 - Matrix for esp32c6_devkit, esp32h2_devkit and nucleo_f401re runs in the background into `matrix_results/rerun_resume/` (log: `run.log`). The first 3 C6 sketches were logged in `matrix_results/rerun_c6_h2_nucleo/run.log`. `results.json` is written only when the run finishes.
 - Timing: about one ESP32 sketch per minute on this sandbox, so 224 sketches need several hours. Check `run.log` for progress.
 - Open: final C6/H2/Nucleo matrix result. Android APK (needs 8 GB RAM).
+
+## Round: phone usability (app)
+- Problem: on a phone, tapping a block did not show its settings, and the app lagged while the simulator ran.
+- Cause 1: the Inspector is a tab. Selecting a block on the canvas did not switch to it, so nothing visible changed.
+- Cause 2: the simulator timer notified app-wide listeners every 50 ms, rebuilding the whole screen.
+- Fix: selecting a block switches to the Inspector (`AppState.selectTick`, `_TabArea` in `ui/home.dart`). Simulator ticks use `AppState.simTick`; only the simulator panel rebuilds. The timer runs every 100 ms.
+- Tabs now have icons.
+- Tests: `app/test/phone_usability_test.dart` (tap a block on a 400x800 screen, Inspector shows), `app/test/simulator_notify_test.dart` (ticks do not notify app-wide listeners). App suite: 33 passed.
+- Note: a widget test and a plain test in the same file hung in this harness (not in the app), so the simulator test is in its own file.
+- Note: `.pub-cache` was removed earlier in the workspace cleanup; `flutter pub get` restored it.

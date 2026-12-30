@@ -262,6 +262,8 @@ class AppState extends ChangeNotifier {
 
   // ---- simulator -----------------------------------------------------------------
   MultiSimulator? _multi;
+  /// Ticks on every simulation step batch; only the simulator panel rebuilds on it.
+  final ValueNotifier<int> simTick = ValueNotifier<int>(0);
   String? _simError;
   bool simPlaying = false;
 
@@ -297,7 +299,9 @@ class AppState extends ChangeNotifier {
         m.step(1);
       }
     }
-    notifyListeners();
+    // Only the simulator panel listens to this. Notifying app-wide listeners
+    // 20 times a second rebuilt the whole screen and made the phone UI lag.
+    simTick.value++;
   }
 
   MultiSimulator? _buildMultiOrNull() {
@@ -435,8 +439,12 @@ class AppState extends ChangeNotifier {
 
   // ---- selection & wiring ----------------------------------------------------
 
+  /// Bumped whenever a block is selected, so the phone layout can show the Inspector.
+  final ValueNotifier<int> selectTick = ValueNotifier<int>(0);
+
   void select(String? id) {
     _selectedId = id;
+    if (id != null) selectTick.value++;
     notifyListeners();
   }
 

@@ -133,28 +133,75 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _tabs(BuildContext context, {required bool includePalette}) {
+    return _TabArea(state: state, includePalette: includePalette);
+  }
+}
+
+/// The tab strip below (or beside) the canvas. Selecting a block on the canvas
+/// switches to the Inspector, so the block's settings are visible right away.
+class _TabArea extends StatefulWidget {
+  const _TabArea({required this.state, required this.includePalette});
+  final AppState state;
+  final bool includePalette;
+
+  @override
+  State<_TabArea> createState() => _TabAreaState();
+}
+
+class _TabAreaState extends State<_TabArea> with SingleTickerProviderStateMixin {
+  late final TabController _controller;
+
+  /// Palette (optional) comes first, then Inspector.
+  int get _inspectorIndex => widget.includePalette ? 1 : 0;
+  int get _count => widget.includePalette ? 7 : 6;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TabController(length: _count, vsync: this);
+    widget.state.selectTick.addListener(_onSelect);
+  }
+
+  @override
+  void dispose() {
+    widget.state.selectTick.removeListener(_onSelect);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onSelect() {
+    if (!mounted) return;
+    if (_controller.index != _inspectorIndex) _controller.animateTo(_inspectorIndex);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
     final t = state.strings;
-    final tabs = <(String, Widget)>[
-      if (includePalette) (t('palette'), PalettePanel(state: state)),
-      (t('inspector'), InspectorPanel(state: state)),
-      (t('code'), CodeView(state: state)),
-      (t('simulator'), SimulatorView(state: state)),
-      ('${t('problems')} (${state.validation.errors.length})', ProblemsView(state: state)),
-      (t('boards'), BoardsView(state: state)),
-      (t('board'), BoardView(state: state)),
+    final tabs = <(String, IconData, Widget)>[
+      if (widget.includePalette) (t('palette'), Icons.widgets_outlined, PalettePanel(state: state)),
+      (t('inspector'), Icons.tune, InspectorPanel(state: state)),
+      (t('code'), Icons.code, CodeView(state: state)),
+      (t('simulator'), Icons.play_circle_outline, SimulatorView(state: state)),
+      ('${t('problems')} (${state.validation.errors.length})', Icons.error_outline, ProblemsView(state: state)),
+      (t('boards'), Icons.developer_board, BoardsView(state: state)),
+      (t('board'), Icons.memory, BoardView(state: state)),
     ];
-    return DefaultTabController(
-      length: tabs.length,
-      child: Column(
-        children: [
-          TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [for (final tb in tabs) Tab(text: tb.$1)],
+    return Column(
+      children: [
+        TabBar(
+          controller: _controller,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          tabs: [for (final tb in tabs) Tab(icon: Icon(tb.$2, size: 18), text: tb.$1)],
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _controller,
+            children: [for (final tb in tabs) tb.$3],
           ),
-          Expanded(child: TabBarView(children: [for (final tb in tabs) tb.$2])),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

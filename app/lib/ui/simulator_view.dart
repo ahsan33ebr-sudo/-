@@ -43,7 +43,7 @@ class _SimulatorViewState extends State<SimulatorView> {
     if (s.sim == null) s.simReset();
     if (s.sim == null) return;
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(milliseconds: 50), (_) => s.simRun(50));
+    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) => s.simRun(100));
     s.simSetPlaying(true);
   }
 
@@ -61,7 +61,7 @@ class _SimulatorViewState extends State<SimulatorView> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: s,
+      listenable: Listenable.merge([s, s.simTick]),
       builder: (context, _) {
         final t = s.strings;
         final sim = s.sim;
