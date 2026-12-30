@@ -15,7 +15,6 @@ packages/engine/     Pure-Dart engine (no Flutter dependency, unit-testable head
   blocks/ boards/    JSON definitions (single source of truth, one file per block/board)
   test/              Engine unit & phase tests
 projects/            Example & smoke-test projects
-deliverables/        Generated sample sketches and reports
 sync_assets.sh       Copies packages/engine/{blocks,boards} + projects into app/assets
 .github/workflows/   CI: engine tests, Android APK, web build
 ```

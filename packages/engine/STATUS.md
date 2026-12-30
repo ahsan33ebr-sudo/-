@@ -141,3 +141,10 @@
 - Tests: `app/test/phone_usability_test.dart` (tap a block on a 400x800 screen, Inspector shows), `app/test/simulator_notify_test.dart` (ticks do not notify app-wide listeners). App suite: 33 passed.
 - Note: a widget test and a plain test in the same file hung in this harness (not in the app), so the simulator test is in its own file.
 - Note: `.pub-cache` was removed earlier in the workspace cleanup; `flutter pub get` restored it.
+
+## Round: canvas drag fix
+- Problem: after the canvas was panned or zoomed, a block could not be moved, selected or wired.
+- Cause: the canvas background (pan/zoom recognizer) was the parent of the cards, so its scale recognizer fought with the card gestures.
+- Fix: the background is now a sibling below the cards (`ui/canvas.dart`). Cards handle their own taps and drags.
+- Test: `app/test/canvas_drag_test.dart` (drag block, select, pan canvas, move block, wire). It fails on the old structure and passes on the new one.
+- App suite: 34 passed.

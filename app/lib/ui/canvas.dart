@@ -27,43 +27,51 @@ class _BlockCanvasState extends State<BlockCanvas> {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: ClipRect(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            _s.cancelWire();
-            _s.select(null);
-          },
-          onScaleStart: (_) => _baseZoom = _zoom,
-          onScaleUpdate: (d) => setState(() {
-            _zoom = (_baseZoom * d.scale).clamp(0.5, 2.0);
-            _pan += d.focalPointDelta;
-          }),
-          child: Stack(
-            children: [
-              Positioned.fill(
+        // The background (grid) is a sibling BELOW the cards, not their parent. Cards
+        // handle their own taps and drags; a parent scale recognizer used to steal those
+        // gestures after the first drag, so blocks could no longer be selected or wired.
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  _s.cancelWire();
+                  _s.select(null);
+                },
+                onScaleStart: (_) => _baseZoom = _zoom,
+                onScaleUpdate: (d) => setState(() {
+                  _zoom = (_baseZoom * d.scale).clamp(0.5, 2.0);
+                  _pan += d.focalPointDelta;
+                }),
                 child: CustomPaint(
                   painter: _GridPainter(_pan, _zoom, scheme.outlineVariant.withValues(alpha: 0.4)),
+                  size: Size.infinite,
                 ),
               ),
-              Transform(
-                alignment: Alignment.topLeft,
-                transform: Matrix4.identity()
-                  ..translateByDouble(_pan.dx, _pan.dy, 0, 1)
-                  ..scaleByDouble(_zoom, _zoom, 1, 1),
-                child: SizedBox(
-                  width: 3000,
-                  height: 3000,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(child: CustomPaint(painter: _WirePainter(_s, scheme.primary))),
-                      for (final n in _s.nodes) _card(n, scheme),
-                    ],
-                  ),
+            ),
+            Transform(
+              alignment: Alignment.topLeft,
+              transform: Matrix4.identity()
+                ..translateByDouble(_pan.dx, _pan.dy, 0, 1)
+                ..scaleByDouble(_zoom, _zoom, 1, 1),
+              child: SizedBox(
+                width: 3000,
+                height: 3000,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(painter: _WirePainter(_s, scheme.primary)),
+                      ),
+                    ),
+                    for (final n in _s.nodes) _card(n, scheme),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -113,6 +121,7 @@ class _BlockCanvasState extends State<BlockCanvas> {
           children: [
             // Header: tap to select, drag to move.
             GestureDetector(
+              key: ValueKey('hdr_${n.id}'),
               behavior: HitTestBehavior.opaque,
               onTap: () => _s.select(n.id),
               onPanStart: (_) => _s.beginMove(),
@@ -191,6 +200,7 @@ class _BlockCanvasState extends State<BlockCanvas> {
 
   Widget _inputDot(Node n, Port p, ColorScheme scheme, bool connected, ({String node, String port})? pending) {
     return GestureDetector(
+      key: ValueKey('in_${n.id}_${p.name}'),
       behavior: HitTestBehavior.opaque,
       onTap: () {
         if (_s.pendingFrom != null) {
@@ -211,6 +221,7 @@ class _BlockCanvasState extends State<BlockCanvas> {
   Widget _outputDot(Node n, Port p, ColorScheme scheme, ({String node, String port})? pending) {
     final active = pending != null && pending.node == n.id && pending.port == p.name;
     return GestureDetector(
+      key: ValueKey('out_${n.id}_${p.name}'),
       behavior: HitTestBehavior.opaque,
       onTap: () => _s.startWire(n.id, p.name),
       child: SizedBox(

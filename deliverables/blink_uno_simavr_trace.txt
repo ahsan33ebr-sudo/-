@@ -1,8 +1,0 @@
-t=     0.013 ms  level=0  dt=   0.013 ms
-t=   500.756 ms  level=1  dt= 500.743 ms
-t=  1000.469 ms  level=0  dt= 499.713 ms
-t=  1500.179 ms  level=1  dt= 499.711 ms
-t=  2000.915 ms  level=0  dt= 500.736 ms
-t=  2500.628 ms  level=1  dt= 499.713 ms
-t=  3000.341 ms  level=0  dt= 499.713 ms
-END cycles=51200000 changes=7 crashed=0
