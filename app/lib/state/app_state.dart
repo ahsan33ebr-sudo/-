@@ -5,6 +5,7 @@ import 'package:microblock_engine/microblock_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../strings.dart';
+import 'library.dart';
 
 /// Geometry shared by the canvas painters and the block cards (world coordinates).
 class CanvasGeometry {
@@ -273,6 +274,9 @@ class AppState extends ChangeNotifier {
 
   // ---- simulator -----------------------------------------------------------------
   MultiSimulator? _multi;
+
+  /// Simulators of all boards, or null before the first run / after a change.
+  MultiSimulator? get multi => _multi;
   /// Ticks on every simulation step batch; only the simulator panel rebuilds on it.
   final ValueNotifier<int> simTick = ValueNotifier<int>(0);
   String? _simError;
@@ -598,6 +602,36 @@ class AppState extends ChangeNotifier {
     _pushUndo();
     _load(json);
     _changed();
+  }
+
+  /// Replaces the project with an empty one on the active board (undoable).
+  void newProject() {
+    _pushUndo();
+    final def = _cur.board;
+    _slots
+      ..clear()
+      ..add(BoardSlotState(id: def.id, board: def));
+    _active = 0;
+    _selectedId = null;
+    _pendingFrom = null;
+    _changed();
+  }
+
+  /// Project library: named saved projects (see [ProjectLibrary]).
+  late final ProjectLibrary library = ProjectLibrary(prefs);
+
+  /// The whole project as text, as stored by the library and autosave.
+  String projectJson() => _serialize();
+
+  /// Converts Arduino sketch text into blocks for the active board. Nothing is changed
+  /// until the caller loads the result with [loadProjectJson].
+  SketchImportResult importSketch(String code) => importArduinoSketch(code, registry, board);
+
+  /// Phone: the canvas takes the whole screen (tabs hidden) until toggled back.
+  bool canvasFull = false;
+  void toggleCanvasFull() {
+    canvasFull = !canvasFull;
+    notifyListeners();
   }
 
   // ---- block-count optimiser -----------------------------------------------------

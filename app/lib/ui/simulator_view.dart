@@ -5,6 +5,7 @@ import 'package:microblock_engine/microblock_engine.dart';
 
 import '../state/app_state.dart';
 import '../strings.dart';
+import 'live_boards.dart';
 
 /// Pin number of a node (its own parameter, or the block default).
 int? pinOf(AppState s, Node node) {
@@ -96,6 +97,8 @@ class _SimulatorViewState extends State<SimulatorView> {
                 ],
               ),
               const SizedBox(height: 8),
+              LiveBoardsPanel(state: s),
+              const Divider(),
               if (s.simError != null || sim == null && !s.validation.ok)
                 Text(
                   '${t('simNotReady')}\n${s.simError ?? ''}',

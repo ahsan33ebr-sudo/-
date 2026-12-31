@@ -10,10 +10,11 @@ import 'code_view.dart';
 import 'inspector.dart';
 import 'palette.dart';
 import 'problems_view.dart';
+import 'project_dialogs.dart';
 import 'simulator_view.dart';
 
 /// Items of the overflow menu in the app bar.
-enum _Menu { optimize, examples, language, theme }
+enum _Menu { optimize, projects, importCode, examples, language, theme }
 
 /// Main screen. Wide screens: palette | canvas | tabs.
 /// Phones: canvas, a bottom action bar (add block / simplify), then tabs.
@@ -54,6 +55,8 @@ class HomePage extends StatelessWidget {
                       Icons.auto_fix_high,
                       t('optimize'),
                     ),
+                    _menuItem(_Menu.projects, Icons.save_alt, t('projects')),
+                    _menuItem(_Menu.importCode, Icons.code, t('importCode')),
                     _menuItem(_Menu.examples, Icons.folder_open, t('examples')),
                     _menuItem(_Menu.language, Icons.translate, t('language')),
                     _menuItem(
@@ -91,6 +94,10 @@ class HomePage extends StatelessWidget {
     switch (m) {
       case _Menu.optimize:
         _runOptimize(context);
+      case _Menu.projects:
+        showProjectsDialog(context, state);
+      case _Menu.importCode:
+        showImportDialog(context, state);
       case _Menu.examples:
         _showExamples(context);
       case _Menu.language:
@@ -269,12 +276,21 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _narrow(BuildContext context) {
+    // Full-screen canvas hides the tabs, so the board has the whole screen to work in.
+    if (state.canvasFull) {
+      return Column(
+        children: [
+          Expanded(child: _canvasWithHint(context)),
+          _phoneActions(context),
+        ],
+      );
+    }
     return Column(
       children: [
-        Expanded(flex: 5, child: _canvasWithHint(context)),
+        Expanded(flex: 6, child: _canvasWithHint(context)),
         _phoneActions(context),
         const Divider(height: 1),
-        Expanded(flex: 6, child: _TabArea(state: state)),
+        Expanded(flex: 5, child: _TabArea(state: state)),
       ],
     );
   }

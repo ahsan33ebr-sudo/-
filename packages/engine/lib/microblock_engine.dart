@@ -17,3 +17,4 @@ export 'src/validator.dart';
 export 'src/multiboard.dart';
 export 'src/optimizer.dart';
 export 'src/equivalence.dart';
+export 'src/sketch_import.dart';
