@@ -56,8 +56,8 @@ class _BlockCanvasState extends State<BlockCanvas> {
                 ..translateByDouble(_pan.dx, _pan.dy, 0, 1)
                 ..scaleByDouble(_zoom, _zoom, 1, 1),
               child: SizedBox(
-                width: 3000,
-                height: 3000,
+                width: CanvasGeometry.canvasExtent,
+                height: CanvasGeometry.canvasExtent,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [

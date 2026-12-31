@@ -8,6 +8,9 @@ import '../strings.dart';
 
 /// Geometry shared by the canvas painters and the block cards (world coordinates).
 class CanvasGeometry {
+  /// Side of the square canvas. Hit testing only reaches children inside this square,
+  /// so a block origin must stay inside it (see [clampOrigin]).
+  static const canvasExtent = 3000.0;
   static const cardWidth = 200.0;
   static const headerHeight = 30.0;
   static const rowHeight = 24.0;
@@ -16,6 +19,13 @@ class CanvasGeometry {
     final rows = def.inputs.length > def.outputs.length ? def.inputs.length : def.outputs.length;
     return headerHeight + (rows == 0 ? 12 : rows * rowHeight) + 8;
   }
+
+  /// Keeps a card origin inside the canvas. A card dragged above or left of the
+  /// origin would sit outside the hit-test area, so it could no longer be selected or wired.
+  static Offset clampOrigin(Offset o) => Offset(
+        o.dx.clamp(0.0, canvasExtent - cardWidth),
+        o.dy.clamp(0.0, canvasExtent - cardWidth),
+      );
 
   /// Centre of the dot drawn in row [index] (dots sit 12 px inside the card edge).
   static const dotInset = 12.0;
@@ -234,8 +244,9 @@ class AppState extends ChangeNotifier {
     final layout = <String, Offset>{};
     for (var i = 0; i < p.nodes.length; i++) {
       final v = lay[p.nodes[i].id];
-      layout[p.nodes[i].id] =
-          v is List ? Offset((v[0] as num).toDouble(), (v[1] as num).toDouble()) : _slot(i);
+      layout[p.nodes[i].id] = v is List
+          ? CanvasGeometry.clampOrigin(Offset((v[0] as num).toDouble(), (v[1] as num).toDouble()))
+          : _slot(i);
     }
     return BoardSlotState(
       id: s['id'] as String,
@@ -577,7 +588,7 @@ class AppState extends ChangeNotifier {
 
   void moveBy(String id, Offset delta) {
     if (!_cur.layout.containsKey(id)) return;
-    _cur.layout[id] = _cur.layout[id]! + delta;
+    _cur.layout[id] = CanvasGeometry.clampOrigin(_cur.layout[id]! + delta);
     notifyListeners();
   }
 
