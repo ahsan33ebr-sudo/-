@@ -1,0 +1,94 @@
+{
+  "id": "sample_hold",
+  "name_fa": "نمونه‌برداری و نگه‌داری",
+  "name_en": "Sample and hold",
+  "category": "logic",
+  "desc_fa": "با هر لبه بالارونده‌ی «ماشه» مقدار ورودی را می‌گیرد و تا لبه‌ی بعدی نگه می‌دارد.",
+  "desc_en": "On each rising edge of 'trigger' it captures the input and holds it until the next edge.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "label_fa": "ماشه",
+      "label_en": "Trigger",
+      "type": "bool",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "مقدار نگه‌داشته‌شده",
+      "label_en": "Held value",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "trigger_default",
+      "kind": "bool",
+      "label_fa": "ماشه (وقتی وصل نیست)",
+      "label_en": "Trigger (when unconnected)",
+      "default": false
+    },
+    {
+      "name": "init",
+      "kind": "number",
+      "label_fa": "مقدار اولیه",
+      "label_en": "Initial value",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_prev = false;",
+        "float {{prefix}}_h = {{init}};"
+      ],
+      "loop": "{ bool t_ = ({{in_trigger}}); if (t_ && !{{prefix}}_prev) { {{prefix}}_h = {{in_in}}; } {{prefix}}_prev = t_; {{out}} = {{prefix}}_h; }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "sample_hold"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "یک مقدار را در لحظه‌ی مشخص (با لبه‌ی ماشه) ثابت نگه می‌دارد.",
+      "inputs": "in: مقداری که نمونه گرفته می‌شود. trigger: لبه‌ی بالارونده یعنی نمونه‌برداری.",
+      "outputs": "out: آخرین نمونه.",
+      "params": "init: مقدار قبل از اولین نمونه.",
+      "formula": "در لبه‌ی بالارونده ماشه: out = in ؛ در غیر این صورت out ثابت است.",
+      "wiring": "ورودی را به سنسور و ماشه را به Timer یا دکمه وصل کنید.",
+      "example": "هر بار که دکمه فشرده می‌شود دمای فعلی را نگه دار و روی نمایشگر نشان بده.",
+      "errors": "نمونه‌برداری با لبه است، نه با ساعت ثابت؛ برای ساعت ثابت ماشه را از بلوک ساعت بدهید."
+    },
+    "en": {
+      "purpose": "Holds a value at a chosen moment, set by a rising edge on the trigger.",
+      "inputs": "in: the value to capture. trigger: a rising edge captures it.",
+      "outputs": "out: the last captured sample.",
+      "params": "init: value before the first capture.",
+      "formula": "On a rising edge of trigger: out = in; otherwise out stays the same.",
+      "wiring": "Connect the input to a sensor and the trigger to a Timer or a button.",
+      "example": "Hold the current temperature each time a button is pressed and show it on a display.",
+      "errors": "Sampling follows the edge, not a fixed clock; for a fixed clock drive the trigger from a clock block."
+    }
+  }
+}

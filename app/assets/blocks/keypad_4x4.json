@@ -1,0 +1,129 @@
+{
+  "id": "keypad_4x4",
+  "name_fa": "کیپد ماتریسی ۴×۴",
+  "name_en": "4x4 matrix keypad",
+  "category": "io",
+  "desc_fa": "کلیدهای کیپد ۴×۴ را اسکن می‌کند و کد کاراکتر کلید فشرده را می‌دهد (مثلاً ۴۹ برای '1').",
+  "desc_en": "Scans a 4x4 keypad and outputs the character code of the pressed key (for example 49 for '1').",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "key",
+      "label_fa": "کد کلید (ASCII، ۰ = هیچ)",
+      "label_en": "Key code (ASCII, 0 = none)",
+      "type": "float"
+    },
+    {
+      "name": "press",
+      "label_fa": "کلید تازه فشرده شد",
+      "label_en": "New key pressed",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "row0",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "ردیف ۱",
+      "label_en": "Row 1",
+      "default": 2
+    },
+    {
+      "name": "row1",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "ردیف ۲",
+      "label_en": "Row 2",
+      "default": 3
+    },
+    {
+      "name": "row2",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "ردیف ۳",
+      "label_en": "Row 3",
+      "default": 4
+    },
+    {
+      "name": "row3",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "ردیف ۴",
+      "label_en": "Row 4",
+      "default": 5
+    },
+    {
+      "name": "col0",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "ستون ۱",
+      "label_en": "Column 1",
+      "default": 6
+    },
+    {
+      "name": "col1",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "ستون ۲",
+      "label_en": "Column 2",
+      "default": 7
+    },
+    {
+      "name": "col2",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "ستون ۳",
+      "label_en": "Column 3",
+      "default": 8
+    },
+    {
+      "name": "col3",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "ستون ۴",
+      "label_en": "Column 4",
+      "default": 9
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "const char {{prefix}}_map[16] = {'1','2','3','A','4','5','6','B','7','8','9','C','*','0','#','D'};",
+        "char {{prefix}}_lk = 0;"
+      ],
+      "setup": "pinMode({{row0}}, OUTPUT); digitalWrite({{row0}}, HIGH); pinMode({{row1}}, OUTPUT); digitalWrite({{row1}}, HIGH); pinMode({{row2}}, OUTPUT); digitalWrite({{row2}}, HIGH); pinMode({{row3}}, OUTPUT); digitalWrite({{row3}}, HIGH); pinMode({{col0}}, INPUT_PULLUP); pinMode({{col1}}, INPUT_PULLUP); pinMode({{col2}}, INPUT_PULLUP); pinMode({{col3}}, INPUT_PULLUP);",
+      "loop": "{ int rows_[4]; int cols_[4]; rows_[0] = {{row0}}; rows_[1] = {{row1}}; rows_[2] = {{row2}}; rows_[3] = {{row3}}; cols_[0] = {{col0}}; cols_[1] = {{col1}}; cols_[2] = {{col2}}; cols_[3] = {{col3}}; int f_ = -1; for (int r_ = 0; r_ < 4; r_++) { digitalWrite(rows_[r_], LOW); delayMicroseconds(20); for (int c_ = 0; c_ < 4; c_++) { if (f_ < 0 && digitalRead(cols_[c_]) == LOW) { f_ = r_ * 4 + c_; } } digitalWrite(rows_[r_], HIGH); } char k_ = (f_ >= 0) ? {{prefix}}_map[f_] : 0; {{out_press}} = (k_ != 0 && k_ != {{prefix}}_lk); {{prefix}}_lk = k_; {{out_key}} = (float)k_; }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "keypad_4x4"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "خواندن عدد یا کاراکتر از کیپد.",
+      "inputs": "—",
+      "outputs": "key: کد ASCII کلید فشرده (۰ اگر هیچ). press: یک‌بار در لحظهٔ فشردن کلید تازه.",
+      "params": "row0..row3: پایه‌های ردیف (خروجی). col0..col3: پایه‌های ستون (ورودی با مقاومت بالا).",
+      "formula": "هر ردیف یک‌به‌یک صفر می‌شود و ستون‌ها خوانده می‌شوند. ترتیب: ۱۲۳A / ۴۵۶B / ۷۸۹C / *۰#D",
+      "wiring": "ردیف‌ها به پایه‌های خروجی و ستون‌ها به پایه‌های ورودی وصل شوند.",
+      "example": "ورود رمز چهاررقمی: کد هر کلید را با بلوک‌های منطقی بررسی کنید.",
+      "errors": "در شبیه‌ساز، کلید وقتی فشرده است که پایه‌های ردیف و ستون متناظر پایین باشند."
+    },
+    "en": {
+      "purpose": "Reads characters from a keypad.",
+      "inputs": "—",
+      "outputs": "key: ASCII code of the pressed key (0 if none). press: true once when a new key goes down.",
+      "params": "row0..row3: row pins (outputs). col0..col3: column pins (inputs with pull-up).",
+      "formula": "each row is pulled low in turn and the columns are read. Layout: 123A / 456B / 789C / *0#D",
+      "wiring": "Rows to output pins, columns to input pins.",
+      "example": "Enter a four-digit code and compare with logic blocks.",
+      "errors": "In the simulator a key is pressed when its row and column pins are driven low."
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "id": "quad_encoder",
+  "name_fa": "انکودر چرخشی موتور (شمارش + سرعت)",
+  "name_en": "Motor quadrature encoder (count + speed)",
+  "category": "sensors",
+  "desc_fa": "با دو کانال A و B جهت و تعداد چرخش موتور را با وقفه می‌شمارد و سرعت را هر ۱۰۰ میلی‌ثانیه حساب می‌کند.",
+  "desc_en": "Counts motor rotation and direction from channels A and B with interrupts, and computes speed every 100 ms.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "شمارش",
+      "label_en": "Count",
+      "type": "float"
+    },
+    {
+      "name": "speed",
+      "label_fa": "سرعت (شمارش بر ثانیه)",
+      "label_en": "Speed (counts/s)",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "pin_a",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "کانال A",
+      "label_en": "Channel A",
+      "default": 2
+    },
+    {
+      "name": "pin_b",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "کانال B",
+      "label_en": "Channel B",
+      "default": 3
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "volatile long {{prefix}}_cnt = 0;",
+        "void {{prefix}}_isr() { bool a_ = (digitalRead({{pin_a}}) == HIGH); bool b_ = (digitalRead({{pin_b}}) == HIGH); if (a_ == b_) { {{prefix}}_cnt++; } else { {{prefix}}_cnt--; } }",
+        "long {{prefix}}_pc = 0;",
+        "unsigned long {{prefix}}_lt = 0;"
+      ],
+      "setup": "pinMode({{pin_a}}, INPUT_PULLUP); pinMode({{pin_b}}, INPUT_PULLUP); attachInterrupt(digitalPinToInterrupt({{pin_a}}), {{prefix}}_isr, CHANGE);",
+      "loop": "{ long c_; noInterrupts(); c_ = {{prefix}}_cnt; interrupts(); {{out}} = (float)c_; unsigned long now_ = micros(); if ((now_ - {{prefix}}_lt) >= 100000UL) { float dt_ = (float)(now_ - {{prefix}}_lt) / 1000000.0; {{out_speed}} = (float)(c_ - {{prefix}}_pc) / dt_; {{prefix}}_pc = c_; {{prefix}}_lt = now_; } }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "quad_encoder"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "شمارش چرخش موتور با دو کانال.",
+      "inputs": "—",
+      "outputs": "out: تعداد پله‌ها از شروع. speed: پله بر ثانیه.",
+      "params": "pin_a، pin_b: پایه‌های وقفه‌دار (A روی وقفه).",
+      "formula": "با هر لبهٔ A: اگر A = B آنگاه +۱ وگرنه −۱ ; سرعت = Δشمارش / Δزمان",
+      "wiring": "کانال‌های A و B انکودر را به دو پایهٔ وقفه‌دار وصل کنید. اگر جهت برعکس بود، A و B را عوض کنید.",
+      "example": "کنترل سرعت یا موقعیت موتور DC با فیدبک انکودر.",
+      "errors": "این نسخه فقط لبهٔ A را می‌شمارد (×۱ از ۴)؛ دقت کافی برای بیشتر کاربردها."
+    },
+    "en": {
+      "purpose": "Counts motor rotation with two channels.",
+      "inputs": "—",
+      "outputs": "out: steps since start. speed: steps per second.",
+      "params": "pin_a, pin_b: interrupt-capable pins (A on the interrupt).",
+      "formula": "on each A edge: +1 if A = B else −1 ; speed = Δcount / Δtime",
+      "wiring": "Connect channels A and B to two interrupt pins. Swap A and B if the direction is reversed.",
+      "example": "Speed or position control of a DC motor with encoder feedback.",
+      "errors": "This version counts A edges only (×1 of 4); enough for most uses."
+    }
+  }
+}

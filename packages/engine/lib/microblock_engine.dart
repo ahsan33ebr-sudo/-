@@ -15,3 +15,5 @@ export 'src/simulator.dart';
 export 'src/template.dart';
 export 'src/validator.dart';
 export 'src/multiboard.dart';
+export 'src/optimizer.dart';
+export 'src/equivalence.dart';

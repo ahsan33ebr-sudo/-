@@ -1,0 +1,112 @@
+{
+  "id": "rotary_encoder",
+  "name_fa": "انکودر چرخشی با دکمه (تنظیم مقدار)",
+  "name_en": "Rotary encoder with button (set a value)",
+  "category": "io",
+  "desc_fa": "با چرخاندن دستگیره مقدار را بین کمینه و بیشینه تغییر می‌دهد و با فشردن دکمه یک پالس «فشرده شد» می‌دهد.",
+  "desc_en": "Turn the knob to change a value between min and max; pressing the knob gives a 'pressed' pulse.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "label_fa": "مقدار",
+      "label_en": "Value",
+      "type": "float"
+    },
+    {
+      "name": "press",
+      "label_fa": "فشرده شد (یک‌بار)",
+      "label_en": "Pressed (once)",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "pin_a",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه A",
+      "label_en": "Pin A",
+      "default": 2
+    },
+    {
+      "name": "pin_b",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه B",
+      "label_en": "Pin B",
+      "default": 3
+    },
+    {
+      "name": "pin_sw",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه دکمه",
+      "label_en": "Button pin",
+      "default": 4
+    },
+    {
+      "name": "start",
+      "kind": "number",
+      "label_fa": "مقدار اولیه",
+      "label_en": "Start value",
+      "default": 0
+    },
+    {
+      "name": "min",
+      "kind": "number",
+      "label_fa": "کمینه",
+      "label_en": "Minimum",
+      "default": 0
+    },
+    {
+      "name": "max",
+      "kind": "number",
+      "label_fa": "بیشینه",
+      "label_en": "Maximum",
+      "default": 100
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_pa = false;",
+        "bool {{prefix}}_ps = false;",
+        "unsigned long {{prefix}}_dbt = 0;",
+        "float {{prefix}}_v = {{start}};"
+      ],
+      "setup": "pinMode({{pin_a}}, INPUT_PULLUP); pinMode({{pin_b}}, INPUT_PULLUP); pinMode({{pin_sw}}, INPUT_PULLUP);",
+      "loop": "{ bool a_ = (digitalRead({{pin_a}}) == HIGH); bool b_ = (digitalRead({{pin_b}}) == HIGH); bool s_ = (digitalRead({{pin_sw}}) == LOW); unsigned long now_ = millis(); if (a_ && !{{prefix}}_pa && (now_ - {{prefix}}_dbt) >= 3UL) { {{prefix}}_dbt = now_; {{prefix}}_v += b_ ? -1.0 : 1.0; if ({{prefix}}_v > {{max}}) { {{prefix}}_v = {{max}}; } if ({{prefix}}_v < {{min}}) { {{prefix}}_v = {{min}}; } } {{prefix}}_pa = a_; {{out_press}} = (s_ && !{{prefix}}_ps); {{prefix}}_ps = s_; {{out_value}} = {{prefix}}_v; }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "rotary_encoder"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "تنظیم یک عدد با دستگیرهٔ چرخشی.",
+      "inputs": "—",
+      "outputs": "value: مقدار فعلی. press: در لحظهٔ فشردن دکمه یک‌بار درست می‌شود.",
+      "params": "pin_a، pin_b، pin_sw: پایه‌ها (دکمه فعال‌با‌صفر). start، min، max: بازه.",
+      "formula": "هر لبهٔ بالارونده A: اگر B پایین باشد +۱ وگرنه −۱ ، سپس محدود به بازه",
+      "wiring": "A و B و دکمه را به پایه‌های دیجیتال وصل کنید؛ هر سه با مقاومت داخلی بالا کشیده می‌شوند.",
+      "example": "تنظیم سرعت یا دمای مطلوب با چرخاندن دستگیره و نمایش روی LCD.",
+      "errors": "اگر جهت برعکس بود، پایه‌های A و B را عوض کنید."
+    },
+    "en": {
+      "purpose": "Sets a number with a rotary knob.",
+      "inputs": "—",
+      "outputs": "value: current value. press: true for one step when the knob is pressed.",
+      "params": "pin_a, pin_b, pin_sw: pins (button is active-low). start, min, max: range.",
+      "formula": "each rising A edge: +1 if B is low else −1, then limited to the range",
+      "wiring": "Connect A, B and the button to digital pins; all use the internal pull-up.",
+      "example": "Set a target temperature by turning the knob and show it on an LCD.",
+      "errors": "If the direction is reversed, swap pins A and B."
+    }
+  }
+}

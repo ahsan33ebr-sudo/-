@@ -1,0 +1,125 @@
+{
+  "id": "mux4",
+  "name_fa": "انتخابگر ۴ ورودی (Mux)",
+  "name_en": "4-input selector (Mux)",
+  "category": "logic",
+  "desc_fa": "بر اساس عدد «انتخاب»، یکی از چهار ورودی را به خروجی می‌دهد (۰ تا ۳).",
+  "desc_en": "Passes one of four inputs to the output, chosen by a number (0 to 3).",
+  "inputs": [
+    {
+      "name": "sel",
+      "label_fa": "انتخاب (۰ تا ۳)",
+      "label_en": "Select (0-3)",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "in0",
+      "label_fa": "ورودی ۰",
+      "label_en": "Input 0",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "in1",
+      "label_fa": "ورودی ۱",
+      "label_en": "Input 1",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "in2",
+      "label_fa": "ورودی ۲",
+      "label_en": "Input 2",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "in3",
+      "label_fa": "ورودی ۳",
+      "label_en": "Input 3",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "sel_default",
+      "kind": "number",
+      "label_fa": "انتخاب (وقتی وصل نیست)",
+      "label_en": "Select (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "in0_default",
+      "kind": "number",
+      "label_fa": "ورودی ۰ (پیش‌فرض)",
+      "label_en": "Input 0 (default)",
+      "default": 0
+    },
+    {
+      "name": "in1_default",
+      "kind": "number",
+      "label_fa": "ورودی ۱ (پیش‌فرض)",
+      "label_en": "Input 1 (default)",
+      "default": 0
+    },
+    {
+      "name": "in2_default",
+      "kind": "number",
+      "label_fa": "ورودی ۲ (پیش‌فرض)",
+      "label_en": "Input 2 (default)",
+      "default": 0
+    },
+    {
+      "name": "in3_default",
+      "kind": "number",
+      "label_fa": "ورودی ۳ (پیش‌فرض)",
+      "label_en": "Input 3 (default)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{ int i_ = (int)({{in_sel}}); if (i_ < 0) { i_ = 0; } if (i_ > 3) { i_ = 3; } {{out}} = (i_ == 0) ? ({{in_in0}}) : (i_ == 1) ? ({{in_in1}}) : (i_ == 2) ? ({{in_in2}}) : ({{in_in3}}); }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "mux4"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "انتخاب یکی از چند مقدار با یک شماره.",
+      "inputs": "sel: شماره (۰ تا ۳)، in0 تا in3: عدد.",
+      "outputs": "out: ورودی انتخاب‌شده.",
+      "params": "پیش‌فرض ورودی‌ها.",
+      "formula": "out = in[sel]  (sel خارج از ۰ تا ۳ به نزدیک‌ترین مقدار محدود می‌شود)",
+      "wiring": "شماره را از یک انکودر یا کلید وصل کنید.",
+      "example": "حالت‌های مختلف دستگاه با سرعت‌های متفاوت.",
+      "errors": "—"
+    },
+    "en": {
+      "purpose": "Chooses one of several values by an index.",
+      "inputs": "sel: index (0 to 3); in0 to in3: numbers.",
+      "outputs": "out: selected input.",
+      "params": "Input defaults.",
+      "formula": "out = in[sel]  (sel outside 0..3 is clamped)",
+      "wiring": "Connect the index from a key or encoder.",
+      "example": "Different speeds for different modes.",
+      "errors": "—"
+    }
+  }
+}

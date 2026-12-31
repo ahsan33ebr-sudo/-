@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:microblock_app/data/assets.dart';
 import 'package:microblock_app/state/app_state.dart';
 import 'package:microblock_app/ui/simulator_view.dart';
-import 'package:microblock_engine/microblock_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<AppState> makeState({String? defaultJson}) async {

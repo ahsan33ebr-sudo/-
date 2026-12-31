@@ -6,8 +6,11 @@ import 'block_style.dart';
 
 /// Searchable list of all blocks grouped by category. Tap to add to the canvas.
 class PalettePanel extends StatefulWidget {
-  const PalettePanel({super.key, required this.state});
+  const PalettePanel({super.key, required this.state, this.onPicked});
   final AppState state;
+
+  /// Called after a block was added (the phone bottom sheet closes on it).
+  final VoidCallback? onPicked;
 
   @override
   State<PalettePanel> createState() => _PalettePanelState();
@@ -75,7 +78,10 @@ class _PalettePanelState extends State<PalettePanel> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     trailing: const Icon(Icons.add_circle_outline),
-                    onTap: () => s.addBlock(def.id),
+                    onTap: () {
+                      s.addBlock(def.id);
+                      widget.onPicked?.call();
+                    },
                   ),
               ],
               if (groups.isEmpty)

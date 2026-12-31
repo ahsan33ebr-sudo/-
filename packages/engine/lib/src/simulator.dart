@@ -134,6 +134,9 @@ class Simulator {
   final Map<String, List<double>> _tfCoef = {}; // [b0, b1, b2, a1, a2]
   final Map<String, List<double>> _tfS = {}; // [x1, x2, y1, y2]
   final Map<String, int> _lrIdx = {};
+  final Map<String, List<double>> _cntS = {}; // counter: [prev, n]
+  final Map<String, List<double>> _shS = {}; // sample & hold: [prev, held]
+  final Map<String, List<double>> _xS = {}; // state of the v5 blocks (see _newBlock)
   final Map<String, List<double>> _fpState = {};
   final Map<String, int> _maIdx = {};
   final Map<String, double> _maSum = {};
@@ -501,10 +504,335 @@ class Simulator {
         if (def.id == 'tft_text') return _text(node, def, 10);
         if (def.id == 'fft_peak') return _fftPeak(node, def);
         if (def.id == 'mpc_1') return {'out': _mpc1(node, def)};
+        if (def.id == 'bitpack_tx') {
+          _bitpackSend(node, def);
+          return {};
+        }
+        if (def.id == 'bitpack_rx') return _bitpackRecv(node, def);
+        if (def.id == 'counter') return _counter(node, def);
+        if (def.id == 'sample_hold') return {'out': _sampleHold(node, def)};
+        if (_newBlockIds.contains(def.id)) return _newBlock(node, def);
         throw SimulationError('unsupported control block ${def.id}');
 
       default:
         throw SimulationError('block ${def.id} has no simulator behaviour (sim type ${sim.type})');
+    }
+  }
+
+  // ---- 1-pin bit link, counter, sample & hold ----------------------------
+
+  /// Quantises [v] to [bits] bits over [lo]..[hi] and returns the value the
+  /// receiver recovers. Mirrors the C++ encoder and decoder in the block JSON.
+  static double bitpackRoundTrip(double v, int bits, double lo, double hi) {
+    final span = hi - lo;
+    var f = span > 0 ? (v - lo) / span : 0.0;
+    f = f.clamp(0.0, 1.0).toDouble();
+    final maxCode = math.pow(2, bits).toDouble() - 1;
+    final code = (f * maxCode + 0.5).floorToDouble();
+    return lo + code * (hi - lo) / maxCode;
+  }
+
+  /// One-pin link frames by channel: the value the receiver decodes. A sender
+  /// publishes here; the multi-board simulator delivers it to the other boards.
+  final Map<String, double> bitWire = {};
+
+  String _channel(Node node, BlockDefinition def) =>
+      (_param(node, def, 'channel') ?? 'BIT').toString();
+
+  void _bitpackSend(Node node, BlockDefinition def) {
+    final bits = _pNum(node, def, 'bits').toInt();
+    final lo = _pNum(node, def, 'range_min');
+    final hi = _pNum(node, def, 'range_max');
+    final v = _num(_input(node, def, 'value', _pNum(node, def, 'value_default')), 0);
+    bitWire[_channel(node, def)] = bitpackRoundTrip(v, bits, lo, hi);
+  }
+
+  Map<String, Object> _bitpackRecv(Node node, BlockDefinition def) {
+    final ch = _channel(node, def);
+    final ok = bitWire.containsKey(ch);
+    return {'value': bitWire[ch] ?? 0.0, 'ok': ok};
+  }
+
+  Map<String, Object> _counter(Node node, BlockDefinition def) {
+    // state: [previous count input (0/1), count]
+    final st = _cntS.putIfAbsent(node.id, () => [0.0, _pNum(node, def, 'init')]);
+    final init = _pNum(node, def, 'init');
+    final max = _pNum(node, def, 'max');
+    final c = _bool(_input(node, def, 'count', _param(node, def, 'count_default') as bool? ?? false));
+    final r = _bool(_input(node, def, 'reset', _param(node, def, 'reset_default') as bool? ?? false));
+    if (r) {
+      st[1] = init;
+    } else if (c && st[0] == 0) {
+      if (st[1] < max) st[1] = st[1] + 1;
+    }
+    st[0] = c ? 1 : 0;
+    return {'out': st[1], 'at_max': st[1] >= max};
+  }
+
+  double _sampleHold(Node node, BlockDefinition def) {
+    // state: [previous trigger (0/1), held value]
+    final st = _shS.putIfAbsent(node.id, () => [0.0, _pNum(node, def, 'init')]);
+    final t = _bool(_input(node, def, 'trigger', _param(node, def, 'trigger_default') as bool? ?? false));
+    if (t && st[0] == 0) {
+      st[1] = _num(_input(node, def, 'in', _pNum(node, def, 'in_default')), 0);
+    }
+    st[0] = t ? 1 : 0;
+    return st[1];
+  }
+
+  // ---- v5 blocks: logic, math, algorithms, user interface -----------------
+
+  static const _newBlockIds = {
+    'logic_op', 'logic_not', 'mux4', 'clamp', 'math_fn',
+    'toggle', 'sr_latch', 'high_pass', 'notch', 'freq_meter', 'quad_encoder',
+    'rotary_encoder', 'keypad_4x4', 'joystick', 'lcd_16x2_i2c',
+  };
+
+  static const _keyChars = ['1', '2', '3', 'A', '4', '5', '6', 'B', '7', '8', '9', 'C', '*', '0', '#', 'D'];
+
+  /// Level the board reads on [pin]. Unlisted pins use [unlisted]: true for
+  /// pull-up inputs, false for plain inputs.
+  bool _level(int pin, {required bool unlisted}) => inputs.digital[pin] ?? unlisted;
+
+  double _dtSec(Node node, BlockDefinition def) => (_sampleMs(node, def) ?? 1) / 1000.0;
+
+  Map<String, Object> _newBlock(Node node, BlockDefinition def) {
+    bool bIn(String port, String pdef) => _bool(_input(node, def, port, _param(node, def, pdef) as bool? ?? false));
+    double nIn(String port, String pdef) => _num(_input(node, def, port, _pNum(node, def, pdef)), 0);
+    List<double> st(List<double> init) => _xS.putIfAbsent(node.id, () => init);
+    final now = timeMs.toDouble();
+
+    switch (def.id) {
+      case 'logic_op':
+        {
+          final a = bIn('a', 'a_default');
+          final b = bIn('b', 'b_default');
+          final op = _param(node, def, 'op') as String;
+          final r = switch (op) {
+            'and' => a && b,
+            'or' => a || b,
+            'xor' => a != b,
+            'nand' => !(a && b),
+            'nor' => !(a || b),
+            _ => throw SimulationError('unsupported logic op $op'),
+          };
+          return {'out': r};
+        }
+      case 'logic_not':
+        return {'out': !bIn('in', 'in_default')};
+      case 'mux4':
+        {
+          final idx = nIn('sel', 'sel_default').truncate().clamp(0, 3);
+          return {'out': nIn('in$idx', 'in${idx}_default')};
+        }
+      case 'clamp':
+        {
+          var x = nIn('in', 'in_default');
+          final lo = _pNum(node, def, 'lo');
+          final hi = _pNum(node, def, 'hi');
+          if (x < lo) x = lo;
+          if (x > hi) x = hi;
+          return {'out': x};
+        }
+      case 'math_fn':
+        {
+          final a = nIn('a', 'a_default');
+          final b = nIn('b', 'b_default');
+          final op = _param(node, def, 'op') as String;
+          final r = switch (op) {
+            'sqrt' => math.sqrt(math.max(a, 0.0)),
+            'pow' => math.pow(a, b).toDouble(),
+            'log' => math.log(math.max(a, 1e-9)),
+            'exp' => math.exp(a),
+            'sin' => math.sin(a),
+            'cos' => math.cos(a),
+            'floor' => a.floorToDouble(),
+            'ceil' => a.ceilToDouble(),
+            'round' => a.roundToDouble(),
+            'mod' => a.remainder(b == 0 ? 1.0 : b),
+            'sign' => a > 0 ? 1.0 : (a < 0 ? -1.0 : 0.0),
+            _ => throw SimulationError('unsupported math function $op'),
+          };
+          return {'out': r};
+        }
+      case 'toggle':
+        {
+          // [previous input, state]
+          final s = st([0.0, _param(node, def, 'init') == true ? 1.0 : 0.0]);
+          final c = bIn('in', 'in_default');
+          if (c && s[0] == 0) s[1] = 1 - s[1];
+          s[0] = c ? 1 : 0;
+          return {'out': s[1] == 1};
+        }
+      case 'sr_latch':
+        {
+          // [state]; reset wins over set
+          final s = st([_param(node, def, 'init') == true ? 1.0 : 0.0]);
+          final setIn = bIn('set', 'set_default');
+          final resetIn = bIn('reset', 'reset_default');
+          if (resetIn) {
+            s[0] = 0;
+          } else if (setIn) {
+            s[0] = 1;
+          }
+          return {'out': s[0] == 1};
+        }
+      case 'high_pass':
+        {
+          // [initialised, x[n-1], y[n-1]]
+          final s = st([0.0, 0.0, 0.0]);
+          final x = nIn('in', 'in_default');
+          final dt = _dtSec(node, def);
+          final rc = 1.0 / (2.0 * math.pi * _pNum(node, def, 'cutoff_hz'));
+          final a = rc / (rc + dt);
+          if (s[0] == 0) {
+            s[0] = 1;
+            s[1] = x;
+            s[2] = 0;
+          }
+          final y = a * (s[2] + x - s[1]);
+          s[1] = x;
+          s[2] = y;
+          return {'out': y};
+        }
+      case 'notch':
+        {
+          // [initialised, x[n-1], x[n-2], y[n-1], y[n-2]]
+          final s = st([0.0, 0.0, 0.0, 0.0, 0.0]);
+          final x = nIn('in', 'in_default');
+          final fs = 1000.0 / (_sampleMs(node, def) ?? 1);
+          final w0 = 2.0 * math.pi * _pNum(node, def, 'f0') / fs;
+          if (s[0] == 0) {
+            s[0] = 1;
+            s[1] = x;
+            s[2] = x;
+            s[3] = x;
+            s[4] = x;
+          }
+          var y = x;
+          if (w0 < math.pi) {
+            final al = math.sin(w0) / (2.0 * _pNum(node, def, 'q'));
+            final c = math.cos(w0);
+            final a0 = 1.0 + al;
+            final b0 = 1.0 / a0;
+            final b1 = -2.0 * c / a0;
+            final a2 = (1.0 - al) / a0;
+            y = b0 * x + b1 * s[1] + b0 * s[2] - b1 * s[3] - a2 * s[4];
+          }
+          s[2] = s[1];
+          s[1] = x;
+          s[4] = s[3];
+          s[3] = y;
+          return {'out': y};
+        }
+      case 'freq_meter':
+        {
+          // [previous level, last rising edge (ms, -1 = none), frequency, valid]
+          final s = st([0.0, -1.0, 0.0, 0.0]);
+          final level = _level(_pNum(node, def, 'pin').toInt(), unlisted: false);
+          final timeout = _pNum(node, def, 'timeout_ms');
+          if (level && s[0] == 0) {
+            if (s[1] >= 0) {
+              s[2] = 1000.0 / (now - s[1]);
+              s[3] = 1;
+            }
+            s[1] = now;
+          }
+          s[0] = level ? 1 : 0;
+          if (s[1] < 0 || now - s[1] > timeout) {
+            s[2] = 0;
+            s[3] = 0;
+          }
+          return {'out': s[2], 'valid': s[3] == 1};
+        }
+      case 'quad_encoder':
+        {
+          // [previous A (-1 = unset), count, last speed time (ms), count then, speed]
+          final s = st([-1.0, 0.0, 0.0, 0.0, 0.0]);
+          final a = _level(_pNum(node, def, 'pin_a').toInt(), unlisted: true);
+          final b = _level(_pNum(node, def, 'pin_b').toInt(), unlisted: true);
+          final la = a ? 1.0 : 0.0;
+          if (s[0] < 0) s[0] = la;
+          if (la != s[0]) {
+            s[1] += (a == b) ? 1.0 : -1.0;
+            s[0] = la;
+          }
+          if (now - s[2] >= 100) {
+            s[4] = (s[1] - s[3]) / ((now - s[2]) / 1000.0);
+            s[3] = s[1];
+            s[2] = now;
+          }
+          return {'out': s[1], 'speed': s[4]};
+        }
+      case 'rotary_encoder':
+        {
+          // [previous A, previous button, last edge (ms), value]
+          final s = st([0.0, 0.0, 0.0, _pNum(node, def, 'start')]);
+          final a = _level(_pNum(node, def, 'pin_a').toInt(), unlisted: true);
+          final b = _level(_pNum(node, def, 'pin_b').toInt(), unlisted: true);
+          final pressed = !_level(_pNum(node, def, 'pin_sw').toInt(), unlisted: true);
+          if (a && s[0] == 0 && now - s[2] >= 3) {
+            s[2] = now;
+            s[3] += b ? -1.0 : 1.0;
+            final hi = _pNum(node, def, 'max');
+            final lo = _pNum(node, def, 'min');
+            if (s[3] > hi) s[3] = hi;
+            if (s[3] < lo) s[3] = lo;
+          }
+          final press = pressed && s[1] == 0;
+          s[0] = a ? 1 : 0;
+          s[1] = pressed ? 1 : 0;
+          return {'value': s[3], 'press': press};
+        }
+      case 'keypad_4x4':
+        {
+          // [last key code]
+          final s = st([0.0]);
+          final rows = [for (final p in ['row0', 'row1', 'row2', 'row3']) _pNum(node, def, p).toInt()];
+          final cols = [for (final p in ['col0', 'col1', 'col2', 'col3']) _pNum(node, def, p).toInt()];
+          var found = -1;
+          for (var r = 0; r < 4 && found < 0; r++) {
+            for (var c = 0; c < 4; c++) {
+              if (found < 0 && !_level(rows[r], unlisted: true) && !_level(cols[c], unlisted: true)) {
+                found = r * 4 + c;
+              }
+            }
+          }
+          final key = found >= 0 ? _keyChars[found].codeUnitAt(0) : 0;
+          final press = key != 0 && key != s[0];
+          s[0] = key.toDouble();
+          return {'key': key.toDouble(), 'press': press};
+        }
+      case 'joystick':
+        {
+          double axis(int pin) {
+            final raw = (inputs.analog[pin] ?? 511.5).clamp(0.0, 1023.0).toDouble();
+            var v = (raw - 511.5) / 511.5 * 100.0;
+            if (v.abs() < _pNum(node, def, 'deadzone')) v = 0.0;
+            return v;
+          }
+
+          final x = axis(_pNum(node, def, 'pin_x').toInt());
+          var y = axis(_pNum(node, def, 'pin_y').toInt());
+          if (_bool(_param(node, def, 'invert_y'))) y = -y;
+          final button = !_level(_pNum(node, def, 'pin_sw').toInt(), unlisted: true);
+          return {'x': x, 'y': y, 'button': button};
+        }
+      case 'lcd_16x2_i2c':
+        {
+          final col = _pNum(node, def, 'col').toInt().clamp(0, 15);
+          final row = _pNum(node, def, 'row').toInt().clamp(0, 1);
+          final dec = _pNum(node, def, 'decimals').toInt().clamp(0, 3);
+          final v = _num(_input(node, def, 'value', _pNum(node, def, 'value_default')), 0);
+          final label = _param(node, def, 'label') as String? ?? '';
+          var s = '$label${v.toStringAsFixed(dec)}';
+          if (s.length > 16 - col) s = s.substring(0, 16 - col);
+          final rows = _lcdRows.putIfAbsent(node.id, () => [' ' * 16, ' ' * 16]);
+          rows[row] = (' ' * col + s).padRight(16).substring(0, 16);
+          return {};
+        }
+      default:
+        throw SimulationError('unsupported v5 block ${def.id}');
     }
   }
 

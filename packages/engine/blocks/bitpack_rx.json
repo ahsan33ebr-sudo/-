@@ -1,0 +1,120 @@
+{
+  "id": "bitpack_rx",
+  "name_fa": "دریافت عدد با یک پایه (۸ تا ۳۲ بیت)",
+  "name_en": "Receive number over one pin (8-32 bits)",
+  "category": "io",
+  "desc_fa": "عددی را که با «ارسال عدد با یک پایه» روی یک پایه دیجیتال آمده، می‌خواند. خروجی آنالوگ (مقدار) و دیجیتال (معتبر بودن فریم) دارد.",
+  "desc_en": "Decodes a number sent by 'Send number over one pin'. Analog output (value) and digital output (ok: the last frame was valid).",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "label_fa": "مقدار",
+      "label_en": "Value",
+      "type": "float"
+    },
+    {
+      "name": "ok",
+      "label_fa": "فریم معتبر",
+      "label_en": "Frame OK",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "channel",
+      "kind": "string",
+      "label_fa": "نام کانال (A-Z، ۰-۹، حداکثر ۸)",
+      "label_en": "Channel name (A-Z, 0-9, max 8)",
+      "default": "BIT"
+    },
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه ورودی",
+      "label_en": "Input pin",
+      "default": 2
+    },
+    {
+      "name": "bits",
+      "kind": "int",
+      "label_fa": "تعداد بیت (باید با فرستنده یکی باشد)",
+      "label_en": "Bit count (must match sender)",
+      "default": 8,
+      "min": 8,
+      "max": 32,
+      "unit": "bit"
+    },
+    {
+      "name": "range_min",
+      "kind": "number",
+      "label_fa": "حداقل مقدار",
+      "label_en": "Range min",
+      "default": 0
+    },
+    {
+      "name": "range_max",
+      "kind": "number",
+      "label_fa": "حداکثر مقدار",
+      "label_en": "Range max",
+      "default": 100
+    },
+    {
+      "name": "bit_us",
+      "kind": "int",
+      "label_fa": "زمان پایه هر بیت (µs، مثل فرستنده)",
+      "label_en": "Bit time (µs, same as sender)",
+      "default": 500,
+      "min": 100,
+      "max": 3000,
+      "unit": "us"
+    },
+    {
+      "name": "timeout_ms",
+      "kind": "int",
+      "label_fa": "مهلت انتظار برای فریم (ms)",
+      "label_en": "Frame wait timeout (ms)",
+      "default": 300,
+      "min": 10,
+      "max": 60000,
+      "unit": "ms"
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{pin}}, INPUT);",
+      "loop": "{ unsigned long hw_ = pulseIn({{pin}}, HIGH, (unsigned long){{timeout_ms}}UL * 1000UL); if (hw_ >= 4UL * {{bit_us}}UL) { unsigned long c_ = 0UL; bool g_ = true; for (int i_ = 0; i_ < {{bits}}; i_++) { unsigned long w_ = pulseIn({{pin}}, HIGH, 8UL * {{bit_us}}UL); if (w_ == 0UL) { g_ = false; break; } c_ = (c_ << 1) | ((w_ > 2UL * {{bit_us}}UL) ? 1UL : 0UL); } {{out_ok}} = g_; if (g_) { unsigned long mx_ = ((1UL << ({{bits}} - 1)) - 1UL) * 2UL + 1UL; float lo_ = (float)({{range_min}}); float hi_ = (float)({{range_max}}); {{out_value}} = lo_ + (float)c_ * (hi_ - lo_) / (float)mx_; } } }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "bitpack_rx"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "عدد فرستاده‌شده با بلوک «ارسال عدد با یک پایه» را روی یک پایه دیجیتال می‌خواند.",
+      "inputs": "ندارد.",
+      "outputs": "value: عدد دریافتی (آنالوگ، بین حداقل و حداکثر). ok: درست اگر آخرین فریم کامل و بدون وقفه خوانده شده باشد.",
+      "params": "pin: پایه ورودی. bits و bit_us و بازه باید دقیقاً با فرستنده یکی باشند. timeout_ms: مدت انتظار برای همگام‌سازی.",
+      "formula": "مقدار = min + کد × (max − min) ÷ (2^bits − ۱)",
+      "wiring": "پایه ورودی را به پایه خروجی فرستنده وصل کنید و GND مشترک بگذارید.",
+      "example": "value را به فیلتر یا PWM و ok را به LED یا If بدهید.",
+      "errors": "خواندن با pulseIn انجام می‌شود و در نبود فرستنده تا timeout_ms داخل loop منتظر می‌ماند. اگر فریم خراب باشد، ok نادرست می‌شود و آخرین مقدار معتبر نگه داشته می‌شود."
+    },
+    "en": {
+      "purpose": "Reads a number sent by 'Send number over one pin' on one digital pin.",
+      "inputs": "None.",
+      "outputs": "value: the received number (analog, between min and max). ok: true when the last frame was read completely without a gap.",
+      "params": "pin: input pin. bits, bit_us and the range must match the sender exactly. timeout_ms: how long to wait for a sync pulse.",
+      "formula": "value = min + code × (max − min) ÷ (2^bits − 1)",
+      "wiring": "Connect the input pin to the sender's output pin and share GND.",
+      "example": "Feed value into a filter or PWM block and ok into an LED or an If block.",
+      "errors": "Decoding uses pulseIn and may wait up to timeout_ms inside loop() when no sender is present. When a frame fails, the last good value is kept."
+    }
+  }
+}

@@ -21,4 +21,4 @@ names = {
 ex = [{"file": f, "name_fa": names[f][0], "name_en": names[f][1]} for f in sorted(names)]
 json.dump(ex, open(f"{a}/projects/index.json", "w"), ensure_ascii=False)
 PY
-echo "synced: $(ls "$A/blocks" | wc -l) blocks, $(ls "$A/boards" | grep -vc "^index.json$") boards, $(ls "$A/projects" | wc -l) project files"
+echo "synced: $(ls "$A/blocks" | wc -l) blocks, $(ls "$A/boards" | wc -l) boards, $(ls "$A/projects" | wc -l) project files"

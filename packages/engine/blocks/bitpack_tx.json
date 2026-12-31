@@ -1,0 +1,125 @@
+{
+  "id": "bitpack_tx",
+  "name_fa": "ارسال عدد با یک پایه (۸ تا ۳۲ بیت)",
+  "name_en": "Send number over one pin (8-32 bits)",
+  "category": "io",
+  "desc_fa": "یک عدد را با ۸ تا ۳۲ بیت روی یک پایه دیجیتال می‌فرستد (کدینگ عرض پالس). ورودی آنالوگ بین حداقل و حداکثر به کد تبدیل می‌شود.",
+  "desc_en": "Sends a number as 8-32 bits over ONE digital pin using pulse-width coding. An analog input between range min and max is quantised to the bit width.",
+  "inputs": [
+    {
+      "name": "value",
+      "label_fa": "مقدار",
+      "label_en": "Value",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "channel",
+      "kind": "string",
+      "label_fa": "نام کانال (A-Z، ۰-۹، حداکثر ۸)",
+      "label_en": "Channel name (A-Z, 0-9, max 8)",
+      "default": "BIT"
+    },
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه ارسال",
+      "label_en": "Output pin",
+      "default": 2
+    },
+    {
+      "name": "bits",
+      "kind": "int",
+      "label_fa": "تعداد بیت (۸ تا ۳۲)",
+      "label_en": "Bit count (8-32)",
+      "default": 8,
+      "min": 8,
+      "max": 32,
+      "unit": "bit"
+    },
+    {
+      "name": "range_min",
+      "kind": "number",
+      "label_fa": "حداقل مقدار",
+      "label_en": "Range min",
+      "default": 0
+    },
+    {
+      "name": "range_max",
+      "kind": "number",
+      "label_fa": "حداکثر مقدار",
+      "label_en": "Range max",
+      "default": 100
+    },
+    {
+      "name": "bit_us",
+      "kind": "int",
+      "label_fa": "زمان پایه هر بیت (µs)",
+      "label_en": "Bit time (µs)",
+      "default": 500,
+      "min": 100,
+      "max": 3000,
+      "unit": "us"
+    },
+    {
+      "name": "period_ms",
+      "kind": "int",
+      "label_fa": "دوره ارسال (ms)",
+      "label_en": "Send period (ms)",
+      "default": 200,
+      "min": 20,
+      "max": 60000,
+      "unit": "ms"
+    },
+    {
+      "name": "value_default",
+      "kind": "number",
+      "label_fa": "مقدار (وقتی وصل نیست)",
+      "label_en": "Value (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{pin}}, OUTPUT); digitalWrite({{pin}}, LOW);",
+      "loop": "if ((unsigned long)(millis() - {{prefix}}_t) >= (unsigned long){{period_ms}}UL) { {{prefix}}_t = millis(); { float v_ = (float)({{in_value}}); float lo_ = (float)({{range_min}}); float hi_ = (float)({{range_max}}); float f_ = (hi_ > lo_) ? (v_ - lo_) / (hi_ - lo_) : 0.0; if (f_ < 0.0) { f_ = 0.0; } if (f_ > 1.0) { f_ = 1.0; } unsigned long mx_ = ((1UL << ({{bits}} - 1)) - 1UL) * 2UL + 1UL; unsigned long c_ = (unsigned long)(f_ * (float)mx_ + 0.5); digitalWrite({{pin}}, HIGH); delayMicroseconds(5UL * {{bit_us}}UL); digitalWrite({{pin}}, LOW); delayMicroseconds({{bit_us}}UL); for (int i_ = {{bits}} - 1; i_ >= 0; i_--) { bool b_ = ((c_ >> i_) & 1UL) != 0UL; digitalWrite({{pin}}, HIGH); delayMicroseconds(b_ ? 3UL * {{bit_us}}UL : {{bit_us}}UL); digitalWrite({{pin}}, LOW); delayMicroseconds({{bit_us}}UL); } } }",
+      "meta": {
+        "timing": "self"
+      }
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "bitpack_tx"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "عدد را روی یک سیم (یک پایه دیجیتال) به برد دیگر می‌فرستد؛ بدون I2C و بدون UART.",
+      "inputs": "value: مقداری که باید فرستاده شود (اختیاری).",
+      "outputs": "ندارد.",
+      "params": "pin: پایه خروجی. bits: ۸ تا ۳۲. range_min/range_max: بازه‌ای که به کد تبدیل می‌شود. bit_us: زمان پایه (هر چه کوچک‌تر، سریع‌تر و حساس‌تر). period_ms: هر چند وقت یک فریم.",
+      "formula": "کد = round((مقدار − min) ÷ (max − min) × (2^bits − ۱))",
+      "wiring": "خروجی را به پایه ورودی بلوک «دریافت عدد با یک پایه» روی برد دیگر وصل کنید. GND دو برد باید مشترک باشد.",
+      "example": "ADC را بخوانید و با bits=12 و بازه ۰ تا ۵ ولت بفرستید.",
+      "errors": "فریم: پالس همگام ۵ زمان‌پایه، سپس هر بیت با پالس ۱ زمان‌پایه (بیت ۰) یا ۳ زمان‌پایه (بیت ۱) و فاصلهٔ ۱ زمان‌پایه. ارسال با delayMicroseconds انجام می‌شود و چند ده میلی‌ثانیه loop را نگه می‌دارد."
+    },
+    "en": {
+      "purpose": "Sends a number to another board over ONE wire (one digital pin), without I2C or UART.",
+      "inputs": "value: the value to send (optional).",
+      "outputs": "None.",
+      "params": "pin: output pin. bits: 8 to 32. range_min/range_max: the range that is quantised. bit_us: bit time (smaller is faster but less tolerant). period_ms: frame period.",
+      "formula": "code = round((value − min) ÷ (max − min) × (2^bits − 1))",
+      "wiring": "Connect the output pin to the input pin of a 'Receive number over one pin' block on the other board. The two boards must share GND.",
+      "example": "Read an ADC and send it with bits=12 and range 0 to 5 V.",
+      "errors": "Frame: sync pulse of 5 bit times, then each bit as a 1-bit-time high (bit 0) or a 3-bit-time high (bit 1), each followed by a 1-bit-time low. Sending uses delayMicroseconds and holds loop() for a few tens of milliseconds."
+    }
+  }
+}

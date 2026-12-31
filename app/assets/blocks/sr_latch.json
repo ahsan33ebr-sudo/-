@@ -1,0 +1,93 @@
+{
+  "id": "sr_latch",
+  "name_fa": "قفل SR (نگهداشت حالت)",
+  "name_en": "SR latch (hold state)",
+  "category": "logic",
+  "desc_fa": "با ورودی «تنظیم» روشن می‌شود و تا رسیدن «ریست» روشن می‌ماند. ریست بر تنظیم برتری دارد.",
+  "desc_en": "Turns on with 'set' and stays on until 'reset'. Reset wins if both are true.",
+  "inputs": [
+    {
+      "name": "set",
+      "label_fa": "تنظیم (روشن)",
+      "label_en": "Set (on)",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "reset",
+      "label_fa": "ریست (خاموش)",
+      "label_en": "Reset (off)",
+      "type": "bool",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "set_default",
+      "kind": "bool",
+      "label_fa": "تنظیم (وقتی وصل نیست)",
+      "label_en": "Set (when unconnected)",
+      "default": false
+    },
+    {
+      "name": "reset_default",
+      "kind": "bool",
+      "label_fa": "ریست (وقتی وصل نیست)",
+      "label_en": "Reset (when unconnected)",
+      "default": false
+    },
+    {
+      "name": "init",
+      "kind": "bool",
+      "label_fa": "حالت اولیه",
+      "label_en": "Initial state",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_q = {{init}};"
+      ],
+      "loop": "{ bool s_ = {{in_set}}; bool r_ = {{in_reset}}; if (r_) { {{prefix}}_q = false; } else if (s_) { {{prefix}}_q = true; } {{out}} = {{prefix}}_q; }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "sr_latch"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "نگه داشتن یک حالت تا فرمان خاموش.",
+      "inputs": "set: روشن کن. reset: خاموش کن.",
+      "outputs": "out: حالت نگه‌داشته‌شده.",
+      "params": "init: حالت اولیه.",
+      "formula": "set → q = درست ; reset → q = نادرست ; در غیر این صورت q تغییر نمی‌کند",
+      "wiring": "set و reset را از دو دکمه یا دو مقایسه‌گر بگیرید.",
+      "example": "آلارمی که تا دکمه ریست روشن بماند.",
+      "errors": "reset بر set برتری دارد."
+    },
+    "en": {
+      "purpose": "Holds a state until the opposite command.",
+      "inputs": "set: turn on. reset: turn off.",
+      "outputs": "out: held state.",
+      "params": "init: start state.",
+      "formula": "set → q = true ; reset → q = false ; otherwise q holds",
+      "wiring": "Connect set and reset from two buttons or comparators.",
+      "example": "An alarm that stays on until reset.",
+      "errors": "Reset wins over set."
+    }
+  }
+}

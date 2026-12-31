@@ -1,0 +1,115 @@
+{
+  "id": "lcd_16x2_i2c",
+  "name_fa": "نمایشگر LCD ۱۶×۲ (I2C)",
+  "name_en": "16x2 LCD display (I2C)",
+  "category": "actuators",
+  "desc_fa": "یک عدد با برچسب را روی LCD ۱۶×۲ با ماژول I2C نشان می‌دهد (دو سیم به‌جای شش سیم).",
+  "desc_en": "Shows a labelled number on a 16x2 LCD with an I2C backpack (two wires instead of six).",
+  "inputs": [
+    {
+      "name": "value",
+      "label_fa": "مقدار",
+      "label_en": "Value",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [],
+  "params": [
+    {
+      "name": "addr",
+      "kind": "int",
+      "label_fa": "آدرس I2C (معمولاً ۳۹ یا ۶۳)",
+      "label_en": "I2C address (usually 39 or 63)",
+      "default": 39,
+      "min": 1,
+      "max": 127
+    },
+    {
+      "name": "row",
+      "kind": "int",
+      "label_fa": "سطر (۰ یا ۱)",
+      "label_en": "Row (0 or 1)",
+      "default": 0,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "col",
+      "kind": "int",
+      "label_fa": "ستون (۰ تا ۱۵)",
+      "label_en": "Column (0-15)",
+      "default": 0,
+      "min": 0,
+      "max": 15
+    },
+    {
+      "name": "label",
+      "kind": "string",
+      "label_fa": "برچسب",
+      "label_en": "Label",
+      "default": "V: "
+    },
+    {
+      "name": "decimals",
+      "kind": "int",
+      "label_fa": "اعشار",
+      "label_en": "Decimals",
+      "default": 2,
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "value_default",
+      "kind": "number",
+      "label_fa": "مقدار (وقتی وصل نیست)",
+      "label_en": "Value (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.5,
+  "code": {
+    "cpp": {
+      "includes": [
+        "#include <Wire.h>",
+        "#include <LiquidCrystal_I2C.h>",
+        "#include <stdio.h>",
+        "static char* mb_dtostrf(double v, signed char w, unsigned char d, char* b) { (void)w; char* p = b; if (v < 0) { *p++ = '-'; v = -v; } unsigned long m = 1; for (unsigned char i = 0; i < d; i++) m *= 10; unsigned long s = (unsigned long)(v * (double)m + 0.5); if (d > 0) sprintf(p, \"%lu.%0*lu\", s / m, (int)d, s % m); else sprintf(p, \"%lu\", s); return b; }"
+      ],
+      "state": [
+        "LiquidCrystal_I2C {{prefix}}_lcd({{addr}}, 16, 2);"
+      ],
+      "setup": "{{prefix}}_lcd.init(); {{prefix}}_lcd.backlight();",
+      "loop": "{ char buf_[24]; char line_[40]; mb_dtostrf({{in_value}}, 1, {{decimals}}, buf_); snprintf(line_, sizeof(line_), \"%s%s\", {{label}}, buf_); int n_ = 0; {{prefix}}_lcd.setCursor({{col}}, {{row}}); for (; line_[n_] != 0 && ({{col}} + n_) < 16; n_++) { {{prefix}}_lcd.print(line_[n_]); } for (int i_ = {{col}} + n_; i_ < 16; i_++) { {{prefix}}_lcd.print(' '); } }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "lcd_16x2_i2c"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "نمایش یک عدد روی LCD ۱۶×۲ با I2C.",
+      "inputs": "value: عدد.",
+      "outputs": "—",
+      "params": "addr: آدرس ماژول (روی بک‌پک با جامپر تنظیم می‌شود). row، col: محل نمایش. label: متن قبل از عدد. decimals: تعداد اعشار.",
+      "formula": "متن = برچسب + عدد با اعشار مشخص",
+      "wiring": "SDA و SCL را به پایه‌های I2C برد (UNO: A4 و A5) وصل کنید و VCC و GND را از منبع ۵ ولت بدهید.",
+      "example": "نمایش دما یا تنظیم مقدار انکودر.",
+      "errors": "اگر آدرس اشتباه باشد، روی صفحه چیزی نمایش داده نمی‌شود؛ ۳۹ و ۶۳ را امتحان کنید."
+    },
+    "en": {
+      "purpose": "Shows a number on a 16x2 LCD with I2C.",
+      "inputs": "value: number.",
+      "outputs": "—",
+      "params": "addr: module address (set by the jumpers on the backpack). row, col: position. label: text before the number. decimals: digits after the point.",
+      "formula": "text = label + number with the chosen decimals",
+      "wiring": "Connect SDA and SCL to the board I2C pins (UNO: A4 and A5); power the module from 5 V and GND.",
+      "example": "Show a temperature or the value of an encoder.",
+      "errors": "If nothing appears, the address is wrong; try 39 or 63."
+    }
+  }
+}

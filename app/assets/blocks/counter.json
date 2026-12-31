@@ -1,0 +1,109 @@
+{
+  "id": "counter",
+  "name_fa": "شمارنده بالا‌شمار",
+  "name_en": "Up counter",
+  "category": "logic",
+  "desc_fa": "با هر لبه بالارونده ورودی «شمارش» یک واحد زیاد می‌شود تا به حداکثر برسد. «ریست» آن را به مقدار اولیه برمی‌گرداند.",
+  "desc_en": "Increments on each rising edge of 'count' up to a maximum. 'reset' returns it to the initial value.",
+  "inputs": [
+    {
+      "name": "count",
+      "label_fa": "شمارش",
+      "label_en": "Count",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "reset",
+      "label_fa": "ریست",
+      "label_en": "Reset",
+      "type": "bool",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "مقدار شمارنده",
+      "label_en": "Count",
+      "type": "float"
+    },
+    {
+      "name": "at_max",
+      "label_fa": "به حداکثر رسید",
+      "label_en": "At maximum",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "init",
+      "kind": "int",
+      "label_fa": "مقدار اولیه",
+      "label_en": "Initial value",
+      "default": 0
+    },
+    {
+      "name": "max",
+      "kind": "int",
+      "label_fa": "حداکثر",
+      "label_en": "Maximum",
+      "default": 10,
+      "min": 1,
+      "max": 2000000000
+    },
+    {
+      "name": "count_default",
+      "kind": "bool",
+      "label_fa": "شمارش (وقتی وصل نیست)",
+      "label_en": "Count (when unconnected)",
+      "default": false
+    },
+    {
+      "name": "reset_default",
+      "kind": "bool",
+      "label_fa": "ریست (وقتی وصل نیست)",
+      "label_en": "Reset (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_prev = false;",
+        "long {{prefix}}_n = {{init}};"
+      ],
+      "loop": "{ bool c_ = ({{in_count}}); if ({{in_reset}}) { {{prefix}}_n = {{init}}; } else if (c_ && !{{prefix}}_prev) { if ({{prefix}}_n < {{max}}) { {{prefix}}_n++; } } {{prefix}}_prev = c_; {{out}} = (float){{prefix}}_n; {{out_at_max}} = ({{prefix}}_n >= {{max}}); }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "counter"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "شمارش رویدادها (مثلاً تعداد دفعات فشردن دکمه یا عبور از نوری).",
+      "inputs": "count: هر لبه بالارونده یک واحد اضافه می‌کند. reset: وقتی روشن است به مقدار اولیه برمی‌گردد.",
+      "outputs": "out: مقدار فعلی. at_max: وقتی به حداکثر رسیده درست است.",
+      "params": "init: مقدار اولیه. max: سقف شمارش (بعد از آن ثابت می‌ماند).",
+      "formula": "با هر لبه بالارونده: n = min(n + 1, max)",
+      "wiring": "ورودی شمارش را به دکمه (با بلوک Debounce) یا به خروجی Edge Detector وصل کنید.",
+      "example": "شمارش دفعات فشردن دکمه؛ وقتی at_max درست شد LED روشن شود.",
+      "errors": "این شمارنده فقط بالا‌شمار است."
+    },
+    "en": {
+      "purpose": "Counts events, for example button presses or light-barrier passes.",
+      "inputs": "count: each rising edge adds one. reset: while on, returns to the initial value.",
+      "outputs": "out: current count. at_max: true once the maximum is reached.",
+      "params": "init: starting value. max: count ceiling (it stops there).",
+      "formula": "On each rising edge: n = min(n + 1, max)",
+      "wiring": "Connect count to a debounced button or to an Edge Detector output.",
+      "example": "Count button presses and turn on an LED when at_max becomes true.",
+      "errors": "This is an up counter only."
+    }
+  }
+}

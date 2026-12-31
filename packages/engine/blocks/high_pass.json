@@ -1,0 +1,84 @@
+{
+  "id": "high_pass",
+  "name_fa": "فیلتر بالاگذر (High-pass)",
+  "name_en": "High-pass filter",
+  "category": "signal",
+  "desc_fa": "تغییرات سریع را عبور می‌دهد و مقدار ثابت (DC) و تغییرات آهسته را حذف می‌کند.",
+  "desc_en": "Passes fast changes and removes DC offset and slow drift.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "cutoff_hz",
+      "kind": "number",
+      "label_fa": "فرکانس قطع (Hz)",
+      "label_en": "Cutoff (Hz)",
+      "default": 1,
+      "min": 0.001,
+      "max": 1000,
+      "unit": "Hz"
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.01,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_init = false;",
+        "float {{prefix}}_x1 = 0.0;",
+        "float {{prefix}}_y1 = 0.0;"
+      ],
+      "loop": "{ float x_ = {{in_in}}; float dt_ = {{sample_ms}} / 1000.0; float rc_ = 1.0 / (2.0 * 3.14159265 * {{cutoff_hz}}); float a_ = rc_ / (rc_ + dt_); if (!{{prefix}}_init) { {{prefix}}_init = true; {{prefix}}_x1 = x_; {{prefix}}_y1 = 0.0; } float y_ = a_ * ({{prefix}}_y1 + x_ - {{prefix}}_x1); {{prefix}}_x1 = x_; {{prefix}}_y1 = y_; {{out}} = y_; }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "high_pass"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "حذف مقدار ثابت و تغییرات آهسته.",
+      "inputs": "in: عدد.",
+      "outputs": "out: تغییرات سریع سیگنال.",
+      "params": "cutoff_hz: فرکانس قطع.",
+      "formula": "y = a·(y[n-1] + x[n] − x[n-1]),  a = RC / (RC + dt),  RC = 1/(2π·fc)",
+      "wiring": "خروجی یک سنسور را که بر اساس لرزش یا ضربه است وصل کنید.",
+      "example": "حذف بایاس صفر یک شتاب‌سنج برای دیدن لرزش.",
+      "errors": "—"
+    },
+    "en": {
+      "purpose": "Removes DC offset and slow drift.",
+      "inputs": "in: number.",
+      "outputs": "out: fast part of the signal.",
+      "params": "cutoff_hz: cut-off frequency.",
+      "formula": "y = a·(y[n-1] + x[n] − x[n-1]),  a = RC / (RC + dt),  RC = 1/(2π·fc)",
+      "wiring": "Connect a sensor whose vibration or shock you want to see.",
+      "example": "Remove the zero offset of an accelerometer to see vibration.",
+      "errors": "—"
+    }
+  }
+}

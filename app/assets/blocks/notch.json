@@ -1,0 +1,95 @@
+{
+  "id": "notch",
+  "name_fa": "فیلتر نات (حذف نویز ۵۰/۶۰ هرتز)",
+  "name_en": "Notch filter (remove 50/60 Hz hum)",
+  "category": "signal",
+  "desc_fa": "یک فرکانس مشخص (مثلاً ۵۰ یا ۶۰ هرتز برق شهر) را حذف می‌کند و بقیهٔ سیگنال را تقریباً بدون تغییر عبور می‌دهد.",
+  "desc_en": "Removes one frequency (for example 50 or 60 Hz mains hum) and passes the rest almost unchanged.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "f0",
+      "kind": "number",
+      "label_fa": "فرکانس حذف (Hz)",
+      "label_en": "Notch frequency (Hz)",
+      "default": 50,
+      "min": 1,
+      "max": 1000,
+      "unit": "Hz"
+    },
+    {
+      "name": "q",
+      "kind": "number",
+      "label_fa": "کیفیت Q (باریکی)",
+      "label_en": "Q (narrowness)",
+      "default": 10,
+      "min": 0.1,
+      "max": 100
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.002,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_init = false;",
+        "float {{prefix}}_x1 = 0.0;",
+        "float {{prefix}}_x2 = 0.0;",
+        "float {{prefix}}_y1 = 0.0;",
+        "float {{prefix}}_y2 = 0.0;"
+      ],
+      "loop": "{ float x_ = {{in_in}}; float fs_ = 1000.0 / {{sample_ms}}; float w0_ = 2.0 * 3.14159265 * {{f0}} / fs_; if (!{{prefix}}_init) { {{prefix}}_init = true; {{prefix}}_x1 = x_; {{prefix}}_x2 = x_; {{prefix}}_y1 = x_; {{prefix}}_y2 = x_; } float y_ = x_; if (w0_ < 3.14159265) { float al_ = sin(w0_) / (2.0 * {{q}}); float c_ = cos(w0_); float a0_ = 1.0 + al_; float b0_ = 1.0 / a0_; float b1_ = -2.0 * c_ / a0_; float a2_ = (1.0 - al_) / a0_; y_ = b0_ * x_ + b1_ * {{prefix}}_x1 + b0_ * {{prefix}}_x2 - b1_ * {{prefix}}_y1 - a2_ * {{prefix}}_y2; } {{prefix}}_x2 = {{prefix}}_x1; {{prefix}}_x1 = x_; {{prefix}}_y2 = {{prefix}}_y1; {{prefix}}_y1 = y_; {{out}} = y_; }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "notch"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "حذف یک فرکانس (نویز برق شهر).",
+      "inputs": "in: عدد.",
+      "outputs": "out: سیگنال بدون فرکانس f0.",
+      "params": "f0: فرکانس حذف. q: هرچه بیشتر، باریک‌تر.",
+      "formula": "فیلتر دوم‌مرتبهٔ RBJ با حذف باند در f0. نرخ نمونه‌برداری باید بیشتر از ۲·f0 باشد.",
+      "wiring": "خروجی سنسور را قبل از اندازه‌گیری وصل کنید. sample_time را ۲ میلی‌ثانیه نگه دارید.",
+      "example": "ترموکوپل یا سیگنال صوتی که هوم ۵۰ هرتز دارد.",
+      "errors": "اگر sample_time بزرگ‌تر از ۱۰ میلی‌ثانیه باشد، ۵۰ هرتز قابل حذف نیست."
+    },
+    "en": {
+      "purpose": "Removes one frequency (mains hum).",
+      "inputs": "in: number.",
+      "outputs": "out: signal without f0.",
+      "params": "f0: notch frequency. q: higher means narrower.",
+      "formula": "RBJ second-order band-stop filter at f0. The sample rate must be above 2·f0.",
+      "wiring": "Connect the sensor output before measuring. Keep sample_time at 2 ms.",
+      "example": "A thermocouple or audio signal with 50 Hz hum.",
+      "errors": "With sample_time above 10 ms, 50 Hz cannot be removed."
+    }
+  }
+}

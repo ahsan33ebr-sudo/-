@@ -1,0 +1,85 @@
+{
+  "id": "freq_meter",
+  "name_fa": "فرکانس‌سنج پالس (Hz)",
+  "name_en": "Pulse frequency meter (Hz)",
+  "category": "sensors",
+  "desc_fa": "فرکانس یک سیگنال دیجیتال (مثلاً خروجی سنسور سرعت یا توربین) را با وقفه اندازه می‌گیرد.",
+  "desc_en": "Measures the frequency of a digital signal (for example a speed sensor or a turbine) with an interrupt.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "فرکانس (هرتز)",
+      "label_en": "Frequency (Hz)",
+      "type": "float"
+    },
+    {
+      "name": "valid",
+      "label_fa": "معتبر است",
+      "label_en": "Valid",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "pin",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه ورودی پالس",
+      "label_en": "Pulse input pin",
+      "default": 2
+    },
+    {
+      "name": "timeout_ms",
+      "kind": "int",
+      "label_fa": "مهلت بی‌سیگنالی (ms)",
+      "label_en": "No-signal timeout (ms)",
+      "default": 500,
+      "min": 1,
+      "max": 60000,
+      "unit": "ms"
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "volatile unsigned long {{prefix}}_last = 0;",
+        "volatile unsigned long {{prefix}}_per = 0;",
+        "volatile bool {{prefix}}_new = false;",
+        "void {{prefix}}_isr() { unsigned long t_ = micros(); if (digitalRead({{pin}}) == HIGH) { if ({{prefix}}_last != 0UL) { {{prefix}}_per = t_ - {{prefix}}_last; {{prefix}}_new = true; } {{prefix}}_last = t_; } }"
+      ],
+      "setup": "pinMode({{pin}}, INPUT); attachInterrupt(digitalPinToInterrupt({{pin}}), {{prefix}}_isr, CHANGE);",
+      "loop": "{ unsigned long p_; unsigned long l_; bool n_; noInterrupts(); p_ = {{prefix}}_per; l_ = {{prefix}}_last; n_ = {{prefix}}_new; {{prefix}}_new = false; interrupts(); unsigned long now_ = micros(); if (n_ && p_ > 0UL) { {{out}} = 1000000.0 / (float)p_; {{out_valid}} = true; } else if (l_ == 0UL || (now_ - l_) > ({{timeout_ms}} * 1000UL)) { {{out}} = 0.0; {{out_valid}} = false; } }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "freq_meter"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "اندازه‌گیری فرکانس یک پالس.",
+      "inputs": "—",
+      "outputs": "out: فرکانس (هرتز). valid: اگر سیگنال اخیر دیده شده درست است.",
+      "params": "pin: پایهٔ وقفه‌دار. timeout_ms: پس از این مدت بدون پالس، فرکانس صفر می‌شود.",
+      "formula": "f = 1 / (زمان بین دو لبهٔ بالارونده)",
+      "wiring": "خروجی سنسور را به پایهٔ وقفه‌دار (مثلاً پایهٔ ۲ یا ۳ در UNO) وصل کنید.",
+      "example": "سرعت چرخش یک توربین یا پالس‌های یک فلومتر.",
+      "errors": "در شبیه‌ساز دقت ۱ میلی‌ثانیه است."
+    },
+    "en": {
+      "purpose": "Measures the frequency of a pulse signal.",
+      "inputs": "—",
+      "outputs": "out: frequency (Hz). valid: a recent edge was seen.",
+      "params": "pin: interrupt-capable pin. timeout_ms: frequency drops to zero after this much silence.",
+      "formula": "f = 1 / (time between two rising edges)",
+      "wiring": "Connect the signal to an interrupt pin (e.g. pin 2 or 3 on UNO).",
+      "example": "Turbine speed or flow-meter pulses.",
+      "errors": "In the simulator the resolution is 1 ms."
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "toggle",
+  "name_fa": "کلید تغییردهنده (Toggle)",
+  "name_en": "Toggle (flip-flop)",
+  "category": "logic",
+  "desc_fa": "با هر لبهٔ بالارونده ورودی، خروجی بین درست و نادرست عوض می‌شود.",
+  "desc_en": "Flips its output between true and false on each rising edge of the input.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی (دکمه)",
+      "label_en": "Input (button)",
+      "type": "bool",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "in_default",
+      "kind": "bool",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": false
+    },
+    {
+      "name": "init",
+      "kind": "bool",
+      "label_fa": "حالت اولیه",
+      "label_en": "Initial state",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "state": [
+        "bool {{prefix}}_prev = false;",
+        "bool {{prefix}}_q = {{init}};"
+      ],
+      "loop": "{ bool c_ = {{in_in}}; if (c_ && !{{prefix}}_prev) { {{prefix}}_q = !{{prefix}}_q; } {{prefix}}_prev = c_; {{out}} = {{prefix}}_q; }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "toggle"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "یک دکمه برای روشن/خاموش کردن با فشار.",
+      "inputs": "in: دکمه یا خروجی Debounce.",
+      "outputs": "out: حالت روشن/خاموش.",
+      "params": "init: حالت شروع.",
+      "formula": "با هر لبهٔ بالارونده: q = !q",
+      "wiring": "ورودی را به Debounce یا Edge Detector وصل کنید.",
+      "example": "یک دکمه که LED را یک‌بار روشن و یک‌بار خاموش کند.",
+      "errors": "—"
+    },
+    "en": {
+      "purpose": "A push-button on/off latch.",
+      "inputs": "in: button or Debounce output.",
+      "outputs": "out: on/off state.",
+      "params": "init: start state.",
+      "formula": "on each rising edge: q = !q",
+      "wiring": "Connect the input to Debounce or Edge Detector.",
+      "example": "One button that alternately switches an LED on and off.",
+      "errors": "—"
+    }
+  }
+}

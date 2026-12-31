@@ -1,0 +1,180 @@
+{
+  "id": "math_fn",
+  "name_fa": "تابع ریاضی (ریشه، توان، لگاریتم، مثلثات...)",
+  "name_en": "Math function (root, power, log, trig...)",
+  "category": "math",
+  "desc_fa": "توابع ریاضی که بلوک «ریاضی» ندارد: ریشه، توان، لگاریتم، نما، مثلثاتی، گرد کردن، باقی‌مانده.",
+  "desc_en": "Math functions missing from the basic math block: root, power, log, exponential, trig, rounding, remainder.",
+  "inputs": [
+    {
+      "name": "a",
+      "label_fa": "ورودی a",
+      "label_en": "Input a",
+      "type": "float",
+      "required": false
+    },
+    {
+      "name": "b",
+      "label_fa": "ورودی b (توان / باقی‌مانده)",
+      "label_en": "Input b (power / remainder)",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "op",
+      "kind": "enum",
+      "label_fa": "تابع",
+      "label_en": "Function",
+      "default": "sqrt",
+      "options": [
+        {
+          "value": "sqrt",
+          "label_fa": "ریشهٔ دوم",
+          "label_en": "Square root",
+          "code": {
+            "cpp": "sqrt(fmax({a}, 0.0))"
+          }
+        },
+        {
+          "value": "pow",
+          "label_fa": "توان (a^b)",
+          "label_en": "Power (a^b)",
+          "code": {
+            "cpp": "pow({a}, {b})"
+          }
+        },
+        {
+          "value": "log",
+          "label_fa": "لگاریتم طبیعی",
+          "label_en": "Natural log",
+          "code": {
+            "cpp": "log(fmax({a}, 1e-9))"
+          }
+        },
+        {
+          "value": "exp",
+          "label_fa": "نمای e^a",
+          "label_en": "Exponential e^a",
+          "code": {
+            "cpp": "exp({a})"
+          }
+        },
+        {
+          "value": "sin",
+          "label_fa": "سینوس (رادیان)",
+          "label_en": "Sine (radians)",
+          "code": {
+            "cpp": "sin({a})"
+          }
+        },
+        {
+          "value": "cos",
+          "label_fa": "کسینوس (رادیان)",
+          "label_en": "Cosine (radians)",
+          "code": {
+            "cpp": "cos({a})"
+          }
+        },
+        {
+          "value": "floor",
+          "label_fa": "گرد به پایین",
+          "label_en": "Floor",
+          "code": {
+            "cpp": "floor({a})"
+          }
+        },
+        {
+          "value": "ceil",
+          "label_fa": "گرد به بالا",
+          "label_en": "Ceiling",
+          "code": {
+            "cpp": "ceil({a})"
+          }
+        },
+        {
+          "value": "round",
+          "label_fa": "گرد کردن",
+          "label_en": "Round",
+          "code": {
+            "cpp": "round({a})"
+          }
+        },
+        {
+          "value": "mod",
+          "label_fa": "باقی‌مانده (a mod b)",
+          "label_en": "Remainder (a mod b)",
+          "code": {
+            "cpp": "fmod({a}, (({b}) == 0.0 ? 1.0 : ({b})))"
+          }
+        },
+        {
+          "value": "sign",
+          "label_fa": "علامت (−۱، ۰، ۱)",
+          "label_en": "Sign (−1, 0, 1)",
+          "code": {
+            "cpp": "(({a}) > 0.0 ? 1.0 : (({a}) < 0.0 ? -1.0 : 0.0))"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_default",
+      "kind": "number",
+      "label_fa": "a (وقتی وصل نیست)",
+      "label_en": "a (when unconnected)",
+      "default": 0
+    },
+    {
+      "name": "b_default",
+      "kind": "number",
+      "label_fa": "b (وقتی وصل نیست)",
+      "label_en": "b (when unconnected)",
+      "default": 2
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = {{op}};"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "math_fn"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "یک تابع ریاضی روی ورودی.",
+      "inputs": "a: عدد. b: فقط برای توان و باقی‌مانده.",
+      "outputs": "out: نتیجه.",
+      "params": "op: تابع.",
+      "formula": "sqrt(a)، a^b، ln(a)، e^a، sin(a)، cos(a)، floor، ceil، round، a mod b، sign",
+      "wiring": "ورودی را از سنسور یا بلوک‌های دیگر بگیرید.",
+      "example": "ریشهٔ شتاب برای سرعت، یا sin برای موج دلخواه.",
+      "errors": "ln و sqrt برای مقدار منفی به صفر محدود می‌شوند."
+    },
+    "en": {
+      "purpose": "A math function of the input.",
+      "inputs": "a: number. b: only for power and remainder.",
+      "outputs": "out: result.",
+      "params": "op: function.",
+      "formula": "sqrt(a), a^b, ln(a), e^a, sin(a), cos(a), floor, ceil, round, a mod b, sign",
+      "wiring": "Connect a sensor or another block.",
+      "example": "Square root of an acceleration, or sine for a custom wave.",
+      "errors": "ln and sqrt clamp negative input to zero."
+    }
+  }
+}

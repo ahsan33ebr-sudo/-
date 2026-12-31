@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/assets.dart';
 import '../state/app_state.dart';
+import '../strings.dart';
 import 'board_view.dart';
 import 'boards_view.dart';
 import 'canvas.dart';
@@ -11,7 +12,11 @@ import 'palette.dart';
 import 'problems_view.dart';
 import 'simulator_view.dart';
 
-/// Main screen. Wide screens: palette | canvas | tabs. Phones: canvas above, tabs below.
+/// Items of the overflow menu in the app bar.
+enum _Menu { optimize, examples, language, theme }
+
+/// Main screen. Wide screens: palette | canvas | tabs.
+/// Phones: canvas, a bottom action bar (add block / simplify), then tabs.
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.state, required this.examples});
   final AppState state;
@@ -39,34 +44,160 @@ class HomePage extends StatelessWidget {
                   icon: const Icon(Icons.redo),
                   onPressed: state.canRedo ? state.redo : null,
                 ),
-                PopupMenuButton<ExampleProject>(
-                  tooltip: t('examples'),
-                  icon: const Icon(Icons.folder_open),
-                  onSelected: (e) => state.loadProjectJson(e.json),
+                PopupMenuButton<_Menu>(
+                  tooltip: t('menu'),
+                  icon: const Icon(Icons.more_vert),
+                  onSelected: (m) => _onMenu(context, m),
                   itemBuilder: (_) => [
-                    for (final e in examples)
-                      PopupMenuItem(value: e, child: Text(state.isFa ? e.nameFa : e.nameEn)),
+                    _menuItem(
+                      _Menu.optimize,
+                      Icons.auto_fix_high,
+                      t('optimize'),
+                    ),
+                    _menuItem(_Menu.examples, Icons.folder_open, t('examples')),
+                    _menuItem(_Menu.language, Icons.translate, t('language')),
+                    _menuItem(
+                      _Menu.theme,
+                      state.dark ? Icons.light_mode : Icons.dark_mode,
+                      t('theme'),
+                    ),
                   ],
-                ),
-                IconButton(
-                  tooltip: t('language'),
-                  icon: const Icon(Icons.translate),
-                  onPressed: state.toggleLanguage,
-                ),
-                IconButton(
-                  tooltip: t('theme'),
-                  icon: Icon(state.dark ? Icons.light_mode : Icons.dark_mode),
-                  onPressed: state.toggleTheme,
                 ),
               ],
             ),
             body: LayoutBuilder(
-              builder: (context, c) => c.maxWidth >= 900 ? _wide(context) : _narrow(context),
+              builder: (context, c) =>
+                  c.maxWidth >= 900 ? _wide(context) : _narrow(context),
             ),
           ),
         );
       },
     );
+  }
+
+  PopupMenuItem<_Menu> _menuItem(_Menu value, IconData icon, String label) =>
+      PopupMenuItem<_Menu>(
+        value: value,
+        child: Row(
+          children: [
+            Icon(icon, size: 20),
+            const SizedBox(width: 12),
+            Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+          ],
+        ),
+      );
+
+  void _onMenu(BuildContext context, _Menu m) {
+    switch (m) {
+      case _Menu.optimize:
+        _runOptimize(context);
+      case _Menu.examples:
+        _showExamples(context);
+      case _Menu.language:
+        state.toggleLanguage();
+      case _Menu.theme:
+        state.toggleTheme();
+    }
+  }
+
+  void _showExamples(BuildContext context) {
+    final t = state.strings;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t('examples')),
+        content: SizedBox(
+          width: 320,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final e in examples)
+                ListTile(
+                  title: Text(state.isFa ? e.nameFa : e.nameEn),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    state.loadProjectJson(e.json);
+                  },
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(t('close')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Runs the block-count optimiser and reports what it did.
+  void _runOptimize(BuildContext context) {
+    final outcome = state.optimizeActive();
+    final t = state.strings;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t('optimizeTitle')),
+        content: SingleChildScrollView(child: _optimizeReport(t, outcome)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(t('close')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _optimizeReport(Strings t, OptimizeOutcome o) {
+    final r = o.result;
+    final eq = o.equivalence;
+    final small = const TextStyle(fontSize: 12);
+    if (o.applied) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            t('optimizeDone'),
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Text('${t('blocksLabel')}: ${r.blocksBefore} → ${r.blocksAfter}'),
+          if (r.codeBytesBefore > 0)
+            Text(
+              '${t('codeLabel')}: ${r.codeBytesBefore} → ${r.codeBytesAfter}',
+            ),
+          Text(t('equivalentOk'), style: small),
+          const Divider(),
+          for (final s in r.steps)
+            Text('• ${t('step_${s.pass}')}: ${s.nodeId}', style: small),
+        ],
+      );
+    }
+    if (!r.accepted) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t('optimizeRejected')),
+          if (r.rejectReason != null) Text(r.rejectReason!, style: small),
+        ],
+      );
+    }
+    if (eq != null && !eq.equivalent) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t('optimizeNotEquivalent')),
+          for (final m in eq.mismatches.take(3)) Text(m, style: small),
+        ],
+      );
+    }
+    return Text(t('optimizeNone'));
   }
 
   Widget _canvasWithHint(BuildContext context) {
@@ -79,33 +210,48 @@ class HomePage extends StatelessWidget {
         if (state.nodes.isEmpty)
           Positioned.fill(
             child: IgnorePointer(
-              child: Center(child: Text(t('emptyProject'), textAlign: TextAlign.center)),
+              child: Center(
+                child: Text(t('emptyProject'), textAlign: TextAlign.center),
+              ),
             ),
           ),
+        // Status line: never takes touches, so it cannot hide ports or block drags.
         Positioned(
           left: 8,
           right: 8,
           bottom: 8,
-          child: Material(
-            color: scheme.surfaceContainerHighest.withValues(alpha: 0.95),
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      pending ? t('pendingWire') : t('wireHint'),
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ),
-                  if (pending)
-                    TextButton(onPressed: state.cancelWire, child: Text(t('cancel'))),
-                ],
+          child: IgnorePointer(
+            child: Material(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.95),
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                child: Text(
+                  pending ? t('pendingWire') : t('wireHint'),
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
             ),
           ),
         ),
+        // Cancel is the only touch target, and only while a wire is pending.
+        if (pending)
+          Positioned(
+            right: 8,
+            bottom: 44,
+            child: Material(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(8),
+              elevation: 2,
+              child: TextButton(
+                onPressed: state.cancelWire,
+                child: Text(t('cancel')),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -117,7 +263,7 @@ class HomePage extends StatelessWidget {
         const VerticalDivider(width: 1),
         Expanded(child: _canvasWithHint(context)),
         const VerticalDivider(width: 1),
-        SizedBox(width: 380, child: _tabs(context, includePalette: false)),
+        SizedBox(width: 380, child: _TabArea(state: state)),
       ],
     );
   }
@@ -126,34 +272,71 @@ class HomePage extends StatelessWidget {
     return Column(
       children: [
         Expanded(flex: 5, child: _canvasWithHint(context)),
+        _phoneActions(context),
         const Divider(height: 1),
-        Expanded(flex: 6, child: _tabs(context, includePalette: true)),
+        Expanded(flex: 6, child: _TabArea(state: state)),
       ],
     );
   }
 
-  Widget _tabs(BuildContext context, {required bool includePalette}) {
-    return _TabArea(state: state, includePalette: includePalette);
+  /// Big, thumb-sized actions for phones.
+  Widget _phoneActions(BuildContext context) {
+    final t = state.strings;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: () => _showPalette(context),
+              icon: const Icon(Icons.add),
+              label: Text(t('addBlock'), overflow: TextOverflow.ellipsis),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () => _runOptimize(context),
+              icon: const Icon(Icons.auto_fix_high),
+              label: Text(t('optimize'), overflow: TextOverflow.ellipsis),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Block list in a bottom sheet; closes after a block is added.
+  void _showPalette(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (ctx) => SizedBox(
+        height: MediaQuery.sizeOf(ctx).height * 0.8,
+        child: PalettePanel(state: state, onPicked: () => Navigator.pop(ctx)),
+      ),
+    );
   }
 }
 
 /// The tab strip below (or beside) the canvas. Selecting a block on the canvas
 /// switches to the Inspector, so the block's settings are visible right away.
 class _TabArea extends StatefulWidget {
-  const _TabArea({required this.state, required this.includePalette});
+  const _TabArea({required this.state});
   final AppState state;
-  final bool includePalette;
 
   @override
   State<_TabArea> createState() => _TabAreaState();
 }
 
-class _TabAreaState extends State<_TabArea> with SingleTickerProviderStateMixin {
+class _TabAreaState extends State<_TabArea>
+    with SingleTickerProviderStateMixin {
   late final TabController _controller;
 
-  /// Palette (optional) comes first, then Inspector.
-  int get _inspectorIndex => widget.includePalette ? 1 : 0;
-  int get _count => widget.includePalette ? 7 : 6;
+  static const _inspectorIndex = 0;
+  static const _count = 6;
 
   @override
   void initState() {
@@ -171,7 +354,9 @@ class _TabAreaState extends State<_TabArea> with SingleTickerProviderStateMixin 
 
   void _onSelect() {
     if (!mounted) return;
-    if (_controller.index != _inspectorIndex) _controller.animateTo(_inspectorIndex);
+    if (_controller.index != _inspectorIndex) {
+      _controller.animateTo(_inspectorIndex);
+    }
   }
 
   @override
@@ -179,11 +364,14 @@ class _TabAreaState extends State<_TabArea> with SingleTickerProviderStateMixin 
     final state = widget.state;
     final t = state.strings;
     final tabs = <(String, IconData, Widget)>[
-      if (widget.includePalette) (t('palette'), Icons.widgets_outlined, PalettePanel(state: state)),
       (t('inspector'), Icons.tune, InspectorPanel(state: state)),
       (t('code'), Icons.code, CodeView(state: state)),
       (t('simulator'), Icons.play_circle_outline, SimulatorView(state: state)),
-      ('${t('problems')} (${state.validation.errors.length})', Icons.error_outline, ProblemsView(state: state)),
+      (
+        '${t('problems')} (${state.validation.errors.length})',
+        Icons.error_outline,
+        ProblemsView(state: state),
+      ),
       (t('boards'), Icons.developer_board, BoardsView(state: state)),
       (t('board'), Icons.memory, BoardView(state: state)),
     ];
@@ -193,7 +381,10 @@ class _TabAreaState extends State<_TabArea> with SingleTickerProviderStateMixin 
           controller: _controller,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          tabs: [for (final tb in tabs) Tab(icon: Icon(tb.$2, size: 18), text: tb.$1)],
+          tabs: [
+            for (final tb in tabs)
+              Tab(icon: Icon(tb.$2, size: 18), text: tb.$1),
+          ],
         ),
         Expanded(
           child: TabBarView(

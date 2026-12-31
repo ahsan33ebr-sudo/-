@@ -1,0 +1,108 @@
+{
+  "id": "joystick",
+  "name_fa": "جوی‌استیک (دو محور + دکمه)",
+  "name_en": "Joystick (two axes + button)",
+  "category": "sensors",
+  "desc_fa": "دو محور آنالوگ را به بازهٔ ۱۰۰− تا ۱۰۰+ تبدیل می‌کند، با ناحیهٔ مرده در مرکز، و دکمهٔ آن را هم می‌خواند.",
+  "desc_en": "Converts two analog axes to −100…+100 with a centre dead zone, and reads its button.",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "x",
+      "label_fa": "محور X",
+      "label_en": "X axis",
+      "type": "float"
+    },
+    {
+      "name": "y",
+      "label_fa": "محور Y",
+      "label_en": "Y axis",
+      "type": "float"
+    },
+    {
+      "name": "button",
+      "label_fa": "دکمه فشرده",
+      "label_en": "Button pressed",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "pin_x",
+      "kind": "pin",
+      "pin_type": "analogIn",
+      "label_fa": "پایه آنالوگ X",
+      "label_en": "Analog X pin",
+      "default": 0
+    },
+    {
+      "name": "pin_y",
+      "kind": "pin",
+      "pin_type": "analogIn",
+      "label_fa": "پایه آنالوگ Y",
+      "label_en": "Analog Y pin",
+      "default": 1
+    },
+    {
+      "name": "pin_sw",
+      "kind": "pin",
+      "pin_type": "digital",
+      "label_fa": "پایه دکمه",
+      "label_en": "Button pin",
+      "default": 2
+    },
+    {
+      "name": "deadzone",
+      "kind": "number",
+      "label_fa": "ناحیهٔ مرده (%)",
+      "label_en": "Dead zone (%)",
+      "default": 5,
+      "min": 0,
+      "max": 50,
+      "unit": "%"
+    },
+    {
+      "name": "invert_y",
+      "kind": "bool",
+      "label_fa": "معکوس کردن Y",
+      "label_en": "Invert Y",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0.02,
+  "code": {
+    "cpp": {
+      "setup": "pinMode({{pin_sw}}, INPUT_PULLUP);",
+      "loop": "{ float vx_ = ((float)analogRead({{pin_x}}) - 511.5) / 511.5 * 100.0; float vy_ = ((float)analogRead({{pin_y}}) - 511.5) / 511.5 * 100.0; if (fabs(vx_) < {{deadzone}}) { vx_ = 0.0; } if (fabs(vy_) < {{deadzone}}) { vy_ = 0.0; } {{out_x}} = vx_; {{out_y}} = vy_ * ({{invert_y}} ? -1.0 : 1.0); {{out_button}} = (digitalRead({{pin_sw}}) == LOW); }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "joystick"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "خواندن جوی‌استیک.",
+      "inputs": "—",
+      "outputs": "x, y: −۱۰۰ تا +۱۰۰ (مرکز = ۰). button: درست وقتی فشرده است.",
+      "params": "pin_x، pin_y: پایه‌های آنالوگ. pin_sw: دکمه. deadzone: ناحیهٔ مرده برای لرزش مرکز.",
+      "formula": "x = (ADC − 511.5) / 511.5 × 100  ;  اگر |x| < deadzone آنگاه x = 0",
+      "wiring": "پایه‌های X و Y را به ورودی آنالوگ و دکمه را به پایهٔ دیجیتال وصل کنید.",
+      "example": "کنترل ربات یا منوی دستگاه با جوی‌استیک.",
+      "errors": "—"
+    },
+    "en": {
+      "purpose": "Reads a joystick.",
+      "inputs": "—",
+      "outputs": "x, y: −100 to +100 (centre = 0). button: true while pressed.",
+      "params": "pin_x, pin_y: analog pins. pin_sw: button. deadzone: centre dead zone against jitter.",
+      "formula": "x = (ADC − 511.5) / 511.5 × 100  ;  if |x| < deadzone then x = 0",
+      "wiring": "Connect X and Y to analog pins and the button to a digital pin.",
+      "example": "Control a robot or a device menu with a joystick.",
+      "errors": "—"
+    }
+  }
+}

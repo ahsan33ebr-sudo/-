@@ -1,0 +1,69 @@
+{
+  "id": "logic_not",
+  "name_fa": "نقیض (NOT)",
+  "name_en": "Invert (NOT)",
+  "category": "logic",
+  "desc_fa": "مقدار درست/نادرست را برعکس می‌کند.",
+  "desc_en": "Inverts a boolean value.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "bool",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "in_default",
+      "kind": "bool",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = !({{in_in}});"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "logic_not"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "نقیض یک شرط.",
+      "inputs": "in: درست/نادرست.",
+      "outputs": "out: نقیض ورودی.",
+      "params": "—",
+      "formula": "out = NOT in",
+      "wiring": "خروجی یک بلوک را به ورودی وصل کنید.",
+      "example": "«اگر دکمه فشرده نیست» برای فعال‌سازی LED.",
+      "errors": "—"
+    },
+    "en": {
+      "purpose": "Inverts a condition.",
+      "inputs": "in: boolean.",
+      "outputs": "out: inverted input.",
+      "params": "—",
+      "formula": "out = NOT in",
+      "wiring": "Connect any boolean output.",
+      "example": "'If the button is not pressed' to drive an LED.",
+      "errors": "—"
+    }
+  }
+}

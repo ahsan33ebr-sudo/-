@@ -1,0 +1,132 @@
+{
+  "id": "logic_op",
+  "name_fa": "گیت منطقی (AND / OR / XOR / NAND / NOR)",
+  "name_en": "Logic gate (AND/OR/XOR/NAND/NOR)",
+  "category": "logic",
+  "desc_fa": "دو ورودی درست/نادرست را با گیت انتخابی ترکیب می‌کند.",
+  "desc_en": "Combines two boolean inputs with the chosen gate.",
+  "inputs": [
+    {
+      "name": "a",
+      "label_fa": "ورودی A",
+      "label_en": "Input A",
+      "type": "bool",
+      "required": false
+    },
+    {
+      "name": "b",
+      "label_fa": "ورودی B",
+      "label_en": "Input B",
+      "type": "bool",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "bool"
+    }
+  ],
+  "params": [
+    {
+      "name": "op",
+      "kind": "enum",
+      "label_fa": "گیت",
+      "label_en": "Gate",
+      "default": "and",
+      "options": [
+        {
+          "value": "and",
+          "label_fa": "AND (و)",
+          "label_en": "AND",
+          "code": {
+            "cpp": "({a} && {b})"
+          }
+        },
+        {
+          "value": "or",
+          "label_fa": "OR (یا)",
+          "label_en": "OR",
+          "code": {
+            "cpp": "({a} || {b})"
+          }
+        },
+        {
+          "value": "xor",
+          "label_fa": "XOR (یای انحصاری)",
+          "label_en": "XOR",
+          "code": {
+            "cpp": "(({a}) != ({b}))"
+          }
+        },
+        {
+          "value": "nand",
+          "label_fa": "NAND",
+          "label_en": "NAND",
+          "code": {
+            "cpp": "!({a} && {b})"
+          }
+        },
+        {
+          "value": "nor",
+          "label_fa": "NOR",
+          "label_en": "NOR",
+          "code": {
+            "cpp": "!({a} || {b})"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_default",
+      "kind": "bool",
+      "label_fa": "A (وقتی وصل نیست)",
+      "label_en": "A (when unconnected)",
+      "default": false
+    },
+    {
+      "name": "b_default",
+      "kind": "bool",
+      "label_fa": "B (وقتی وصل نیست)",
+      "label_en": "B (when unconnected)",
+      "default": false
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{{out}} = {{op}};"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "logic_op"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "ترکیب دو شرط درست/نادرست.",
+      "inputs": "a, b: درست/نادرست.",
+      "outputs": "out: نتیجهٔ گیت.",
+      "params": "op: نوع گیت.",
+      "formula": "AND: a و b ; OR: a یا b ; XOR: فقط یکی درست ; NAND و NOR: نقیض AND و OR",
+      "wiring": "خروجی دو مقایسه‌گر را به ورودی‌ها وصل کنید.",
+      "example": "«دما بالاتر از ۳۰ و رطوبت بالاتر از ۶۰» با گیت AND.",
+      "errors": "ورودی وصل‌نشده، مقدار پیش‌فرض خودش را می‌گیرد."
+    },
+    "en": {
+      "purpose": "Combines two conditions.",
+      "inputs": "a, b: boolean.",
+      "outputs": "out: gate result.",
+      "params": "op: gate type.",
+      "formula": "AND: a and b ; OR: a or b ; XOR: exactly one true ; NAND, NOR: inverted AND, OR",
+      "wiring": "Connect two comparison outputs to the inputs.",
+      "example": "'Temperature above 30 and humidity above 60' with AND.",
+      "errors": "An unconnected input uses its default value."
+    }
+  }
+}

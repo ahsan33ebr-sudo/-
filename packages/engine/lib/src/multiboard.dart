@@ -642,6 +642,13 @@ class MultiSimulator {
         for (final s in slots) s.id: Simulator.create(s.project, reg, s.board, allowMultiBoardLinks: true),
       });
 
+  /// Runs all boards for [ms] milliseconds in 1 ms steps.
+  void run(int ms) {
+    for (var i = 0; i < ms; i++) {
+      step(1);
+    }
+  }
+
   void step([int dtMs = 1]) {
     for (final s in sims.values) {
       s.step(dtMs);
@@ -650,6 +657,12 @@ class MultiSimulator {
       for (final e in src.value.linkOut.entries) {
         for (final dst in sims.entries) {
           if (dst.key != src.key) dst.value.linkIn[e.key] = e.value;
+        }
+      }
+      // One-pin bit link frames (bitpack_tx / bitpack_rx) are delivered by channel.
+      for (final e in src.value.bitWire.entries) {
+        for (final dst in sims.entries) {
+          if (dst.key != src.key) dst.value.bitWire[e.key] = e.value;
         }
       }
     }

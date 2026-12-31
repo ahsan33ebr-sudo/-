@@ -65,5 +65,6 @@ Every push to the working branch runs the GitHub Actions workflow (`.github/work
 ## Documentation
 
 * `spec_fa.txt` — original Persian product specification
+* `CHANGES_v5.md` — v5 changelog (block optimizer, 23 new blocks, phone UI)
 * `STATUS.md` — feature/completeness matrix per block and board
 * `packages/engine/STATUS*` — engine implementation status

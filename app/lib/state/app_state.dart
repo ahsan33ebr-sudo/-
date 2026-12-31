@@ -589,6 +589,37 @@ class AppState extends ChangeNotifier {
     _changed();
   }
 
+  // ---- block-count optimiser -----------------------------------------------------
+
+  /// Stimulus for the before/after comparison: analog ramps and digital toggles.
+  static void _optimizeStimulus(int t, SimInputs inp) {
+    for (var pin = 0; pin < 6; pin++) {
+      inp.analog[pin] = ((t ~/ 50) * 37 + pin * 111) % 1024;
+    }
+    for (var pin = 0; pin < 14; pin++) {
+      inp.digital[pin] = ((t ~/ 500) + pin) % 2 == 0;
+    }
+  }
+
+  /// Reduces the blocks of the active board (see optimizer.dart). The reduced
+  /// project is applied only if the simulator shows the same behaviour; the
+  /// change is one undo step.
+  OptimizeOutcome optimizeActive() {
+    final p = _cur.project;
+    final r = optimizeProject(p, registry, board);
+    if (!r.changed) return OptimizeOutcome(r, null, false);
+    final eq = checkEquivalence(p, r.after, registry, board, durationMs: 3000, drive: _optimizeStimulus);
+    if (!eq.equivalent) return OptimizeOutcome(r, eq, false);
+    _pushUndo();
+    _cur.nodes = List.of(r.after.nodes);
+    _cur.wires = List.of(r.after.wires);
+    _cur.layout.removeWhere((id, _) => !_cur.nodes.any((n) => n.id == id));
+    _selectedId = null;
+    _pendingFrom = null;
+    _changed();
+    return OptimizeOutcome(r, eq, true);
+  }
+
   // ---- settings --------------------------------------------------------------
 
   void toggleLanguage() {
@@ -602,4 +633,13 @@ class AppState extends ChangeNotifier {
     prefs.setBool(prefDark, dark);
     notifyListeners();
   }
+}
+
+/// Outcome of [AppState.optimizeActive]: the optimiser result, the simulation
+/// check (null when there was nothing to check) and whether it was applied.
+class OptimizeOutcome {
+  final OptimizeResult result;
+  final EquivalenceReport? equivalence;
+  final bool applied;
+  const OptimizeOutcome(this.result, this.equivalence, this.applied);
 }

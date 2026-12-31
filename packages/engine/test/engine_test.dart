@@ -21,7 +21,7 @@ void main() {
 
   group('block definitions', () {
     test('all phase-1 block files load', () {
-      expect(reg.length, 82); // 76 + 4 multi-board link blocks + text_const, text_equals // 15 phase-1 base blocks + phase-2 and phase-3 blocks (groups 1-5)
+      expect(reg.length, 101); // 86 + 15 v5 blocks (logic, math, algorithms, UI)
       for (final id in ['blink', 'digital_out', 'digital_in', 'analog_in', 'pwm', 'timer', 'constant', 'lm35', 'math',
           'gain', 'abs', 'minmax', 'map', 'comparison', 'if']) {
         expect(reg.get(id), isNotNull, reason: id);

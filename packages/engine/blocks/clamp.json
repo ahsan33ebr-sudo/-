@@ -1,0 +1,83 @@
+{
+  "id": "clamp",
+  "name_fa": "محدودکننده (Clamp)",
+  "name_en": "Clamp (limit range)",
+  "category": "math",
+  "desc_fa": "مقدار را در بازهٔ کمینه تا بیشینه نگه می‌دارد.",
+  "desc_en": "Keeps a value between a minimum and a maximum.",
+  "inputs": [
+    {
+      "name": "in",
+      "label_fa": "ورودی",
+      "label_en": "Input",
+      "type": "float",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "out",
+      "label_fa": "خروجی",
+      "label_en": "Output",
+      "type": "float"
+    }
+  ],
+  "params": [
+    {
+      "name": "lo",
+      "kind": "number",
+      "label_fa": "کمینه",
+      "label_en": "Minimum",
+      "default": 0
+    },
+    {
+      "name": "hi",
+      "kind": "number",
+      "label_fa": "بیشینه",
+      "label_en": "Maximum",
+      "default": 100
+    },
+    {
+      "name": "in_default",
+      "kind": "number",
+      "label_fa": "ورودی (وقتی وصل نیست)",
+      "label_en": "Input (when unconnected)",
+      "default": 0
+    }
+  ],
+  "boards": [],
+  "sample_time": 0,
+  "code": {
+    "cpp": {
+      "loop": "{ float x_ = {{in_in}}; if (x_ < {{lo}}) { x_ = {{lo}}; } if (x_ > {{hi}}) { x_ = {{hi}}; } {{out}} = x_; }"
+    }
+  },
+  "sim": {
+    "type": "control",
+    "params": {
+      "kind": "clamp"
+    }
+  },
+  "guide": {
+    "fa": {
+      "purpose": "محدود کردن یک مقدار به بازه.",
+      "inputs": "in: عدد.",
+      "outputs": "out: عدد بین کمینه و بیشینه.",
+      "params": "lo: کمینه. hi: بیشینه.",
+      "formula": "out = min(max(in, lo), hi)",
+      "wiring": "خروجی PID را به یک بازهٔ امن محدود کنید.",
+      "example": "سرعت موتور بین ۰ تا ۲۵۵.",
+      "errors": "—"
+    },
+    "en": {
+      "purpose": "Limits a value to a range.",
+      "inputs": "in: number.",
+      "outputs": "out: number between lo and hi.",
+      "params": "lo: minimum. hi: maximum.",
+      "formula": "out = min(max(in, lo), hi)",
+      "wiring": "Limit a PID output to a safe range.",
+      "example": "Motor speed between 0 and 255.",
+      "errors": "—"
+    }
+  }
+}
