@@ -17,6 +17,15 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <!-- Phone layout: without this, phones render the page at ~980 px and shrink it,
+       so the app shows the wide layout and the canvas looks small. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <!-- The canvas handles its own touch (drag, pinch). Stop the browser from panning
+       or zooming the page under the finger, which cancelled touches. -->
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none;
+                 touch-action: none; -webkit-user-select: none; user-select: none; }
+  </style>
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="A new Flutter project.">
 
