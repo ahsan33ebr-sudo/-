@@ -74,7 +74,7 @@ class _BlockCanvasState extends State<BlockCanvas>
     _lastTick = now;
     if (j == Offset.zero || last == null) return;
     final dt = (now - last).inMicroseconds / 1e6;
-    setState(() => _pan -= j * (420 * dt));
+    setState(() => _pan = _clampPan(_pan - j * (420 * dt)));
   }
 
   double _heightOf(Node n) {
@@ -196,6 +196,44 @@ class _BlockCanvasState extends State<BlockCanvas>
     );
   }
 
+  /// Keeps the blocks reachable: the view may move, but at least [keep] px of the
+  /// blocks' bounding box always stays on screen. Without this the view could be
+  /// moved so far that every block was off-screen, and the user felt trapped.
+  Offset _clampPan(Offset p) {
+    if (_viewSize.isEmpty) return p;
+    const keep = 120.0;
+    var minX = double.infinity;
+    var minY = double.infinity;
+    var maxX = double.negativeInfinity;
+    var maxY = double.negativeInfinity;
+    for (final n in _s.nodes) {
+      final o = _s.positionOf(n.id);
+      minX = math.min(minX, o.dx);
+      minY = math.min(minY, o.dy);
+      maxX = math.max(maxX, o.dx + CanvasGeometry.cardWidth);
+      maxY = math.max(maxY, o.dy + _heightOf(n));
+    }
+    if (_s.nodes.isEmpty) {
+      minX = 0;
+      minY = 0;
+      maxX = CanvasGeometry.canvasExtent;
+      maxY = CanvasGeometry.canvasExtent;
+    }
+    final z = _zoom;
+    // Screen x of the content: pan.dx + x * z. Its right edge must stay >= keep,
+    // and its left edge must stay <= view width - keep (same for y).
+    final loX = keep - maxX * z;
+    final hiX = _viewSize.width - keep - minX * z;
+    final loY = keep - maxY * z;
+    final hiY = _viewSize.height - keep - minY * z;
+    double clampBetween(double v, double a, double b) =>
+        a <= b ? v.clamp(a, b).toDouble() : v;
+    return Offset(
+      clampBetween(p.dx, loX, hiX),
+      clampBetween(p.dy, loY, hiY),
+    );
+  }
+
   /// Zoom and fit requests from the controls outside the canvas (see canvas_controls.dart).
   void _onCommand() {
     final c = _s.canvasCommand.value;
@@ -218,7 +256,7 @@ class _BlockCanvasState extends State<BlockCanvas>
     final stackPoint = (centre - _pan) / _zoom;
     setState(() {
       _zoom = newZoom;
-      _pan = centre - stackPoint * newZoom;
+      _pan = _clampPan(centre - stackPoint * newZoom);
     });
   }
 

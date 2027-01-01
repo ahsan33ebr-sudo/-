@@ -11,7 +11,7 @@ import 'library.dart';
 class CanvasGeometry {
   /// Side of the square canvas. Hit testing only reaches children inside this square,
   /// so a block origin must stay inside it (see [clampOrigin]).
-  static const canvasExtent = 3000.0;
+  static const canvasExtent = 6000.0;
   static const cardWidth = 200.0;
   static const headerHeight = 30.0;
   static const rowHeight = 24.0;
