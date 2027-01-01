@@ -7,11 +7,11 @@ class Strings {
 
   static const _fa = <String, String>{
     'zoomIn': 'بزرگ‌نمایی',
+    'joystick': 'جوی‌استیک جابه‌جایی بوم',
     'zoomOut': 'کوچک‌نمایی',
     'fitView': 'نمایش همه بلوک‌ها',
     'fullCanvas': 'بوم تمام‌صفحه',
     'exitFullCanvas': 'خروج از بوم تمام‌صفحه',
-    'panJoystick': 'جابه‌جایی بوم با جوی‌استیک',
     'projects': 'پروژه‌ها',
     'projectsTitle': 'پروژه‌های ذخیره‌شده',
     'saveProject': 'ذخیره پروژه فعلی',
@@ -99,7 +99,8 @@ class Strings {
     'addBlock': 'افزودن بلوک',
     'optimize': 'ساده‌سازی',
     'optimizeTitle': 'ساده‌سازی بلوک‌ها',
-    'optimizeDone': 'ساده‌سازی انجام شد. برای برگشت از «برگشت» (Undo) استفاده کنید.',
+    'optimizeDone':
+        'ساده‌سازی انجام شد. برای برگشت از «برگشت» (Undo) استفاده کنید.',
     'optimizeNone': 'بلوک اضافه‌ای برای حذف پیدا نشد.',
     'optimizeRejected': 'ساده‌سازی انجام نشد، چون نتیجه معتبر نبود:',
     'optimizeNotEquivalent': 'ساده‌سازی انجام نشد: رفتار برنامه تغییر می‌کرد.',
@@ -164,11 +165,11 @@ class Strings {
 
   static const _en = <String, String>{
     'zoomIn': 'Zoom in',
+    'joystick': 'Pan joystick',
     'zoomOut': 'Zoom out',
     'fitView': 'Fit all blocks',
     'fullCanvas': 'Full-screen canvas',
     'exitFullCanvas': 'Exit full-screen canvas',
-    'panJoystick': 'Pan the canvas with the joystick',
     'projects': 'Projects',
     'projectsTitle': 'Saved projects',
     'saveProject': 'Save current project',
@@ -259,10 +260,12 @@ class Strings {
     'optimizeDone': 'Simplified. Use Undo to go back.',
     'optimizeNone': 'No redundant blocks found.',
     'optimizeRejected': 'Not applied, because the result would be invalid:',
-    'optimizeNotEquivalent': 'Not applied: the program would behave differently.',
+    'optimizeNotEquivalent':
+        'Not applied: the program would behave differently.',
     'blocksLabel': 'Blocks',
     'codeLabel': 'Code size (bytes)',
-    'equivalentOk': 'Simulation check: behaviour before and after is identical.',
+    'equivalentOk':
+        'Simulation check: behaviour before and after is identical.',
     'step_bypass': 'Neutral block (factor 1) removed',
     'step_merge': 'Duplicate block merged',
     'step_dead': 'Block with no effect removed',

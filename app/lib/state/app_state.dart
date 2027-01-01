@@ -507,27 +507,14 @@ class AppState extends ChangeNotifier {
   final ValueNotifier<CanvasCommand?> canvasCommand =
       ValueNotifier<CanvasCommand?>(null);
 
+  /// Joystick direction for panning the canvas (each axis -1..1); zero when released.
+  final ValueNotifier<Offset> canvasJoy = ValueNotifier<Offset>(Offset.zero);
+
   /// Sends [c] to the canvas once (the value is cleared right after, so the same command can repeat).
   void canvasDo(CanvasCommand c) {
     canvasCommand.value = c;
     canvasCommand.value = null;
   }
-
-  /// Absolute zoom request from the slider; the canvas consumes and applies it.
-  final ValueNotifier<double?> zoomRequest = ValueNotifier<double?>(null);
-
-  /// The zoom the canvas is actually at, published for the slider to display.
-  final ValueNotifier<double> zoomActual = ValueNotifier<double>(1.0);
-
-  /// Normalized camera direction (-1..1 per axis) streamed ~25 Hz while the
-  /// joystick is held. The canvas pans by this camera vector; +x moves the view right.
-  final ValueNotifier<Offset> panImpulse = ValueNotifier<Offset>(Offset.zero);
-
-  /// Requests an absolute zoom level (clamped by the canvas).
-  void requestZoom(double z) => zoomRequest.value = z;
-
-  /// One tick of the virtual pan joystick.
-  void panBy(Offset direction) => panImpulse.value = direction;
 
   void select(String? id) {
     _selectedId = id;

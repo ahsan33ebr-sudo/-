@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:microblock_engine/microblock_engine.dart';
 
 import '../state/app_state.dart';
 import 'block_style.dart';
-import 'joystick.dart';
 
 /// Touch canvas: pan and pinch-zoom on the background, drag cards, tap ports to wire.
 /// Always left-to-right, even in Persian mode.
@@ -17,10 +17,10 @@ class BlockCanvas extends StatefulWidget {
   State<BlockCanvas> createState() => _BlockCanvasState();
 }
 
-class _BlockCanvasState extends State<BlockCanvas> {
+class _BlockCanvasState extends State<BlockCanvas>
+    with SingleTickerProviderStateMixin {
   Offset _pan = const Offset(12, 12);
   double _zoom = 1.0;
-  double _baseZoom = 1.0;
 
   // Low enough to fit blocks spread over a large canvas on a small screen.
   static const _minZoom = 0.2;
@@ -38,26 +38,43 @@ class _BlockCanvasState extends State<BlockCanvas> {
 
   AppState get _s => widget.state;
 
+  late final Ticker _ticker = createTicker(_onTick);
+  Duration? _lastTick;
+
   @override
   void initState() {
     super.initState();
     _s.canvasCommand.addListener(_onCommand);
-    _s.zoomRequest.addListener(_onZoomRequest);
-    _s.panImpulse.addListener(_onPanImpulse);
+    _s.canvasJoy.addListener(_onJoy);
   }
 
   @override
   void dispose() {
     _s.canvasCommand.removeListener(_onCommand);
-    _s.zoomRequest.removeListener(_onZoomRequest);
-    _s.panImpulse.removeListener(_onPanImpulse);
+    _s.canvasJoy.removeListener(_onJoy);
+    _ticker.dispose();
     super.dispose();
   }
 
-  /// Single point where zoom changes are published for the slider.
-  void _setZoom(double z) {
-    _zoom = z;
-    _s.zoomActual.value = _zoom;
+  /// Joystick: start or stop the smooth pan while the stick is held.
+  void _onJoy() {
+    if (_s.canvasJoy.value == Offset.zero) {
+      _ticker.stop();
+      _lastTick = null;
+    } else if (!_ticker.isActive) {
+      _lastTick = null;
+      _ticker.start();
+    }
+  }
+
+  /// Moves the view by the joystick direction (px per second, scaled by how far the stick is pushed).
+  void _onTick(Duration now) {
+    final j = _s.canvasJoy.value;
+    final last = _lastTick;
+    _lastTick = now;
+    if (j == Offset.zero || last == null) return;
+    final dt = (now - last).inMicroseconds / 1e6;
+    setState(() => _pan -= j * (420 * dt));
   }
 
   double _heightOf(Node n) {
@@ -119,6 +136,10 @@ class _BlockCanvasState extends State<BlockCanvas> {
       textDirection: TextDirection.ltr,
       child: LayoutBuilder(
         builder: (context, c) {
+          // The toolbar sits ABOVE the canvas area, not on top of it: a floating
+          // button over the canvas used to cover block ports (top-right corner),
+          // so taps on a moved block's output went to the button instead.
+          const toolbarH = 44.0;
           final view = c.biggest;
           _viewSize = view;
           return ClipRect(
@@ -134,11 +155,6 @@ class _BlockCanvasState extends State<BlockCanvas> {
                       _s.cancelWire();
                       _s.select(null);
                     },
-                    onScaleStart: (_) => _baseZoom = _zoom,
-                    onScaleUpdate: (d) => setState(() {
-                      _setZoom((_baseZoom * d.scale).clamp(_minZoom, _maxZoom).toDouble());
-                      _pan += d.focalPointDelta;
-                    }),
                     child: CustomPaint(
                       painter: _GridPainter(
                         _pan,
@@ -180,23 +196,7 @@ class _BlockCanvasState extends State<BlockCanvas> {
     );
   }
 
-  /// Joystick ticks: pan the camera. Pushing the stick right moves the view right.
-  void _onPanImpulse() {
-    final v = _s.panImpulse.value;
-    if (v == Offset.zero) return;
-    setState(() => _pan += Offset(-v.dx, -v.dy) * 12.0);
-  }
-
-  /// Slider drags: absolute zoom kept centred on the visible area.
-  void _onZoomRequest() {
-    final r = _s.zoomRequest.value;
-    if (r == null) return;
-    final z = r.clamp(_minZoom, _maxZoom).toDouble();
-    if (z == _zoom) return;
-    _zoomBy(z / _zoom, _viewSize);
-  }
-
-  /// Zoom and fit requests from the toolbar (see [CanvasControls]).
+  /// Zoom and fit requests from the controls outside the canvas (see canvas_controls.dart).
   void _onCommand() {
     final c = _s.canvasCommand.value;
     if (c == null) return;
@@ -217,7 +217,7 @@ class _BlockCanvasState extends State<BlockCanvas> {
     final centre = Offset(view.width / 2, view.height / 2);
     final stackPoint = (centre - _pan) / _zoom;
     setState(() {
-      _setZoom(newZoom);
+      _zoom = newZoom;
       _pan = centre - stackPoint * newZoom;
     });
   }
@@ -226,7 +226,7 @@ class _BlockCanvasState extends State<BlockCanvas> {
   void _fit(Size view) {
     if (_s.nodes.isEmpty || view.isEmpty) {
       setState(() {
-        _setZoom(1.0);
+        _zoom = 1.0;
         _pan = const Offset(12, 12);
       });
       return;
@@ -253,7 +253,7 @@ class _BlockCanvasState extends State<BlockCanvas> {
         .clamp(_minZoom, 1.5)
         .toDouble();
     setState(() {
-      _setZoom(z);
+      _zoom = z;
       _pan = Offset(
         (view.width - (maxX - minX) * z) / 2 - minX * z,
         (view.height - (maxY - minY) * z) / 2 - minY * z,
@@ -558,92 +558,4 @@ class _WirePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WirePainter old) => true;
-}
-
-/// Pan joystick + zoom slider + fit (and optionally full-screen). Everything that
-/// drives the viewport lives here, OUTSIDE the canvas area, so the canvas itself is
-/// only for blocks and dragging them.
-class CanvasControls extends StatelessWidget {
-  const CanvasControls({
-    super.key,
-    required this.state,
-    this.joystickSize = 64,
-    this.zoomButtons = true,
-    this.fullscreenButton = false,
-  });
-
-  final AppState state;
-  final double joystickSize;
-
-  /// Show the − and + ends of the zoom slider (zoom buttons). The slider itself
-  /// is always visible.
-  final bool zoomButtons;
-  final bool fullscreenButton;
-
-  static const _minZoom = 0.2;
-  static const _maxZoom = 2.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = state.strings;
-    final scheme = Theme.of(context).colorScheme;
-    Widget end(IconData icon, String tip) => SizedBox(
-          width: 22,
-          child: Icon(icon, size: 18, color: scheme.onSurfaceVariant),
-        );
-    Widget btn(String tip, IconData icon, VoidCallback? onPressed) =>
-        IconButton(
-          tooltip: tip,
-          icon: Icon(icon),
-          onPressed: onPressed,
-          visualDensity: VisualDensity.compact,
-          iconSize: 22,
-        );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      textDirection: TextDirection.ltr,
-      children: [
-        VirtualJoystick(
-          size: joystickSize,
-          tooltip: t('panJoystick'),
-          onVector: state.panBy,
-        ),
-        const SizedBox(width: 4),
-        if (zoomButtons) end(Icons.zoom_out, t('zoomOut')),
-        // Zoom slider: small on the left, big on the right.
-        SizedBox(
-          width: 100,
-          child: ValueListenableBuilder<double>(
-            valueListenable: state.zoomActual,
-            builder: (context, zoom, _) => SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 3,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
-                overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-              ),
-              child: Slider(
-                key: const ValueKey('zoom_slider'),
-                value: zoom.clamp(_minZoom, _maxZoom),
-                min: _minZoom,
-                max: _maxZoom,
-                onChanged: state.requestZoom,
-              ),
-            ),
-          ),
-        ),
-        if (zoomButtons) end(Icons.zoom_in, t('zoomIn')),
-        btn(
-          t('fitView'),
-          Icons.fit_screen,
-          () => state.canvasDo(CanvasCommand.fit),
-        ),
-        if (fullscreenButton)
-          btn(
-            state.canvasFull ? t('exitFullCanvas') : t('fullCanvas'),
-            state.canvasFull ? Icons.fullscreen_exit : Icons.fullscreen,
-            state.toggleCanvasFull,
-          ),
-      ],
-    );
-  }
 }

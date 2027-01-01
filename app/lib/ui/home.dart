@@ -6,6 +6,7 @@ import '../strings.dart';
 import 'board_view.dart';
 import 'boards_view.dart';
 import 'canvas.dart';
+import 'canvas_controls.dart';
 import 'code_view.dart';
 import 'inspector.dart';
 import 'palette.dart';
@@ -45,6 +46,18 @@ class HomePage extends StatelessWidget {
                   icon: const Icon(Icons.redo),
                   onPressed: state.canRedo ? state.redo : null,
                 ),
+                if (MediaQuery.sizeOf(context).width < 900)
+                  IconButton(
+                    tooltip: state.canvasFull
+                        ? t('exitFullCanvas')
+                        : t('fullCanvas'),
+                    icon: Icon(
+                      state.canvasFull
+                          ? Icons.fullscreen_exit
+                          : Icons.fullscreen,
+                    ),
+                    onPressed: state.toggleCanvasFull,
+                  ),
                 PopupMenuButton<_Menu>(
                   tooltip: t('menu'),
                   icon: const Icon(Icons.more_vert),
@@ -270,7 +283,10 @@ class HomePage extends StatelessWidget {
           width: 260,
           child: Column(
             children: [
-              CanvasControls(state: state, joystickSize: 54),
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: CanvasDock(state: state),
+              ),
               Expanded(child: PalettePanel(state: state)),
             ],
           ),
@@ -295,56 +311,36 @@ class HomePage extends StatelessWidget {
     }
     return Column(
       children: [
-        Expanded(flex: 7, child: _canvasWithHint(context)),
+        Expanded(flex: 6, child: _canvasWithHint(context)),
         _phoneActions(context),
         const Divider(height: 1),
-        Expanded(flex: 4, child: _TabArea(state: state)),
+        Expanded(flex: 5, child: _TabArea(state: state)),
       ],
     );
   }
 
-  /// Big, thumb-sized actions for phones. The canvas keeps all its height; everything
-  /// that drives the viewport either lives in the block toolbar row or above it.
+  /// Big, thumb-sized actions for phones.
   Widget _phoneActions(BuildContext context) {
     final t = state.strings;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => _showPalette(context),
-                  icon: const Icon(Icons.add),
-                  label: Text(t('addBlock'), overflow: TextOverflow.ellipsis),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _runOptimize(context),
-                  icon: const Icon(Icons.auto_fix_high),
-                  label: Text(t('optimize'), overflow: TextOverflow.ellipsis),
-                ),
-              ),
-              IconButton(
-                tooltip: state.canvasFull ? t('exitFullCanvas') : t('fullCanvas'),
-                icon: Icon(
-                  state.canvasFull ? Icons.fullscreen_exit : Icons.fullscreen,
-                ),
-                onPressed: state.toggleCanvasFull,
-              ),
-            ],
+          Tooltip(
+            message: t('addBlock'),
+            child: FilledButton(
+              onPressed: () => _showPalette(context),
+              child: const Icon(Icons.add),
+            ),
           ),
-          const SizedBox(height: 2),
-          // Viewport controls (pan joystick, zoom slider, fit) — below the canvas,
-          // never on it. The canvas itself holds only blocks and block dragging.
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: CanvasControls(state: state, joystickSize: 52),
+          const SizedBox(width: 4),
+          IconButton.outlined(
+            tooltip: t('optimize'),
+            icon: const Icon(Icons.auto_fix_high),
+            onPressed: () => _runOptimize(context),
           ),
+          const SizedBox(width: 4),
+          Expanded(child: CanvasDock(state: state)),
         ],
       ),
     );
