@@ -17,25 +17,31 @@ class CanvasGeometry {
   static const rowHeight = 24.0;
 
   static double cardHeight(BlockDefinition def) {
-    final rows = def.inputs.length > def.outputs.length ? def.inputs.length : def.outputs.length;
+    final rows = def.inputs.length > def.outputs.length
+        ? def.inputs.length
+        : def.outputs.length;
     return headerHeight + (rows == 0 ? 12 : rows * rowHeight) + 8;
   }
 
   /// Keeps a card origin inside the canvas. A card dragged above or left of the
   /// origin would sit outside the hit-test area, so it could no longer be selected or wired.
   static Offset clampOrigin(Offset o) => Offset(
-        o.dx.clamp(0.0, canvasExtent - cardWidth),
-        o.dy.clamp(0.0, canvasExtent - cardWidth),
-      );
+    o.dx.clamp(0.0, canvasExtent - cardWidth),
+    o.dy.clamp(0.0, canvasExtent - cardWidth),
+  );
 
   /// Centre of the dot drawn in row [index] (dots sit 12 px inside the card edge).
   static const dotInset = 12.0;
 
-  static Offset inputPort(Offset nodeOrigin, int index) =>
-      Offset(nodeOrigin.dx + dotInset, nodeOrigin.dy + headerHeight + index * rowHeight + rowHeight / 2);
+  static Offset inputPort(Offset nodeOrigin, int index) => Offset(
+    nodeOrigin.dx + dotInset,
+    nodeOrigin.dy + headerHeight + index * rowHeight + rowHeight / 2,
+  );
 
   static Offset outputPort(Offset nodeOrigin, int index) => Offset(
-      nodeOrigin.dx + cardWidth - dotInset, nodeOrigin.dy + headerHeight + index * rowHeight + rowHeight / 2);
+    nodeOrigin.dx + cardWidth - dotInset,
+    nodeOrigin.dy + headerHeight + index * rowHeight + rowHeight / 2,
+  );
 }
 
 /// One board in the project: its own blocks, wires, layout, bus pins and simulator inputs.
@@ -52,10 +58,10 @@ class BoardSlotState {
     this.i2cSclPin,
     this.i2cAddress,
     SimInputs? inputs,
-  })  : nodes = nodes ?? [],
-        wires = wires ?? [],
-        layout = layout ?? {},
-        inputs = inputs ?? SimInputs();
+  }) : nodes = nodes ?? [],
+       wires = wires ?? [],
+       layout = layout ?? {},
+       inputs = inputs ?? SimInputs();
 
   final String id;
   BoardDef board;
@@ -71,21 +77,28 @@ class BoardSlotState {
   int? i2cAddress;
   final SimInputs inputs;
 
-  Project get project => Project(boardId: board.id, lang: Lang.cpp, nodes: List.of(nodes), wires: List.of(wires));
+  Project get project => Project(
+    boardId: board.id,
+    lang: Lang.cpp,
+    nodes: List.of(nodes),
+    wires: List.of(wires),
+  );
 
   BoardSlot toEngine() => BoardSlot(
-        id: id,
-        board: board,
-        project: project,
-        uartRxPin: uartRxPin,
-        uartTxPin: uartTxPin,
-        i2cSdaPin: i2cSdaPin,
-        i2cSclPin: i2cSclPin,
-        i2cAddress: i2cAddress,
-      );
+    id: id,
+    board: board,
+    project: project,
+    uartRxPin: uartRxPin,
+    uartTxPin: uartTxPin,
+    i2cSdaPin: i2cSdaPin,
+    i2cSclPin: i2cSclPin,
+    i2cAddress: i2cAddress,
+  );
 }
 
 /// Project editing state: boards, nodes, wires, layout, undo/redo, validation, code and autosave.
+enum CanvasCommand { zoomIn, zoomOut, fit }
+
 class AppState extends ChangeNotifier {
   AppState({
     required this.registry,
@@ -134,7 +147,8 @@ class AppState extends ChangeNotifier {
   List<PinChange> get boardChanges => List.unmodifiable(_boardChanges);
 
   /// Pin parameters that could not be moved to the new board (no free pin of that kind).
-  List<({String node, String param})> get boardUnresolved => List.unmodifiable(_boardUnresolved);
+  List<({String node, String param})> get boardUnresolved =>
+      List.unmodifiable(_boardUnresolved);
 
   static const prefKey = 'microblock.project.v1';
   static const prefLang = 'microblock.lang_fa';
@@ -162,7 +176,9 @@ class AppState extends ChangeNotifier {
   Offset positionOf(String id) => _cur.layout[id] ?? Offset.zero;
 
   /// Link endpoints of every board, for the Boards tab.
-  List<LinkEnd> get links => [for (final s in _slots) ...linkEnds(s.toEngine(), registry)];
+  List<LinkEnd> get links => [
+    for (final s in _slots) ...linkEnds(s.toEngine(), registry),
+  ];
 
   Project get project => _cur.project;
 
@@ -188,22 +204,24 @@ class AppState extends ChangeNotifier {
   // ---- persistence & history -------------------------------------------------
 
   String _serialize() => jsonEncode({
-        'active': _active,
-        'slots': [
-          for (final s in _slots)
-            {
-              'id': s.id,
-              'board': s.board.id,
-              'project': s.project.toJson(),
-              'layout': {for (final e in s.layout.entries) e.key: [e.value.dx, e.value.dy]},
-              if (s.uartRxPin != null) 'uart_rx': s.uartRxPin,
-              if (s.uartTxPin != null) 'uart_tx': s.uartTxPin,
-              if (s.i2cSdaPin != null) 'i2c_sda': s.i2cSdaPin,
-              if (s.i2cSclPin != null) 'i2c_scl': s.i2cSclPin,
-              if (s.i2cAddress != null) 'i2c_address': s.i2cAddress,
-            },
-        ],
-      });
+    'active': _active,
+    'slots': [
+      for (final s in _slots)
+        {
+          'id': s.id,
+          'board': s.board.id,
+          'project': s.project.toJson(),
+          'layout': {
+            for (final e in s.layout.entries) e.key: [e.value.dx, e.value.dy],
+          },
+          if (s.uartRxPin != null) 'uart_rx': s.uartRxPin,
+          if (s.uartTxPin != null) 'uart_tx': s.uartTxPin,
+          if (s.i2cSdaPin != null) 'i2c_sda': s.i2cSdaPin,
+          if (s.i2cSclPin != null) 'i2c_scl': s.i2cSclPin,
+          if (s.i2cAddress != null) 'i2c_address': s.i2cAddress,
+        },
+    ],
+  });
 
   void _load(String json) {
     final m = jsonDecode(json) as Map<String, dynamic>;
@@ -218,18 +236,30 @@ class AppState extends ChangeNotifier {
         loaded.add(_slotFromJson(s, def, old[s['id'] as String]?.inputs));
       }
       if (loaded.isEmpty) throw StateError('no boards in project');
-      _active = ((m['active'] as num?)?.toInt() ?? 0).clamp(0, loaded.length - 1);
+      _active = ((m['active'] as num?)?.toInt() ?? 0).clamp(
+        0,
+        loaded.length - 1,
+      );
     } else {
       // Single-project format (examples, older saves). Becomes one board.
-      final projectMap = m.containsKey('project') ? m['project'] as Map<String, dynamic> : m;
+      final projectMap = m.containsKey('project')
+          ? m['project'] as Map<String, dynamic>
+          : m;
       final p = Project.fromJson(projectMap);
-      final def = boards.where((b) => b.id == p.boardId).firstOrNull ?? _cur.board;
-      loaded.add(_slotFromJson({
-        'id': def.id,
-        'board': def.id,
-        'project': p.toJson(),
-        'layout': m['layout'] ?? const {},
-      }, def, old[def.id]?.inputs));
+      final def =
+          boards.where((b) => b.id == p.boardId).firstOrNull ?? _cur.board;
+      loaded.add(
+        _slotFromJson(
+          {
+            'id': def.id,
+            'board': def.id,
+            'project': p.toJson(),
+            'layout': m['layout'] ?? const {},
+          },
+          def,
+          old[def.id]?.inputs,
+        ),
+      );
       _active = 0;
     }
     _slots
@@ -239,14 +269,20 @@ class AppState extends ChangeNotifier {
     _pendingFrom = null;
   }
 
-  BoardSlotState _slotFromJson(Map<String, dynamic> s, BoardDef def, SimInputs? inputs) {
+  BoardSlotState _slotFromJson(
+    Map<String, dynamic> s,
+    BoardDef def,
+    SimInputs? inputs,
+  ) {
     final p = Project.fromJson(s['project'] as Map<String, dynamic>);
     final lay = (s['layout'] as Map?) ?? const {};
     final layout = <String, Offset>{};
     for (var i = 0; i < p.nodes.length; i++) {
       final v = lay[p.nodes[i].id];
       layout[p.nodes[i].id] = v is List
-          ? CanvasGeometry.clampOrigin(Offset((v[0] as num).toDouble(), (v[1] as num).toDouble()))
+          ? CanvasGeometry.clampOrigin(
+              Offset((v[0] as num).toDouble(), (v[1] as num).toDouble()),
+            )
           : _slot(i);
     }
     return BoardSlotState(
@@ -264,7 +300,8 @@ class AppState extends ChangeNotifier {
     );
   }
 
-  static Offset _slot(int i) => Offset(40 + (i % 3) * 250.0, 40 + (i ~/ 3) * 200.0);
+  static Offset _slot(int i) =>
+      Offset(40 + (i % 3) * 250.0, 40 + (i ~/ 3) * 200.0);
 
   void _pushUndo() {
     _undo.add(_serialize());
@@ -277,6 +314,7 @@ class AppState extends ChangeNotifier {
 
   /// Simulators of all boards, or null before the first run / after a change.
   MultiSimulator? get multi => _multi;
+
   /// Ticks on every simulation step batch; only the simulator panel rebuilds on it.
   final ValueNotifier<int> simTick = ValueNotifier<int>(0);
   String? _simError;
@@ -289,9 +327,15 @@ class AppState extends ChangeNotifier {
   String? get simError => _simError;
 
   MultiSimulator _buildMulti() => MultiSimulator({
-        for (final s in _slots)
-          s.id: Simulator.create(s.project, registry, s.board, inputs: s.inputs, allowMultiBoardLinks: true),
-      });
+    for (final s in _slots)
+      s.id: Simulator.create(
+        s.project,
+        registry,
+        s.board,
+        inputs: s.inputs,
+        allowMultiBoardLinks: true,
+      ),
+  });
 
   /// Rebuilds the simulators from the current project; null when the project does not validate.
   void simReset() {
@@ -351,7 +395,9 @@ class AppState extends ChangeNotifier {
   }
 
   void _revalidate() {
-    _validation = ValidationResult(validateMulti([for (final s in _slots) s.toEngine()], registry));
+    _validation = ValidationResult(
+      validateMulti([for (final s in _slots) s.toEngine()], registry),
+    );
     _code = null;
     if (!_validation.ok) return;
     try {
@@ -457,6 +503,16 @@ class AppState extends ChangeNotifier {
   /// Bumped whenever a block is selected, so the phone layout can show the Inspector.
   final ValueNotifier<int> selectTick = ValueNotifier<int>(0);
 
+  /// Zoom / fit requests from buttons outside the canvas; the canvas applies them.
+  final ValueNotifier<CanvasCommand?> canvasCommand =
+      ValueNotifier<CanvasCommand?>(null);
+
+  /// Sends [c] to the canvas once (the value is cleared right after, so the same command can repeat).
+  void canvasDo(CanvasCommand c) {
+    canvasCommand.value = c;
+    canvasCommand.value = null;
+  }
+
   void select(String? id) {
     _selectedId = id;
     if (id != null) selectTick.value++;
@@ -464,7 +520,10 @@ class AppState extends ChangeNotifier {
   }
 
   void startWire(String nodeId, String port) {
-    final same = _pendingFrom != null && _pendingFrom!.node == nodeId && _pendingFrom!.port == port;
+    final same =
+        _pendingFrom != null &&
+        _pendingFrom!.node == nodeId &&
+        _pendingFrom!.port == port;
     _pendingFrom = same ? null : (node: nodeId, port: port);
     notifyListeners();
   }
@@ -480,13 +539,21 @@ class AppState extends ChangeNotifier {
     if (from == null) return;
     _pushUndo();
     _cur.wires.removeWhere((w) => w.toNode == toNode && w.toPort == toPort);
-    _cur.wires.add(Wire(fromNode: from.node, fromPort: from.port, toNode: toNode, toPort: toPort));
+    _cur.wires.add(
+      Wire(
+        fromNode: from.node,
+        fromPort: from.port,
+        toNode: toNode,
+        toPort: toPort,
+      ),
+    );
     _pendingFrom = null;
     _changed();
   }
 
   void removeWireInto(String toNode, String toPort) {
-    if (!_cur.wires.any((w) => w.toNode == toNode && w.toPort == toPort)) return;
+    if (!_cur.wires.any((w) => w.toNode == toNode && w.toPort == toPort))
+      return;
     _pushUndo();
     _cur.wires.removeWhere((w) => w.toNode == toNode && w.toPort == toPort);
     _changed();
@@ -512,7 +579,10 @@ class AppState extends ChangeNotifier {
         if (p.kind != 'pin') continue;
         final v = paramValue(n, p);
         if (v is! num) continue;
-        final bp = board.findPin(PinKindX.fromJson(p.pinType ?? 'digital'), v.toInt());
+        final bp = board.findPin(
+          PinKindX.fromJson(p.pinType ?? 'digital'),
+          v.toInt(),
+        );
         if (bp != null) used.add(bp.name);
       }
     }
@@ -540,7 +610,9 @@ class AppState extends ChangeNotifier {
       if (p.kind == 'pin') {
         final kind = PinKindX.fromJson(p.pinType ?? 'digital');
         final used = _usedPinNames();
-        final preferred = p.defaultValue is num ? board.findPin(kind, (p.defaultValue as num).toInt()) : null;
+        final preferred = p.defaultValue is num
+            ? board.findPin(kind, (p.defaultValue as num).toInt())
+            : null;
         final chosen = preferred != null && !used.contains(preferred.name)
             ? preferred.code
             : _freePin(kind);
@@ -548,7 +620,10 @@ class AppState extends ChangeNotifier {
       }
     }
     _cur.nodes.add(Node(id: id, block: blockId, params: params));
-    _cur.layout[id] = Offset(60 + (_cur.nodes.length % 4) * 40.0, 60 + (_cur.nodes.length % 6) * 30.0);
+    _cur.layout[id] = Offset(
+      60 + (_cur.nodes.length % 4) * 40.0,
+      60 + (_cur.nodes.length % 6) * 30.0,
+    );
     _selectedId = id;
     _changed();
   }
@@ -558,7 +633,11 @@ class AppState extends ChangeNotifier {
     if (i < 0) return;
     final n = _cur.nodes[i];
     _pushUndo();
-    _cur.nodes[i] = Node(id: n.id, block: n.block, params: Map<String, dynamic>.from(n.params)..[name] = value);
+    _cur.nodes[i] = Node(
+      id: n.id,
+      block: n.block,
+      params: Map<String, dynamic>.from(n.params)..[name] = value,
+    );
     _changed();
   }
 
@@ -625,7 +704,8 @@ class AppState extends ChangeNotifier {
 
   /// Converts Arduino sketch text into blocks for the active board. Nothing is changed
   /// until the caller loads the result with [loadProjectJson].
-  SketchImportResult importSketch(String code) => importArduinoSketch(code, registry, board);
+  SketchImportResult importSketch(String code) =>
+      importArduinoSketch(code, registry, board);
 
   /// Phone: the canvas takes the whole screen (tabs hidden) until toggled back.
   bool canvasFull = false;
@@ -653,7 +733,14 @@ class AppState extends ChangeNotifier {
     final p = _cur.project;
     final r = optimizeProject(p, registry, board);
     if (!r.changed) return OptimizeOutcome(r, null, false);
-    final eq = checkEquivalence(p, r.after, registry, board, durationMs: 3000, drive: _optimizeStimulus);
+    final eq = checkEquivalence(
+      p,
+      r.after,
+      registry,
+      board,
+      durationMs: 3000,
+      drive: _optimizeStimulus,
+    );
     if (!eq.equivalent) return OptimizeOutcome(r, eq, false);
     _pushUndo();
     _cur.nodes = List.of(r.after.nodes);

@@ -266,7 +266,15 @@ class HomePage extends StatelessWidget {
   Widget _wide(BuildContext context) {
     return Row(
       children: [
-        SizedBox(width: 260, child: PalettePanel(state: state)),
+        SizedBox(
+          width: 260,
+          child: Column(
+            children: [
+              CanvasToolbar(state: state),
+              Expanded(child: PalettePanel(state: state)),
+            ],
+          ),
+        ),
         const VerticalDivider(width: 1),
         Expanded(child: _canvasWithHint(context)),
         const VerticalDivider(width: 1),
@@ -316,6 +324,12 @@ class HomePage extends StatelessWidget {
               icon: const Icon(Icons.auto_fix_high),
               label: Text(t('optimize'), overflow: TextOverflow.ellipsis),
             ),
+          ),
+          // Fit and full-screen sit in this row, outside the canvas: the canvas keeps all its space.
+          CanvasToolbar(
+            state: state,
+            zoomButtons: false,
+            fullscreenButton: true,
           ),
         ],
       ),

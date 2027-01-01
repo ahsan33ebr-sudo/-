@@ -26,12 +26,84 @@ class _BlockCanvasState extends State<BlockCanvas> {
   static const _maxZoom = 2.0;
   static const _pad = 16.0;
 
+  /// Size of the visible canvas area (set on each layout).
+  Size _viewSize = Size.zero;
+
+  /// Block drawn last (on top) so it can always be tapped; set when a block is touched.
+  String? _frontId;
+
+  /// Gap kept between blocks, and between a block and the visible edge.
+  static const _gap = 6.0;
+
   AppState get _s => widget.state;
+
+  @override
+  void initState() {
+    super.initState();
+    _s.canvasCommand.addListener(_onCommand);
+  }
+
+  @override
+  void dispose() {
+    _s.canvasCommand.removeListener(_onCommand);
+    super.dispose();
+  }
+
+  double _heightOf(Node n) {
+    final def = _s.registry.get(n.block);
+    return def == null
+        ? CanvasGeometry.headerHeight
+        : CanvasGeometry.cardHeight(def);
+  }
+
+  bool _overlaps(Offset a, double ah, Offset b, double bh) =>
+      a.dx < b.dx + CanvasGeometry.cardWidth + _gap &&
+      a.dx + CanvasGeometry.cardWidth + _gap > b.dx &&
+      a.dy < b.dy + bh + _gap &&
+      a.dy + ah + _gap > b.dy;
+
+  /// Moves [n] by a screen-space [delta]. The block stays inside the visible canvas,
+  /// never moves into another block (it slides along the free axis), so every block
+  /// stays reachable for select and wiring.
+  void _dragCard(Node n, Offset delta) {
+    final cur = _s.positionOf(n.id);
+    final h = _heightOf(n);
+    var target = cur + delta / _zoom;
+
+    if (!_viewSize.isEmpty) {
+      final left = -_pan.dx / _zoom + _gap;
+      final top = -_pan.dy / _zoom + _gap;
+      final right =
+          (_viewSize.width - _pan.dx) / _zoom - CanvasGeometry.cardWidth - _gap;
+      final bottom = (_viewSize.height - _pan.dy) / _zoom - h - _gap;
+      target = Offset(
+        right < left ? left : target.dx.clamp(left, right).toDouble(),
+        bottom < top ? top : target.dy.clamp(top, bottom).toDouble(),
+      );
+    }
+
+    bool blocked(Offset o) {
+      for (final m in _s.nodes) {
+        if (m.id == n.id) continue;
+        final mo = _s.positionOf(m.id);
+        final mh = _heightOf(m);
+        // Already overlapping before the move: allow moves that do not make it worse.
+        if (_overlaps(o, h, mo, mh) && !_overlaps(cur, h, mo, mh)) return true;
+      }
+      return false;
+    }
+
+    if (blocked(target)) {
+      final onX = Offset(target.dx, cur.dy);
+      final onY = Offset(cur.dx, target.dy);
+      target = !blocked(onX) ? onX : (!blocked(onY) ? onY : cur);
+    }
+    if (target != cur) _s.moveBy(n.id, target - cur);
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final wide = MediaQuery.sizeOf(context).width >= 900;
     return Directionality(
       textDirection: TextDirection.ltr,
       child: LayoutBuilder(
@@ -40,114 +112,80 @@ class _BlockCanvasState extends State<BlockCanvas> {
           // button over the canvas used to cover block ports (top-right corner),
           // so taps on a moved block's output went to the button instead.
           const toolbarH = 44.0;
-          final view = Size(
-            c.maxWidth,
-            (c.maxHeight - toolbarH).clamp(0.0, double.infinity).toDouble(),
-          );
-          return Column(
-            children: [
-              SizedBox(height: toolbarH, child: _controls(view, wide)),
-              Expanded(
-                child: ClipRect(
-                  // The background (grid) is a sibling BELOW the cards, not their parent. Cards
-                  // handle their own taps and drags; a parent scale recognizer used to steal those
-                  // gestures after the first drag, so blocks could no longer be selected or wired.
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            _s.cancelWire();
-                            _s.select(null);
-                          },
-                          onScaleStart: (_) => _baseZoom = _zoom,
-                          onScaleUpdate: (d) => setState(() {
-                            _zoom = (_baseZoom * d.scale).clamp(
-                              _minZoom,
-                              _maxZoom,
-                            );
-                            _pan += d.focalPointDelta;
-                          }),
-                          child: CustomPaint(
-                            painter: _GridPainter(
-                              _pan,
-                              _zoom,
-                              scheme.outlineVariant.withValues(alpha: 0.4),
-                            ),
-                            size: Size.infinite,
-                          ),
-                        ),
+          final view = c.biggest;
+          _viewSize = view;
+          return ClipRect(
+            // The background (grid) is a sibling BELOW the cards, not their parent. Cards
+            // handle their own taps and drags; a parent scale recognizer used to steal those
+            // gestures after the first drag, so blocks could no longer be selected or wired.
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      _s.cancelWire();
+                      _s.select(null);
+                    },
+                    onScaleStart: (_) => _baseZoom = _zoom,
+                    onScaleUpdate: (d) => setState(() {
+                      _zoom = (_baseZoom * d.scale).clamp(_minZoom, _maxZoom);
+                      _pan += d.focalPointDelta;
+                    }),
+                    child: CustomPaint(
+                      painter: _GridPainter(
+                        _pan,
+                        _zoom,
+                        scheme.outlineVariant.withValues(alpha: 0.4),
                       ),
-                      Transform(
-                        alignment: Alignment.topLeft,
-                        transform: Matrix4.identity()
-                          ..translateByDouble(_pan.dx, _pan.dy, 0, 1)
-                          ..scaleByDouble(_zoom, _zoom, 1, 1),
-                        child: SizedBox(
-                          width: CanvasGeometry.canvasExtent,
-                          height: CanvasGeometry.canvasExtent,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Positioned.fill(
-                                child: IgnorePointer(
-                                  child: CustomPaint(
-                                    painter: _WirePainter(_s, scheme.primary),
-                                  ),
-                                ),
-                              ),
-                              for (final n in _s.nodes) _card(n, scheme),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                      size: Size.infinite,
+                    ),
                   ),
                 ),
-              ),
-            ],
+                Transform(
+                  alignment: Alignment.topLeft,
+                  transform: Matrix4.identity()
+                    ..translateByDouble(_pan.dx, _pan.dy, 0, 1)
+                    ..scaleByDouble(_zoom, _zoom, 1, 1),
+                  child: SizedBox(
+                    width: CanvasGeometry.canvasExtent,
+                    height: CanvasGeometry.canvasExtent,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: CustomPaint(
+                              painter: _WirePainter(_s, scheme.primary),
+                            ),
+                          ),
+                        ),
+                        for (final n in _cardOrder()) _card(n, scheme),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),
     );
   }
 
-  /// Floating buttons: zoom in / out, fit all blocks in view, and (phones) full-screen canvas.
-  Widget _controls(Size view, bool wide) {
-    final t = _s.strings;
-    Widget btn(String tip, IconData icon, VoidCallback? onPressed) =>
-        IconButton(
-          tooltip: tip,
-          icon: Icon(icon),
-          onPressed: onPressed,
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-        );
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          btn(
-            t('zoomIn'),
-            Icons.zoom_in,
-            _zoom >= _maxZoom ? null : () => _zoomBy(1.25, view),
-          ),
-          btn(
-            t('zoomOut'),
-            Icons.zoom_out,
-            _zoom <= _minZoom ? null : () => _zoomBy(0.8, view),
-          ),
-          btn(t('fitView'), Icons.fit_screen, () => _fit(view)),
-          if (!wide)
-            btn(
-              _s.canvasFull ? t('exitFullCanvas') : t('fullCanvas'),
-              _s.canvasFull ? Icons.fullscreen_exit : Icons.fullscreen,
-              _s.toggleCanvasFull,
-            ),
-        ],
-      ),
-    );
+  /// Zoom and fit requests from the toolbar (see [CanvasToolbar]).
+  void _onCommand() {
+    final c = _s.canvasCommand.value;
+    if (c == null) return;
+    final view = _viewSize;
+    switch (c) {
+      case CanvasCommand.zoomIn:
+        if (_zoom < _maxZoom) _zoomBy(1.25, view);
+      case CanvasCommand.zoomOut:
+        if (_zoom > _minZoom) _zoomBy(0.8, view);
+      case CanvasCommand.fit:
+        _fit(view);
+    }
   }
 
   /// Zooms around the centre of the view, so the middle of the canvas stays in place.
@@ -239,9 +277,15 @@ class _BlockCanvasState extends State<BlockCanvas> {
       child: GestureDetector(
         key: ValueKey('hdr_${n.id}'),
         behavior: HitTestBehavior.opaque,
-        onTap: () => _s.select(n.id),
-        onPanStart: (_) => _s.beginMove(),
-        onPanUpdate: (d) => _s.moveBy(n.id, d.delta / _zoom),
+        onTap: () {
+          _frontId = n.id;
+          _s.select(n.id);
+        },
+        onPanStart: (_) {
+          _frontId = n.id;
+          _s.beginMove();
+        },
+        onPanUpdate: (d) => _dragCard(n, d.delta),
         onPanEnd: (_) => _s.endMove(),
         child: Container(
           width: CanvasGeometry.cardWidth,
@@ -359,6 +403,17 @@ class _BlockCanvasState extends State<BlockCanvas> {
         ),
       ),
     );
+  }
+
+  /// Blocks in draw order: the touched block is last, so it is on top.
+  List<Node> _cardOrder() {
+    final list = List<Node>.of(_s.nodes);
+    final f = _frontId;
+    if (f != null) {
+      final i = list.indexWhere((n) => n.id == f);
+      if (i >= 0) list.add(list.removeAt(i));
+    }
+    return list;
   }
 
   bool _isConnected(String nodeId, String port) =>
@@ -480,4 +535,59 @@ class _WirePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WirePainter old) => true;
+}
+
+/// Zoom, fit and full-screen buttons. They live OUTSIDE the canvas area, so they take
+/// no canvas space and can never cover a block's ports.
+class CanvasToolbar extends StatelessWidget {
+  const CanvasToolbar({
+    super.key,
+    required this.state,
+    this.zoomButtons = true,
+    this.fullscreenButton = false,
+  });
+
+  final AppState state;
+  final bool zoomButtons;
+  final bool fullscreenButton;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = state.strings;
+    Widget btn(String tip, IconData icon, VoidCallback? onPressed) =>
+        IconButton(
+          tooltip: tip,
+          icon: Icon(icon),
+          onPressed: onPressed,
+          visualDensity: VisualDensity.compact,
+        );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (zoomButtons) ...[
+          btn(
+            t('zoomIn'),
+            Icons.zoom_in,
+            () => state.canvasDo(CanvasCommand.zoomIn),
+          ),
+          btn(
+            t('zoomOut'),
+            Icons.zoom_out,
+            () => state.canvasDo(CanvasCommand.zoomOut),
+          ),
+        ],
+        btn(
+          t('fitView'),
+          Icons.fit_screen,
+          () => state.canvasDo(CanvasCommand.fit),
+        ),
+        if (fullscreenButton)
+          btn(
+            state.canvasFull ? t('exitFullCanvas') : t('fullCanvas'),
+            state.canvasFull ? Icons.fullscreen_exit : Icons.fullscreen,
+            state.toggleCanvasFull,
+          ),
+      ],
+    );
+  }
 }
