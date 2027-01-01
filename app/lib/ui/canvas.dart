@@ -5,6 +5,7 @@ import 'package:microblock_engine/microblock_engine.dart';
 
 import '../state/app_state.dart';
 import 'block_style.dart';
+import 'joystick.dart';
 
 /// Touch canvas: pan and pinch-zoom on the background, drag cards, tap ports to wire.
 /// Always left-to-right, even in Persian mode.
@@ -41,12 +42,22 @@ class _BlockCanvasState extends State<BlockCanvas> {
   void initState() {
     super.initState();
     _s.canvasCommand.addListener(_onCommand);
+    _s.zoomRequest.addListener(_onZoomRequest);
+    _s.panImpulse.addListener(_onPanImpulse);
   }
 
   @override
   void dispose() {
     _s.canvasCommand.removeListener(_onCommand);
+    _s.zoomRequest.removeListener(_onZoomRequest);
+    _s.panImpulse.removeListener(_onPanImpulse);
     super.dispose();
+  }
+
+  /// Single point where zoom changes are published for the slider.
+  void _setZoom(double z) {
+    _zoom = z;
+    _s.zoomActual.value = _zoom;
   }
 
   double _heightOf(Node n) {
@@ -108,10 +119,6 @@ class _BlockCanvasState extends State<BlockCanvas> {
       textDirection: TextDirection.ltr,
       child: LayoutBuilder(
         builder: (context, c) {
-          // The toolbar sits ABOVE the canvas area, not on top of it: a floating
-          // button over the canvas used to cover block ports (top-right corner),
-          // so taps on a moved block's output went to the button instead.
-          const toolbarH = 44.0;
           final view = c.biggest;
           _viewSize = view;
           return ClipRect(
@@ -129,7 +136,7 @@ class _BlockCanvasState extends State<BlockCanvas> {
                     },
                     onScaleStart: (_) => _baseZoom = _zoom,
                     onScaleUpdate: (d) => setState(() {
-                      _zoom = (_baseZoom * d.scale).clamp(_minZoom, _maxZoom);
+                      _setZoom((_baseZoom * d.scale).clamp(_minZoom, _maxZoom).toDouble());
                       _pan += d.focalPointDelta;
                     }),
                     child: CustomPaint(
@@ -173,7 +180,23 @@ class _BlockCanvasState extends State<BlockCanvas> {
     );
   }
 
-  /// Zoom and fit requests from the toolbar (see [CanvasToolbar]).
+  /// Joystick ticks: pan the camera. Pushing the stick right moves the view right.
+  void _onPanImpulse() {
+    final v = _s.panImpulse.value;
+    if (v == Offset.zero) return;
+    setState(() => _pan += Offset(-v.dx, -v.dy) * 12.0);
+  }
+
+  /// Slider drags: absolute zoom kept centred on the visible area.
+  void _onZoomRequest() {
+    final r = _s.zoomRequest.value;
+    if (r == null) return;
+    final z = r.clamp(_minZoom, _maxZoom).toDouble();
+    if (z == _zoom) return;
+    _zoomBy(z / _zoom, _viewSize);
+  }
+
+  /// Zoom and fit requests from the toolbar (see [CanvasControls]).
   void _onCommand() {
     final c = _s.canvasCommand.value;
     if (c == null) return;
@@ -194,7 +217,7 @@ class _BlockCanvasState extends State<BlockCanvas> {
     final centre = Offset(view.width / 2, view.height / 2);
     final stackPoint = (centre - _pan) / _zoom;
     setState(() {
-      _zoom = newZoom;
+      _setZoom(newZoom);
       _pan = centre - stackPoint * newZoom;
     });
   }
@@ -203,7 +226,7 @@ class _BlockCanvasState extends State<BlockCanvas> {
   void _fit(Size view) {
     if (_s.nodes.isEmpty || view.isEmpty) {
       setState(() {
-        _zoom = 1.0;
+        _setZoom(1.0);
         _pan = const Offset(12, 12);
       });
       return;
@@ -230,7 +253,7 @@ class _BlockCanvasState extends State<BlockCanvas> {
         .clamp(_minZoom, 1.5)
         .toDouble();
     setState(() {
-      _zoom = z;
+      _setZoom(z);
       _pan = Offset(
         (view.width - (maxX - minX) * z) / 2 - minX * z,
         (view.height - (maxY - minY) * z) / 2 - minY * z,
@@ -537,45 +560,78 @@ class _WirePainter extends CustomPainter {
   bool shouldRepaint(_WirePainter old) => true;
 }
 
-/// Zoom, fit and full-screen buttons. They live OUTSIDE the canvas area, so they take
-/// no canvas space and can never cover a block's ports.
-class CanvasToolbar extends StatelessWidget {
-  const CanvasToolbar({
+/// Pan joystick + zoom slider + fit (and optionally full-screen). Everything that
+/// drives the viewport lives here, OUTSIDE the canvas area, so the canvas itself is
+/// only for blocks and dragging them.
+class CanvasControls extends StatelessWidget {
+  const CanvasControls({
     super.key,
     required this.state,
+    this.joystickSize = 64,
     this.zoomButtons = true,
     this.fullscreenButton = false,
   });
 
   final AppState state;
+  final double joystickSize;
+
+  /// Show the − and + ends of the zoom slider (zoom buttons). The slider itself
+  /// is always visible.
   final bool zoomButtons;
   final bool fullscreenButton;
+
+  static const _minZoom = 0.2;
+  static const _maxZoom = 2.0;
 
   @override
   Widget build(BuildContext context) {
     final t = state.strings;
+    final scheme = Theme.of(context).colorScheme;
+    Widget end(IconData icon, String tip) => SizedBox(
+          width: 22,
+          child: Icon(icon, size: 18, color: scheme.onSurfaceVariant),
+        );
     Widget btn(String tip, IconData icon, VoidCallback? onPressed) =>
         IconButton(
           tooltip: tip,
           icon: Icon(icon),
           onPressed: onPressed,
           visualDensity: VisualDensity.compact,
+          iconSize: 22,
         );
     return Row(
       mainAxisSize: MainAxisSize.min,
+      textDirection: TextDirection.ltr,
       children: [
-        if (zoomButtons) ...[
-          btn(
-            t('zoomIn'),
-            Icons.zoom_in,
-            () => state.canvasDo(CanvasCommand.zoomIn),
+        VirtualJoystick(
+          size: joystickSize,
+          tooltip: t('panJoystick'),
+          onVector: state.panBy,
+        ),
+        const SizedBox(width: 4),
+        if (zoomButtons) end(Icons.zoom_out, t('zoomOut')),
+        // Zoom slider: small on the left, big on the right.
+        SizedBox(
+          width: 100,
+          child: ValueListenableBuilder<double>(
+            valueListenable: state.zoomActual,
+            builder: (context, zoom, _) => SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 3,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+              ),
+              child: Slider(
+                key: const ValueKey('zoom_slider'),
+                value: zoom.clamp(_minZoom, _maxZoom),
+                min: _minZoom,
+                max: _maxZoom,
+                onChanged: state.requestZoom,
+              ),
+            ),
           ),
-          btn(
-            t('zoomOut'),
-            Icons.zoom_out,
-            () => state.canvasDo(CanvasCommand.zoomOut),
-          ),
-        ],
+        ),
+        if (zoomButtons) end(Icons.zoom_in, t('zoomIn')),
         btn(
           t('fitView'),
           Icons.fit_screen,

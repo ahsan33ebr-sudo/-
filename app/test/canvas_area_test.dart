@@ -21,11 +21,11 @@ void main() {
     final canvas = tester.getRect(find.byType(BlockCanvas));
     expect(canvas.height, greaterThan(355), reason: 'canvas lost space (got ${canvas.height})');
     expect(
-      find.descendant(of: find.byType(BlockCanvas), matching: find.byType(CanvasToolbar)),
+      find.descendant(of: find.byType(BlockCanvas), matching: find.byType(CanvasControls)),
       findsNothing,
-      reason: 'toolbar must not cover the canvas',
+      reason: 'viewport controls must not cover the canvas',
     );
-    expect(find.byType(CanvasToolbar), findsOneWidget);
+    expect(find.byType(CanvasControls), findsOneWidget);
 
     // Fit works from the toolbar outside the canvas.
     await tester.tap(find.byIcon(Icons.fit_screen));

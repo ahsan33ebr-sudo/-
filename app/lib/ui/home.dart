@@ -270,7 +270,7 @@ class HomePage extends StatelessWidget {
           width: 260,
           child: Column(
             children: [
-              CanvasToolbar(state: state),
+              CanvasControls(state: state, joystickSize: 54),
               Expanded(child: PalettePanel(state: state)),
             ],
           ),
@@ -295,41 +295,55 @@ class HomePage extends StatelessWidget {
     }
     return Column(
       children: [
-        Expanded(flex: 6, child: _canvasWithHint(context)),
+        Expanded(flex: 7, child: _canvasWithHint(context)),
         _phoneActions(context),
         const Divider(height: 1),
-        Expanded(flex: 5, child: _TabArea(state: state)),
+        Expanded(flex: 4, child: _TabArea(state: state)),
       ],
     );
   }
 
-  /// Big, thumb-sized actions for phones.
+  /// Big, thumb-sized actions for phones. The canvas keeps all its height; everything
+  /// that drives the viewport either lives in the block toolbar row or above it.
   Widget _phoneActions(BuildContext context) {
     final t = state.strings;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: FilledButton.icon(
-              onPressed: () => _showPalette(context),
-              icon: const Icon(Icons.add),
-              label: Text(t('addBlock'), overflow: TextOverflow.ellipsis),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => _showPalette(context),
+                  icon: const Icon(Icons.add),
+                  label: Text(t('addBlock'), overflow: TextOverflow.ellipsis),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _runOptimize(context),
+                  icon: const Icon(Icons.auto_fix_high),
+                  label: Text(t('optimize'), overflow: TextOverflow.ellipsis),
+                ),
+              ),
+              IconButton(
+                tooltip: state.canvasFull ? t('exitFullCanvas') : t('fullCanvas'),
+                icon: Icon(
+                  state.canvasFull ? Icons.fullscreen_exit : Icons.fullscreen,
+                ),
+                onPressed: state.toggleCanvasFull,
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () => _runOptimize(context),
-              icon: const Icon(Icons.auto_fix_high),
-              label: Text(t('optimize'), overflow: TextOverflow.ellipsis),
-            ),
-          ),
-          // Fit and full-screen sit in this row, outside the canvas: the canvas keeps all its space.
-          CanvasToolbar(
-            state: state,
-            zoomButtons: false,
-            fullscreenButton: true,
+          const SizedBox(height: 2),
+          // Viewport controls (pan joystick, zoom slider, fit) — below the canvas,
+          // never on it. The canvas itself holds only blocks and block dragging.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CanvasControls(state: state, joystickSize: 52),
           ),
         ],
       ),
