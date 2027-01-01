@@ -53,6 +53,14 @@ jobs:
         working-directory: app
         run: flutter build apk --release
 
+      - name: Verify APK integrity
+        run: |
+          APK=app/build/app/outputs/flutter-apk/app-release.apk
+          ls -la "$APK"
+          sha256sum "$APK"
+          python3 -c "import zipfile,sys; z=zipfile.ZipFile('$APK'); bad=z.testzip(); print('zip entries:', len(z.namelist())); sys.exit(1 if bad else 0)"
+          unzip -l "$APK" | grep -E 'AndroidManifest.xml|classes.dex|resources.arsc' 
+
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:

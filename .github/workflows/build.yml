@@ -87,6 +87,14 @@ jobs:
           set -o pipefail
           flutter build apk --release 2>&1 | tee /tmp/apk-build.log
 
+      - name: Verify APK integrity
+        run: |
+          APK=app/build/app/outputs/flutter-apk/app-release.apk
+          ls -la "$APK"
+          sha256sum "$APK"
+          python3 -c "import zipfile,sys; z=zipfile.ZipFile('$APK'); bad=z.testzip(); print('zip entries:', len(z.namelist())); sys.exit(1 if bad else 0)"
+          unzip -l "$APK" | grep -E 'AndroidManifest.xml|classes.dex|resources.arsc' 
+
       - name: Dump failure log to a temporary debug branch
         if: failure()
         run: |

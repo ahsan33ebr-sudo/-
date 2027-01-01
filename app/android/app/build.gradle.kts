@@ -29,11 +29,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        // Stable, committed DEBUG signing key (store/key password: "android").
+        // This is NOT a private release identity: debug keys are public by Android's
+        // convention. It exists so every CI build signs the APK with the SAME key —
+        // otherwise each runner generates a random debug key and Android refuses to
+        // update an installed app ("App not installed / package appears to be invalid").
+        create("stableDebug") {
+            storeFile = rootProject.file("debug.keystore")
+            storeType = "PKCS12"
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("stableDebug")
         }
     }
 }
